@@ -280,6 +280,10 @@ Personal task dashboard for Dech (KHUMTONE). Thai UI. Read this before changing 
   (drag ⋮⋮ / ↑↓), show/hide (Main can't be hidden), rename (empty = default; also renames `tabMeta[k].title`), คืนค่าเดิม. localStorage
   `khum_tabs_v1` {order,hide,names,ts}; `tabsApply()` reorders the `.tabs` DOM on load (before `restoreLastTab`, which skips hidden tabs);
   synced as key `ui__tabs` (`nxPutKey` on save, `tabsPull` 4.5 s after load, newer ts wins). Test: scratchpad test_tabs.py.
+- Pinned band drag (29 Nov "ตรงนี้อยากให้ลากเลื่อนได้"): every card (task `.pin-card` + quick note `.pin-qn`) has `data-pk` (`t:<id>`/`n:<id>`) and a ⋮⋮
+  `.pin-grip` (touch-action:none, visible on phones) → pointer-event drag (`_pgD`, ghost translate, `.pdl/.pdr` indicator, `pinDragEnd`) → unified order
+  `pinOrderSave` localStorage `khum_pin_order_v1` {ids,ts}, synced key `ui__pinorder` (`pinOrderPull` 5.2 s after load); `pinOrderSort` puts unknown
+  (new) items first. Quick-note ‹ › (`pinQnMove`) now move within the unified order; old HTML5 `pinQnDrag*` / `n.qord` kept but unused. Test: test_pdrag.py.
 - Quick-note order on the pinned band (5 Nov, "เลื่อนจัดอันดับ note ได้"): `n.qord` (pinQuickNotes sorts by it; new notes get min-1 = first);
   drag the ⋮⋮ grip `.pin-qn-grip` (desktop HTML5 DnD, `pinQnDragStart/Over/Drop`, left/right drop indicator) or ‹ › `.pin-qn-mv` in the footer
   (`pinQnMove`; always visible on touch). `pinQnOrder` bumps updatedAt so the order syncs with the notes.
