@@ -284,6 +284,13 @@ Personal task dashboard for Dech (KHUMTONE). Thai UI. Read this before changing 
   `.pin-grip` (touch-action:none, visible on phones) → pointer-event drag (`_pgD`, ghost translate, `.pdl/.pdr` indicator, `pinDragEnd`) → unified order
   `pinOrderSave` localStorage `khum_pin_order_v1` {ids,ts}, synced key `ui__pinorder` (`pinOrderPull` 5.2 s after load); `pinOrderSort` puts unknown
   (new) items first. Quick-note ‹ › (`pinQnMove`) now move within the unified order; old HTML5 `pinQnDrag*` / `n.qord` kept but unused. Test: test_pdrag.py.
+- Quick-note To-do (29 Nov, Dech chose canvas page "Note · To-do list" แบบ C): footer button `.pin-td-mode` ☑ To-do ↔ 📝 ข้อความ (`pinTdToggle`: text lines
+  → items, stripping "- • 1. [] ☐"; back = "- item" lines). Data `n.todo=true`, `n.items=[{id,t,done,due?,task?}]`; `pinTdSave` writes `n.html` as
+  `ul.nx-todo>li[data-done][data-task]` (Note tab shows it as a checklist) + `n.tdHtml` snapshot; if the html was edited in the Note tab, `pinTdItems`
+  re-reads items from it (keeps due/task by text). Card (`pinTdBody`): header ring % `pinTdRing` + "เหลือ x จาก y รายการ", rows = circle tick / text (tap =
+  inline edit) / 📅 due chip (`pinTdDue`, today/late colours, native date picker) / "→ Tasks" (`api addTask` name+date+note "จาก Note: title" → `task` =
+  returned id or '1'; ticking a sent item → `apiS updateTask done`) / ×; "+ เพิ่มรายการ…" input (Enter, multi-line paste = many items) + ล้างที่เสร็จ.
+  All mutations via `pinTdMut`. Test: test_todo.py.
 - Quick-note order on the pinned band (5 Nov, "เลื่อนจัดอันดับ note ได้"): `n.qord` (pinQuickNotes sorts by it; new notes get min-1 = first);
   drag the ⋮⋮ grip `.pin-qn-grip` (desktop HTML5 DnD, `pinQnDragStart/Over/Drop`, left/right drop indicator) or ‹ › `.pin-qn-mv` in the footer
   (`pinQnMove`; always visible on touch). `pinQnOrder` bumps updatedAt so the order syncs with the notes.
