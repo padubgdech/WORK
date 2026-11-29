@@ -177,6 +177,13 @@ div.note-card{cursor:text}div.note-card:hover{transform:none}
 .tc{background:#fff;border-radius:12px;border:.5px solid var(--border);border-left:3px solid;padding:16px 18px;margin-bottom:10px;max-width:100%;overflow:hidden}
 .tc-hdr{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px;gap:12px;min-width:0}
 .tc-name{font-size:15px;font-weight:600;color:#111;flex:1;line-height:1.4;min-width:0;word-break:break-word}
+.tc-ren{cursor:text;border-radius:6px;padding:1px 4px;margin:-1px -4px}.tc-ren:hover{background:#f3f1ec}
+.tc-ren-ic{font-size:11px;margin-left:6px;opacity:0;transition:opacity .15s}.tc-ren:hover .tc-ren-ic,.tc-ren:focus .tc-ren-ic{opacity:.6}
+@media (hover:none){.tc-ren-ic{opacity:.45}}
+.tc-ren-in{width:100%;box-sizing:border-box;font:inherit;font-size:15px;font-weight:600;color:#111;border:1.5px solid #6b5cff;border-radius:8px;padding:4px 8px;outline:none;background:#fff}
+.nd-c-top{position:relative}.nd-c-ren{border:0;background:transparent;cursor:pointer;font-size:11px;opacity:0;padding:2px 4px;border-radius:6px;flex:0 0 auto}
+.nd-c-item:hover .nd-c-ren,.nd-c-ren:focus{opacity:.65}@media (hover:none){.nd-c-ren{opacity:.45}}
+.nd-c-name .tc-ren-in{font-size:13px}
 .tc-name.done-name{text-decoration:line-through;color:#aaa;font-weight:400}
 .tc-acts{display:flex;gap:6px;align-items:center;flex-shrink:0;flex-wrap:wrap}
 .act{padding:7px 14px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;border:none;transition:all .12s;white-space:nowrap}
@@ -2122,6 +2129,36 @@ function subtaskBlock(t){
   h+='</div></div></div>';
   return h;
 }
+
+// ---------- แก้ชื่องาน (หัวข้อใหญ่) ได้ทุกการ์ด — 29 Nov ----------
+function taskFind_(id){var f=null;[todayTasks,overdueTasks,allActiveTasks,noDateTasks].forEach(function(a){(a||[]).forEach(function(t){if(!f&&t.id===id)f=t;});});return f;}
+function taskRename(id,el){
+  if(!el||el.querySelector('input'))return;var t=taskFind_(id);if(!t)return;
+  var old=t.name||'',inp=document.createElement('input');
+  inp.className='tc-ren-in';inp.value=old;inp.setAttribute('aria-label','ชื่องาน');inp.maxLength=200;
+  var keep=el.innerHTML,done=false;el.innerHTML='';el.appendChild(inp);inp.focus();inp.select();
+  var stop=function(ev){ev.stopPropagation();};['click','mousedown','pointerdown','touchstart','dragstart'].forEach(function(k){inp.addEventListener(k,stop);});
+  var fin=function(save){if(done)return;done=true;var nm=inp.value.replace(/\s+/g,' ').trim();
+    if(!save||!nm||nm===old){el.innerHTML=keep;return;}
+    [todayTasks,overdueTasks,allActiveTasks,noDateTasks].forEach(function(a){(a||[]).forEach(function(x){if(x.id===id)x.name=nm;});});
+    el.innerHTML=keep;var ic=el.querySelector('.tc-ren-ic');el.textContent=nm;if(ic)el.appendChild(ic);
+    document.querySelectorAll('[data-renid="'+id+'"]').forEach(function(o){if(o!==el){var i2=o.querySelector('.tc-ren-ic');o.textContent=nm;if(i2)o.appendChild(i2);}});
+    var nd=document.querySelector('#nd-row-'+CSS.escape(id)+' .nd-c-name');if(nd)nd.textContent=nm;
+    document.querySelectorAll('[data-delid="'+id+'"]').forEach(function(b){b.dataset.delname=nm;});
+    document.querySelectorAll('[data-moveid="'+id+'"]').forEach(function(b){b.dataset.movename=nm;});
+    apiS({action:'editTask',id:id,name:encodeURIComponent(nm),priority:t.priority||'Medium'});
+    try{if(typeof renderPinned==='function')renderPinned();}catch(e){}
+    showToast('✅ แก้ชื่องานแล้ว');};
+  inp.addEventListener('keydown',function(ev){ev.stopPropagation();if(ev.key==='Enter'){ev.preventDefault();fin(true);}else if(ev.key==='Escape'){ev.preventDefault();fin(false);}});
+  inp.addEventListener('blur',function(){fin(true);});
+}
+document.addEventListener('click',function(ev){
+  var b=ev.target.closest&&ev.target.closest('[data-renbtn]');
+  if(b){ev.preventDefault();ev.stopPropagation();var row=b.closest('.nd-c-item'),el=row&&row.querySelector('.nd-c-name');taskRename(b.dataset.renbtn,el);return;}
+  var n=ev.target.closest&&ev.target.closest('.tc-ren[data-renid]');
+  if(n&&!ev.target.closest('input')){ev.preventDefault();ev.stopPropagation();taskRename(n.dataset.renid,n);}
+},true);
+document.addEventListener('keydown',function(ev){var n=ev.target.closest&&ev.target.closest('.tc-ren[data-renid]');if(n&&(ev.key==='Enter'||ev.key===' ')&&ev.target===n){ev.preventDefault();taskRename(n.dataset.renid,n);}});
 function getTask(tid){
   var found=null;
   [todayTasks,overdueTasks].forEach(function(arr){arr.forEach(function(t){if(t.id===tid)found=t;});});
@@ -2564,7 +2601,7 @@ function tcCard(t,opts){
     ' <button onclick="editDates(\''+t.id+'\',\''+sn+'\',\''+(t.actionDate||'')+'\',\''+(t.endDate||'')+'\')" '
     +'style="background:transparent;color:#aaa;font-size:9.5px;font-weight:600;padding:2px 7px;border-radius:5px;border:1px solid #e5e3de;cursor:pointer;white-space:nowrap">✏️ วัน</button>':'';
   var h='<div class="tc" id="tc-'+t.id+'" style="border-left-color:'+col+(isDone?';opacity:.7':'')+'">'+
-    '<div class="tc-hdr"><div class="tc-name'+(isDone?' done-name':'')+'">'+t.name+'</div>'+
+    '<div class="tc-hdr"><div class="tc-name'+(isDone?' done-name':' tc-ren')+'"'+(isDone?'':' role="button" tabindex="0" title="แตะเพื่อแก้ชื่องาน" data-renid="'+t.id+'"')+'>'+t.name+(isDone?'':'<span class="tc-ren-ic" aria-hidden="true">✏️</span>')+'</div>'+
     '<div class="tc-acts" style="gap:5px">'+editBtn+statusBadge(st,t)+' <span class="'+priCls(t.priority)+'">'+t.priority.toUpperCase()+'</span></div></div>'+((t._pinBox&&!t.actionDate&&!t.endDate)?pinDateBox(t):rangeBar(t));
   if(!isDone){
     h+=noteBlock(t);
@@ -2588,7 +2625,7 @@ function tcCard2(t){
   var st=getStatus(t),col=priCol(t.priority);
   var sn=(t.name||'').replace(/'/g,"'");
   var h='<div class="tc" id="tc-'+t.id+'" style="border-left-color:'+col+'">';
-  h+='<div class="tc-hdr"><div class="tc-name">'+t.name+'</div>';
+  h+='<div class="tc-hdr"><div class="tc-name tc-ren" role="button" tabindex="0" title="แตะเพื่อแก้ชื่องาน" data-renid="'+t.id+'">'+t.name+'<span class="tc-ren-ic" aria-hidden="true">✏️</span></div>';
   h+='<div class="tc-acts">'+statusBadge(st,t)+' <span class="'+priCls(t.priority)+'">'+t.priority.toUpperCase()+'</span></div></div>';
   h+=rangeBar(t)+noteBlock(t);
   h+='<div class="tc-acts" style="margin-top:8px">';
@@ -7076,7 +7113,7 @@ function ndCardHtml(t,col){
   var h='<div class="nd-c-item" id="nd-row-'+t.id+'" data-ndid="'+t.id+'" data-ndpri="'+t.priority+'">';
   h+='<div class="nd-c-top">';
   h+='<span class="nd-c-handle" title="ลากเพื่อเปลี่ยน priority">⠿</span>';
-  h+='<div class="nd-c-name">'+t.name+'</div>';
+  h+='<div class="nd-c-name">'+t.name+'</div><button type="button" class="nd-c-ren" data-renbtn="'+t.id+'" aria-label="แก้ชื่องาน" title="แก้ชื่องาน">✏️</button>';
   h+='</div>';
   if(notePreview)h+='<div class="nd-c-note">'+notePreview+'</div>';
   var total=0,done2=0;

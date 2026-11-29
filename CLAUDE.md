@@ -273,6 +273,9 @@ Personal task dashboard for Dech (KHUMTONE). Thai UI. Read this before changing 
   Agenda: mini calendar + "ช่วงยาวเดือนนี้" progress + list (multi-day all-day events = block with inner timed events).
   Timeline: rows งาน / ทริป / นัดหมาย, today line, 3 summary cards. Clicks: bar → task popup (tcCard) / event popup (cancel);
   day → day popup (+ งาน / + นัดหมาย → Rudy chat in event mode). Old per-day functions (loadCalDay, cellChips…) are now unused.
+- Rename tasks (29 Nov "กดแก้ไขชื่อหัวข้อใหญ่ได้"): tap the title on `tcCard`/`tcCard2` (`.tc-ren[data-renid]`, ✏️ hint) or ✏️ `.nd-c-ren` on Tasks-board
+  cards → `taskRename(id,el)` inline input (Enter/blur = save, Esc = cancel) → updates all task arrays + other cards → `apiS editTask {id, name:
+  encodeURIComponent(name), priority}` (existing GAS editTask in รหัส.gs decodes name again and defaults priority to Medium, so always send priority).
 - Tab bar settings (5 Nov, Dech: "ให้มี setting ปรับหัวข้อตรงนี้"): gear `.tabset-btn` in `.topbar-r` (all widths) → `tabsDlg()` modal: reorder
   (drag ⋮⋮ / ↑↓), show/hide (Main can't be hidden), rename (empty = default; also renames `tabMeta[k].title`), คืนค่าเดิม. localStorage
   `khum_tabs_v1` {order,hide,names,ts}; `tabsApply()` reorders the `.tabs` DOM on load (before `restoreLastTab`, which skips hidden tabs);
