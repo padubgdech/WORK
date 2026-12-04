@@ -32,3 +32,4 @@ Workout `wo*` and the separate GAS project "KHUMTONE Health" (`gas/health-sync.g
   Frontend: `woPull` also reads both keys → localStorage `rudy_workout_ext_v1`; `woH(o,d)` merge (manual wins; steps = max(Fitbit, iPhone), never
   summed); Fitbit exercises injected as logs `fb_<id>` (`ext`, stripped in woSave/woSyncObj, hide = `o.exHide`); chip `woSyncChip`, ⌚/📱 tags. Test: test_ext.py.
   Insight health range (4 Dec "ย้อนหลัง 30 วัน"): `.wo-hn` 7/30/90 วัน (`_woHN`, localStorage `wo_hn`, `woSetHN`) for steps/HR/sleep bars + averages; HR bars scaled from min. Test: test_hn.py.
+- Sub-nav restyle (4 Dec, Dech chose canvas page "Workout · เมนูย่อย" แบบ B): `.wo-nav` dark capsule, line SVG icons `WO_NAVIC` (no emoji), active = white chip + dark text + purple icon; phone: floating, inactive = icon only (aria-label keeps the name).
