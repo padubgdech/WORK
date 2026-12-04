@@ -276,6 +276,7 @@ var last = Object.keys(dd).filter(function (d) { return dd[d].steps || dd[d].sle
 var res = { src: 'fitbit', days: dd, last: last, err: err.slice(0, 8), at: new Date().toISOString() };
 while (JSON.stringify(res).length > 48000) { var ks = Object.keys(res.days).sort(); delete res.days[ks[0]]; }
 hsPut_('health__fitbit', res);
+try { var bw = {}; Object.keys(days).forEach(function (d) { if (d >= from && (days[d].weight || days[d].fat)) bw[d] = { w: days[d].weight, f: days[d].fat }; }); hsBodyMerge_(bw, 'fitbit'); } catch (e) { err.push('body: ' + e); }
 var exr = { ex: ex.slice(0, 250), at: res.at };
 while (JSON.stringify(exr).length > 48000) exr.ex.pop();
 hsPut_('health__fitbit_ex', exr);
@@ -346,6 +347,7 @@ msg.push(x[0] === 'steps' ? 'ก้าว ' + ds.length + ' วัน (ล่า
 if (!msg.length) return ContentService.createTextOutput('ไม่พบข้อมูล (ส่ง s=ก้าว, w=น้ำหนัก, f=ไขมัน)');
 Object.keys(days).forEach(function (d) { var v = days[d]; if (v.fat != null && (v.fat >= 60 || v.fat === v.weight)) delete v.fat; });
 hsPut_('health__apple', { src: 'apple', days: hsPrune_(days), at: new Date().toISOString() });
+var bx = {}; [['w', sets[1][1]], ['f', sets[2][1]]].forEach(function (z) { Object.keys(z[1]).forEach(function (d) { (bx[d] = bx[d] || {})[z[0]] = z[1][d]; }); }); hsBodyMerge_(bx, 'xiaomi');
 return ContentService.createTextOutput('✓ ส่งแล้ว · ' + msg.join(' · '));
 }
 
@@ -373,6 +375,35 @@ function hsParseFat_(s) {
 var o = hsParseVals_(s, 0.02, 60, 3); // > 60% = ส่งผิดช่อง (เช่นน้ำหนัก)
 Object.keys(o).forEach(function (d) { var v = o[d]; if (v < 1) v = v * 100; o[d] = Math.round(v * 10) / 10; if (o[d] < 2) delete o[d]; });
 return o;
+}
+
+
+// ---------- น้ำหนัก / % ไขมัน ระยะยาว (key health__body, เก็บ ~2 ปี) — 5 Dec: กราฟรายเดือน/รายปีใน Insight ----------
+// days[d] = {w, f, s:'xiaomi'|'fitbit'} · ค่าจากเครื่องชั่ง (Shortcut) ชนะ Fitbit
+var HS_BODY_DAYS = 800;
+function hsBodyMerge_(add, src) {
+var o = hsGet_('health__body') || {}, days = o.days || {}, cut = hsAdd_(hsDay_(new Date()), -HS_BODY_DAYS), ch = 0;
+Object.keys(add || {}).forEach(function (d) {
+var a = add[d] || {}, cur = days[d] || {};
+if (src === 'fitbit' && cur.s === 'xiaomi') return;
+if (a.w == null && a.f == null) return;
+days[d] = { w: a.w != null ? a.w : cur.w, f: a.f != null ? a.f : cur.f, s: src }; ch++;
+});
+Object.keys(days).forEach(function (d) { var v = days[d]; if (d < cut) { delete days[d]; return; } if (v.f != null && (v.f >= 60 || v.f === v.w)) delete v.f; if (v.w == null) delete v.w; if (v.f == null) delete v.f; });
+if (ch) hsPut_('health__body', { days: days, at: new Date().toISOString() });
+return ch;
+}
+// รันครั้งเดียว: ดึงน้ำหนัก/ไขมันย้อนหลัง 1 ปีจาก Fitbit + ค่าเครื่องชั่งที่ส่งมาแล้ว
+function hsBodyBackfill() {
+var t = hsDay_(new Date()), from = hsAdd_(t, -365), toExcl = hsAdd_(t, 1), add = {};
+var w = hsDaily_('weight', from, toExcl), f = hsDaily_('body-fat', from, toExcl);
+Object.keys(w).forEach(function (d) { var x = hsNum_(w[d], ['Avg', 'Max', 'Sum']); if (x) (add[d] = add[d] || {}).w = hsRound_(x > 1000 ? x / 1000 : x, 1); });
+Object.keys(f).forEach(function (d) { var x = hsNum_(f[d], ['Avg', 'Max']); if (x) (add[d] = add[d] || {}).f = hsRound_(x, 1); });
+var n1 = hsBodyMerge_(add, 'fitbit');
+var ap = (hsGet_('health__apple') || {}).days || {}, ax = {};
+Object.keys(ap).forEach(function (d) { if (ap[d].weight != null || ap[d].fat != null) ax[d] = { w: ap[d].weight, f: ap[d].fat }; });
+var n2 = hsBodyMerge_(ax, 'xiaomi');
+Logger.log('Fitbit ' + n1 + ' วัน · เครื่องชั่ง ' + n2 + ' วัน');
 }
 
 // "2026-12-04=8,123\n2569-12-03 10234.0" / {"2026-12-04":8123} / [{date,steps}]

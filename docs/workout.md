@@ -81,3 +81,8 @@ Workout `wo*` and the separate GAS project "KHUMTONE Health" (`gas/health-sync.g
   metric's latest date: big value + status, `woChartSvg` with per-day status colours (`M.pc`) and decimal ticks (`M.tf`), avg/min/max/vs previous period,
   linear-trend per week with good direction `WO_WMDIR`, status-day counts, use/why). Drag handle ⠿ (`woWmDrag`, pointer events, touch-action:none,
   auto-scroll) reorders; order in localStorage `wo_wm_order` {ids,ts} synced via `nxPutKey('workout__wmorder')`, pulled in `woPull`; "รีเซ็ตลำดับ" link.
+- **Weight & fat trend card (5 Dec 2026)** — `woBodyCard()` sits next to the timeline (`woTlCard` now half width, `.woi-tl`/`.woi-body` span 2). Modes เดือน
+  (calendar month, daily) / ปี (12 monthly averages) with ‹ › navigation (`_woBR` {m,off}, localStorage `wo_body_r`). Dual-axis SVG `woDualSvg`
+  (weight left, fat right), stats latest + change first→last (weight, fat, fat mass, lean mass) and a one-line analysis. Data `woBodyDays()` = fitbit
+  days + `health__body` + apple (Xiaomi wins). GAS: `health__body` {days:{d:{w,f,s}}} kept 800 days via `hsBodyMerge_` (called from `hsSyncFitbit`
+  and `hsApple_`); `hsBodyBackfill()` (run once) pulls 365 days of Fitbit weight/body-fat.
