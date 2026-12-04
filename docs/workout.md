@@ -64,3 +64,6 @@ Workout `wo*` and the separate GAS project "KHUMTONE Health" (`gas/health-sync.g
   `woRel_` for metrics judged against the user's own period average (hrv, hrd, hrs, kcal, akcal); fixed thresholds otherwise (spo2 95/92, br 12–20,
   temp ±0.5/1, azm 22, am 30/15, km 5/3, floors 10/5, sed 8/10 h, vo2 40/35, fat 25/30). Cumulative metrics show "วันนี้ยังไม่จบ" (n) for today.
   Tile: top border + tint `.wo-wm.lv-*`, status line `.wo-wm-st`, "ไว้ดู:" `.wo-wm-u` + why `.wo-wm-n`; spark bars coloured per day; legend `.wo-wm-leg`.
+- **Insight layout A (4 Dec 2026, Dech picked mockup A, keeping the old watch tiles)** — `.woi-L` grid: left `<aside class="woi-side">` = `woWatchCard(dh,n,1)`
+  (grp=1 → tiles ordered by `WO_WG` groups, 2 columns); right `.woe.woi.woi-main` = hero → 5 `woSection` as half-width cards (chart 150px) + best/worst
+  (half) → calendar + correlations → history. ≤1180px: aside stacks on top; ≤900px: right cards full width. Mockups: canvas page "Workout · Insight กระชับ (แถบซ้าย)" (gen/insl_mock.py).
