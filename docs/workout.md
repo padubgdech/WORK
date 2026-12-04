@@ -67,3 +67,9 @@ Workout `wo*` and the separate GAS project "KHUMTONE Health" (`gas/health-sync.g
 - **Insight layout A (4 Dec 2026, Dech picked mockup A, keeping the old watch tiles)** — `.woi-L` grid: left `<aside class="woi-side">` = `woWatchCard(dh,n,1)`
   (grp=1 → tiles ordered by `WO_WG` groups, 2 columns); right `.woe.woi.woi-main` = hero → 5 `woSection` as half-width cards (chart 150px) + best/worst
   (half) → calendar + correlations → history. ≤1180px: aside stacks on top; ≤900px: right cards full width. Mockups: canvas page "Workout · Insight กระชับ (แถบซ้าย)" (gen/insl_mock.py).
+- **Overview merged into Insight (4 Dec 2026)** — the "ภาพรวม" view is removed from `woNav`; `_woView` 'home' (old localStorage) maps to 'insight', which is now
+  the default. `woHomeHtml` still exists but is unused. Top of Insight = `woOvTop(o,end,n)` (mockup B: dark card, readiness ring from `woReady`, sentence =
+  cached Rudy period report `wo_ai_ins_v1[n]` or `R.tip`, KPIs ก้าว/ออกกำลัง/นอน/ชีพจรพัก/HRV, buttons "ให้ Rudy สรุป n วัน" + ขยาย/ย่อ). Expanded state
+  (`_woOvX`, localStorage `wo_ovx`) adds readiness factors, activity rings + "เริ่มออกกำลัง", and program cards (`woSuggest(o,ref,R,1)` raw mode).
+  Then `woTlCard` (timeline with day ‹ › nav, full width) above the steps section. `woInsHero` is no longer used.
+  ≤1180px the watch-tile aside moves below the main column (`order:2`).
