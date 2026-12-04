@@ -86,3 +86,6 @@ Workout `wo*` and the separate GAS project "KHUMTONE Health" (`gas/health-sync.g
   (weight left, fat right), stats latest + change first→last (weight, fat, fat mass, lean mass) and a one-line analysis. Data `woBodyDays()` = fitbit
   days + `health__body` + apple (Xiaomi wins). GAS: `health__body` {days:{d:{w,f,s}}} kept 800 days via `hsBodyMerge_` (called from `hsSyncFitbit`
   and `hsApple_`); `hsBodyBackfill()` (run once) pulls 365 days of Fitbit weight/body-fat.
+- **Manual "อัปเดต" button (5 Dec 2026)** — top bar `.wo-sync` → `woSyncNow()` fetches `WO_HS_URL?sync=1` (KHUMTONE Health web app, deployment v6) →
+  `hsSyncNow_()` runs `hsSyncFitbit(3)` (~13 s, 60 s cooldown via CacheService `hs_now`, returns only {ok,last,err}) → then forces `woPull`.
+  Top bars merged: `_woTopX` (stale chip + sync + 7/30/90) is rendered inside `.wo-acts` by `renderWorkout`.
