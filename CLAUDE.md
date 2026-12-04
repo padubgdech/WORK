@@ -349,6 +349,7 @@ Personal task dashboard for Dech (KHUMTONE). Thai UI. Read this before changing 
   POST form k=<APPLE_KEY> s="yyyy-MM-dd=steps" lines (Buddhist year auto -543) ← iOS Shortcut (Find Health Samples Steps last 3 days group by day).
   Frontend: `woPull` also reads both keys → localStorage `rudy_workout_ext_v1`; `woH(o,d)` merge (manual wins; steps = max(Fitbit, iPhone), never
   summed); Fitbit exercises injected as logs `fb_<id>` (`ext`, stripped in woSave/woSyncObj, hide = `o.exHide`); chip `woSyncChip`, ⌚/📱 tags. Test: test_ext.py.
+  Insight health range (4 Dec "ย้อนหลัง 30 วัน"): `.wo-hn` 7/30/90 วัน (`_woHN`, localStorage `wo_hn`, `woSetHN`) for steps/HR/sleep bars + averages; HR bars scaled from min. Test: test_hn.py.
 - Scopes added in appsscript.json: spreadsheets, drive (user authorized).
 
 - LINE login (3 Nov code, installed + enforced 7 Nov — see Pending 1): `gas/dashboard-auth.gs` + frontend `authBoot/authLogin/authLost` (index.html, top of script).
