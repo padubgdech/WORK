@@ -55,3 +55,8 @@ Workout `wo*` and the separate GAS project "KHUMTONE Health" (`gas/health-sync.g
   JSON {summary,good,warn,tips} Thai; cache localStorage `wo_ai_v1`) · `woSuggest` (programs sorted by readiness level + walk card) · weekly minutes bars ·
   other watch values. Info: every metric has ⓘ `woInfoBtn(k)` → `woInfo(k)` modal from `WO_INFO` (what, user's value, colour scale with marker, low/high
   effects, tip, not-medical note); also on Insight tiles. Header on home shows only the sync chip (log buttons moved into the rings card). Test: test_woe.py.
+- **Insight redesign B+D (4 Dec 2026)** — `woInsightHtml` (old kept as `woInsightHtmlOld`): top bar (stale chip + 7/30/90 `woSetHN`) →
+  `woInsHero` (Rudy report via askRudy, cache `wo_ai_ins_v1` per n) → `woSection` ×5 (steps/sleep/min/rhr/hrv from `WO_MX`: headline, this vs previous
+  period `.woi-cmp`, analysis, SVG chart `woChartSvg` with goal/avg/band; viewBox 380 wide on phones) → `woCalendar` (colour calendar, metric toggle
+  `_woCalM`/localStorage `wo_calm`, weekday best/worst) + `woCorr` (4 correlations over 90 days, ≥4 days/group) → `woBestWorst` → watch card → history.
+  CSS `.woi-*`, `.woe-s4`. Test: test_woins.py (in /home/claude/t, reuses test_woe.py mock).
