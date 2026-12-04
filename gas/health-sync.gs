@@ -332,3 +332,21 @@ try { var r = hsApi_('post', 'dataTypes/' + ty + '/dataPoints:dailyRollUp', { ra
 try { var r = hsApi_('get', 'dataTypes/' + ty + '/dataPoints?pageSize=2'); Logger.log(ty + ' list: ' + JSON.stringify(r).slice(0, 900)); } catch (x) { Logger.log(ty + ' list ERR ' + x); }
 });
 }
+
+// ทดลองดึงทุกชนิดข้อมูล (ใน 3 scope ที่อนุญาตไว้) แล้ว log ตัวอย่าง — ใช้ดูว่านาฬิกามีข้อมูลอะไรบ้าง
+var HS_ROLL = ['steps','distance','total-calories','active-energy-burned','active-minutes','active-zone-minutes','altitude','floors','calories-in-heart-rate-zone','time-in-heart-rate-zone','heart-rate','sedentary-period','run-vo2-max','weight','body-fat','swim-lengths-data','core-body-temperature','blood-glucose'];
+var HS_LIST = ['daily-heart-rate-variability','daily-heart-rate-zones','daily-oxygen-saturation','daily-respiratory-rate','daily-resting-heart-rate','daily-sleep-temperature-derivations','daily-vo2-max','vo2-max','heart-rate-variability','oxygen-saturation','respiratory-rate-sleep-summary','skin-temperature-sensors','activity-level','height','sleep','exercise'];
+function hsProbe() {
+var t = hsDay_(new Date()), f = hsAdd_(t, -14), e = hsAdd_(t, 1), out = [];
+HS_ROLL.forEach(function (ty) {
+try { var r = hsApi_('post', 'dataTypes/' + ty + '/dataPoints:dailyRollUp', { range: { start: hsCivil_(hsAdd_(t, -20)), end: hsCivil_(hsAdd_(t, -6)) }, windowSizeDays: 1 });
+var p = (r.rollupDataPoints || []); out.push('R ' + ty + ' n=' + p.length + ' ' + (p.length ? JSON.stringify(p[p.length - 1]).slice(0, 260) : ''));
+} catch (x) { out.push('R ' + ty + ' ERR ' + String(x).slice(0, 160)); }
+});
+HS_LIST.forEach(function (ty) {
+try { var r = hsApi_('get', 'dataTypes/' + ty + '/dataPoints?pageSize=1');
+var p = (r.dataPoints || []); out.push('L ' + ty + ' n=' + p.length + ' ' + (p.length ? JSON.stringify(p[0]).replace(/users\/\d+/g, 'u').slice(0, 420) : ''));
+} catch (x) { out.push('L ' + ty + ' ERR ' + String(x).slice(0, 160)); }
+});
+out.forEach(function (s) { Logger.log(s); });
+}
