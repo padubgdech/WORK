@@ -77,3 +77,7 @@ Workout `wo*` and the separate GAS project "KHUMTONE Health" (`gas/health-sync.g
   `s` (steps), `w` (weight kg) and `f` (body fat %, 0–1 fractions converted) as "yyyy-MM-dd=value" lines (Buddhist year ok; a bare number = today),
   parsed by `hsParseVals_`/`hsParseFat_`, stored in `health__apple.days[d].weight/fat`. Frontend: `woFb(d)` overlays Apple weight/fat on Fitbit (flags
   `_wap/_fap` → tile shows "📱 เครื่องชั่ง"); `woH` weight order = manual → Apple → Fitbit; watch card's day list includes Apple weight days.
+- **Watch tiles: detail + drag order (5 Dec 2026)** — every `.wo-wm` tile has `data-id`, opens `woWmOpen(id,n)` (modal `.wo-wmm`, 7/30/90 days ending at the
+  metric's latest date: big value + status, `woChartSvg` with per-day status colours (`M.pc`) and decimal ticks (`M.tf`), avg/min/max/vs previous period,
+  linear-trend per week with good direction `WO_WMDIR`, status-day counts, use/why). Drag handle ⠿ (`woWmDrag`, pointer events, touch-action:none,
+  auto-scroll) reorders; order in localStorage `wo_wm_order` {ids,ts} synced via `nxPutKey('workout__wmorder')`, pulled in `woPull`; "รีเซ็ตลำดับ" link.
