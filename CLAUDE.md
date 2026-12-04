@@ -320,6 +320,19 @@ Personal task dashboard for Dech (KHUMTONE). Thai UI. Read this before changing 
   tags `JR_TAGS` + custom. Main = "My Journals" grouped ตามเดือน/ตามสัปดาห์/ตามอารมณ์ (`_jrView`, localStorage `jr_view`) + search; cards → `jrEdit` modal
   (date, title, mood radios, body textarea, tags, 2-tap delete). Side: Mood Board SVG donut per month (`jrDonut`, legend click = filter `_jrMoodF`),
   Daily Quotes (quote of the day = day index % n), Daily Reminders checklist. Header: entries this month + writing streak `jrStreak`. Test: test_jr.py.
+- Workout tab (4 Dec, Dech: canvas page "Workout · แท็บออกกำลังกาย" — "เอาหมดทุกหน้า … ท่าออกกำลังผู้ใช้ add เอง เพิ่มรูปเองได้"): tab `workout` after Journal →
+  `#page-workout > #wo`, `renderWorkout()`, prefix `wo`. Data localStorage `rudy_workout_v1` {ex,progs,logs,health,goal,ts} (seeded with 6 exercises +
+  2 programs, all editable/deletable), synced as key `workout__all` (`woPush` 3 s after `woSave`, `woPull` ≥15 s; only last 180 days of logs/health are
+  synced — older stay local and are merged back on pull). Views (dark pill nav `.wo-nav`, localStorage `wo_view`; on phones it floats above the tab bar):
+  home (A: week ring + dots, metric cards → `woHealthDlg`, program cards ▶ / ✎, today's logs, dark chart `woChartCard` สัปดาห์/เดือน/ปี `_woRange`,
+  last run + monthly km bar) · insight (C: big chart, daily-goal rings `goal.min`, steps/HR/sleep 7-day bars, history with 2-tap delete) · lib
+  (exercise library `woExDlg`: name, desc, own photo → shrinkImage 900 + `uploadImagePost` (Drive lh3 only, `woImg`) or pictogram `woFig`
+  squat/plank/jack/run, type time|reps, sec/reps/sets; programs `woProgDlg`: name, card colour `WO_COLS`, rest sec, ordered items with per-item
+  sec/reps/sets ↑↓×). Player (B) = fixed `#wo-play` (`woPlay` expands sets into steps; `woTick` 250 ms countdown, reps = count-up + "✓ เสร็จท่านี้",
+  rest phase between steps, beeps/vibrate 3-2-1 `woBeep`, wake lock, ⏮/ข้าม/+10 วิ, keyboard space/←/→, side list on desktop, 2-tap quit) →
+  `woFinish` summary (min, kcal≈min×6, stars) → log kind 'prog'. Manual logs: `woLogDlg` run/walk/bike (km + time → speed/pace/kcal by weight)
+  and `woHealthDlg` (steps, sleep, resting HR, water, weight for today); goals `woGoalDlg`. Phase 2 (not done): iPhone Shortcut → GAS daily health
+  sync, Rudy LINE reminders. Test: test_wo.py.
 - Scopes added in appsscript.json: spreadsheets, drive (user authorized).
 
 - LINE login (3 Nov code, installed + enforced 7 Nov — see Pending 1): `gas/dashboard-auth.gs` + frontend `authBoot/authLogin/authLost` (index.html, top of script).
