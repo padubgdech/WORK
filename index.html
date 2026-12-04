@@ -657,6 +657,11 @@ div.note-card{cursor:text}div.note-card:hover{transform:none}
 .wo-circ{display:flex;justify-content:space-between;margin:12px 0 4px}.wo-circ span{display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--wp)}.wo-circ small{font-size:11px;color:#6d6984}
 .woe{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:stretch}
 .woe-s4{grid-column:1/-1}
+.wo-si{display:inline-flex;align-items:center;gap:3px;color:#a3a0b2;vertical-align:-1px;margin-right:4px}.wo-si svg{flex:none}.wo-si small{font-size:10.5px;color:#8a879a}
+.wo-sis{display:inline-flex;gap:2px;margin-left:6px}.wo-sis .wo-si{margin:0}
+.wo-sleg{display:inline-flex;gap:10px;flex-wrap:wrap;margin-left:4px}.wo-sleg .wo-si{margin:0}
+.woi-hero .wo-si{color:#b9b2d8}.woi-kp span.wo-si{display:inline-flex;margin:0 0 0 2px}.woe-ch .wo-sis{align-self:center}
+
 .woi-main .woi-tl,.woi-main .woi-body{grid-column:span 2}
 .wo-bd-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px}.wo-bd-leg{display:flex;gap:12px;font-size:11px;color:#5b5770}.wo-bd-leg span{display:flex;align-items:center;gap:5px}.wo-bd-leg i{width:10px;height:3px;border-radius:2px}
 .wo-bd-svg{height:190px}.wo-bd-st{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}.wo-bd-st>div{background:#faf9fc;border-radius:12px;padding:7px 9px;min-width:0}.wo-bd-st span{display:block;font-size:10.5px;color:#8a879a}.wo-bd-st b{font-size:16px}.wo-bd-st small{font-size:10px;color:#8a879a;margin-left:2px}.wo-bd-st em{display:block;font-style:normal;font-size:11px;font-weight:700;color:#5b5770}.wo-bd-st em.up{color:#1f7a3e}.wo-bd-st em.dn{color:#b4233a}
@@ -3306,7 +3311,20 @@ function woH(o,d){var m=o.health[d]||{},x=woExt(),f=((((x.fitbit||{}).days)||{})
   ['sleep','hr','water','weight'].forEach(function(k){if(has(m[k])){r[k]=m[k];r.src[k]='me';}else if(k==='weight'&&has(a.weight)){r[k]=a.weight;r.src[k]='ap';}else if(has(f[k])){r[k]=f[k];r.src[k]='fb';}});
   if(has(m.steps)){r.steps=m.steps;r.src.steps='me';}else{var fs=+f.steps||0,as=+a.steps||0;if(fs||as){r.steps=Math.max(fs,as);r.src.steps=fs>=as?'fb':'ap';}}
   return r;}
-function woSrcTag(s){return s==='fb'?' <span class="wo-src" title="จาก Fitbit">⌚</span>':s==='ap'?' <span class="wo-src" title="จาก iPhone">📱</span>':'';}
+
+// ---- ไอคอนแหล่งข้อมูล (5 Dec, Dech: "อยากให้มี icon แสดงแหล่งที่มาของข้อมูล มินิมอล ทุกข้อมูล")
+var WO_SRCI={fb:['Fitbit (นาฬิกา)','<rect x="7" y="6" width="10" height="12" rx="3"/><path d="M9.5 6V3h5v3M9.5 18v3h5v-3"/>'],
+  ap:['iPhone (Apple Health)','<rect x="7" y="2.5" width="10" height="19" rx="2.6"/><path d="M11 18.6h2"/>'],
+  sc:['เครื่องชั่ง Xiaomi','<rect x="3.5" y="4" width="17" height="16" rx="4.5"/><path d="M8.6 10a4.6 4.6 0 0 1 6.8 0"/><path d="M12 10.4l1.4-1.8"/>'],
+  me:['บันทึกเอง','<path d="M4.5 19.5h4l10-10-4-4-10 10z"/><path d="M13 7l4 4"/>']};
+function woSrcI(k,full){var d=WO_SRCI[k];if(!d)return '';return '<span class="wo-si" title="ข้อมูลจาก '+d[0]+'" aria-label="ข้อมูลจาก '+d[0]+'"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d[1]+'</svg>'+(full?'<small>'+d[0]+'</small>':'')+'</span>';}
+function woSrcIs(arr){var seen={};return '<span class="wo-sis">'+arr.filter(function(k){if(!k||seen[k]||!WO_SRCI[k])return false;seen[k]=1;return true;}).map(function(k){return woSrcI(k);}).join('')+'</span>';}
+function woSrcLeg(){return '<span class="wo-sleg">'+['fb','ap','sc','me'].map(function(k){return woSrcI(k,1);}).join('')+'</span>';}
+function woSeriesSrc(o,key,days){var out=[];days.forEach(function(d){var h=woH(o,d);
+  if(key==='steps'&&h.src.steps)out.push(h.src.steps);else if(key==='sleep'){var f=woFb(d);if(f.sl)out.push('fb');else if(h.src.sleep)out.push(h.src.sleep);}
+  else if(key==='rhr'&&h.src.hr)out.push(h.src.hr);else if(key==='hrv'&&woFb(d).hrv!=null)out.push('fb');
+  else if(key==='min')o.logs.forEach(function(l){if(l.date===d)out.push(l.ext?'fb':'me');});});return out;}
+function woSrcTag(s){return s?' '+woSrcI(s):'';}
 function woSyncChip(){var x=woExt(),a=[];
   if(x.fitbit&&x.fitbit.at)a.push('⌚ Fitbit '+nxAgo(x.fitbit.at));if(x.apple&&x.apple.at)a.push('📱 iPhone '+nxAgo(x.apple.at));
   return a.length?'<span class="wo-sync on" title="ดึงอัตโนมัติ · ช่องที่กรอกเองใช้แทนค่าจากนาฬิกา">'+a.join(' · ')+'</span>':'<span class="wo-sync" title="ยังไม่ได้เชื่อม Fitbit / iPhone">✎ กรอกเอง</span>';}
@@ -3499,11 +3517,11 @@ function woHomeHtml(o){
   return banner+'<div class="woe">'+ready+rings+tlc+sleepc+rhrc+hrvc+sumc+sug+weekc+othc+'</div>';
 }
 function woTimeline(o,td,ref){var it=[],f=woFb(td),nm=function(l){return l.name||(WO_KIND[l.kind]||['',''])[1];};
-  if(f.sl){it.push({t:f.sl.st||'',k:'sleep',c:'sleep',a:'นอน '+woHM(f.sl.m)+' ชม.',b:'ลึก '+woHM(f.sl.dp)+' · REM '+woHM(f.sl.rem)+' · ตื่น '+f.sl.aw+' นาที',v:''});
-    it.push({t:f.sl.en||'',k:'sun',c:'steps',a:'ตื่นนอน'+(f.hr?' · ชีพจรพัก '+f.hr:''),b:[f.hrv?'HRV '+f.hrv+' ms':'',f.spo2?'ออกซิเจน '+f.spo2.a+'%':''].filter(Boolean).join(' · '),v:''});}
+  if(f.sl){it.push({t:f.sl.st||'',k:'sleep',c:'sleep',a:'นอน '+woHM(f.sl.m)+' ชม.',b:woSrcI('fb')+'ลึก '+woHM(f.sl.dp)+' · REM '+woHM(f.sl.rem)+' · ตื่น '+f.sl.aw+' นาที',v:''});
+    it.push({t:f.sl.en||'',k:'sun',c:'steps',a:'ตื่นนอน'+(f.hr?' · ชีพจรพัก '+f.hr:''),b:woSrcI('fb')+[f.hrv?'HRV '+f.hrv+' ms':'',f.spo2?'ออกซิเจน '+f.spo2.a+'%':''].filter(Boolean).join(' · '),v:''});}
   o.logs.filter(function(l){return l.date===td;}).sort(function(a,b){return (a.at||'')>(b.at||'')?1:-1;}).forEach(function(l){
     var k=l.kind==='run'?'run':l.kind==='walk'?'walk':l.kind==='bike'?'bike':l.kind==='prog'?'dumb':'move',c=l.kind==='walk'?'steps':l.kind==='bike'||l.kind==='run'?'fire':'move';
-    it.push({t:l.at||'',k:k,c:c,a:woE(nm(l)),b:[l.min?l.min+' นาที':(l.dur?woFmtDur(l.dur):''),l.dist?(+l.dist).toFixed(1)+' กม.':'',l.ext?'⌚ Fitbit':''].filter(Boolean).join(' · '),v:l.kcal?l.kcal+' kcal':l.dist?(+l.dist).toFixed(1)+' กม.':''});});
+    it.push({t:l.at||'',k:k,c:c,a:woE(nm(l)),b:[l.min?l.min+' นาที':(l.dur?woFmtDur(l.dur):''),l.dist?(+l.dist).toFixed(1)+' กม.':'',].filter(Boolean).join(' · ')+' '+woSrcI(l.ext?'fb':'me'),v:l.kcal?l.kcal+' kcal':l.dist?(+l.dist).toFixed(1)+' กม.':''});});
   if(td===TODAY_STR){var o2=woLoad(),g=o2.goal,hh=woH(o2,TODAY_STR),left=Math.max(0,(g.steps||8000)-(+hh.steps||0)),ml=Math.max(0,(g.min||30)-woMinOf(o2,TODAY_STR));
     it.push({t:'ตอนนี้',k:'play',c:'move',a:left||ml?'ต่อด้วยอะไรดี?':'ครบเป้าวันนี้แล้ว 🎉',b:left||ml?['ขาดอีก',left?woNum(left)+' ก้าว':'',ml?ml+' นาทีออกกำลัง':''].filter(Boolean).join(' ').replace('ก้าว ','ก้าว · ')+' — '+(woBestProg(o2,woReady(ref))||{name:'เดินเร็ว'}).name:'พักผ่อนให้พอ แล้วเจอกันพรุ่งนี้',v:'',now:1});}
   if(!it.length)return '<p class="woe-muted" style="padding:10px 0">ไม่มีกิจกรรมในวันนี้'+(td!==ref?' · ข้อมูลล่าสุด '+fmtShort(ref)+' <button type="button" class="woe-lnk" onclick="woTDay(\''+ref+'\')">ไปดู ›</button>':'')+'</p>';
@@ -3635,7 +3653,7 @@ function woChartCard(o,uid,big){var s=woSeries(o,_woRange),tot=s.v.reduce(functi
 function woLogList(o,arr,empty,del){
   if(!arr.length)return '<p class="wo-sub wo-emp">'+empty+'</p>';
   return '<ul class="wo-logs">'+arr.map(function(l){var k=WO_KIND[l.kind]||WO_KIND.prog;
-    return '<li><span class="wo-ic" aria-hidden="true">'+k[0]+'</span><span class="wo-lg-t"><b>'+woE(l.name||k[1])+'</b><small>'+(del?fmtShort(l.date)+' · ':'')+(l.at?l.at+' · ':'')+(l.kind==='prog'?(l.min||0)+' นาที'+(l.stars?' · '+'★'.repeat(l.stars):''):(woFmtDur(l.dur)+(l.dist?' · '+woPace(l):'')))+(l.ext?' · ⌚ Fitbit':'')+'</small></span><b class="wo-lg-v">'+(l.dist?(+l.dist).toFixed(1)+' km':(l.kcal||0)+' kcal')+'</b>'
+    return '<li><span class="wo-ic" aria-hidden="true">'+k[0]+'</span><span class="wo-lg-t"><b>'+woE(l.name||k[1])+'</b><small>'+(del?fmtShort(l.date)+' · ':'')+(l.at?l.at+' · ':'')+(l.kind==='prog'?(l.min||0)+' นาที'+(l.stars?' · '+'★'.repeat(l.stars):''):(woFmtDur(l.dur)+(l.dist?' · '+woPace(l):'')))+' '+woSrcI(l.ext?'fb':'me')+'</small></span><b class="wo-lg-v">'+(l.dist?(+l.dist).toFixed(1)+' km':(l.kcal||0)+' kcal')+'</b>'
       +(del?'<button type="button" class="wo-x" data-id="'+l.id+'" onclick="woLogDel(this)" aria-label="ลบบันทึก">×</button>':'')+'</li>';}).join('')+'</ul>';}
 function woLogDel(b){if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='ลบ?';b.classList.add('arm');setTimeout(function(){if(b.isConnected){b.dataset.arm='';b.textContent='×';b.classList.remove('arm');}},2500);return;}
   var o=woLoad(),id=b.dataset.id;if(/^fb_/.test(id)&&o.exHide.indexOf(id)<0)o.exHide.push(id);o.logs=o.logs.filter(function(l){return l.id!==id;});woSave(o);renderWorkout();}
@@ -3738,7 +3756,7 @@ function woWmOpen(id,n){if(_woWmDragging)return;var m=WO_WM.filter(function(x){r
     pc:function(v,i){return ({g:'#1f9d55',y:'#e2a100',r:'#d6364d',n:WO_WMCOL[m[0]]||'#8a879a'})[jd(v,days[i])[0]];}};
   var sc=function(l,v,u,c){return '<div><span>'+l+'</span><b'+(c?' class="'+c+'"':'')+'>'+v+'</b>'+(u?'<small>'+u+'</small>':'')+'</div>';};
   showModal('<div class="modal-title"><span class="wo-wmm-t"><span>'+m[1]+'</span>'+m[2]+'</span><button class="modal-x" onclick="closeModal()" aria-label="ปิด">×</button></div>'
-    +'<div class="wo-wmm-top"><div><div class="wo-wmm-v">'+fx(latest)+'<small>'+m[3]+'</small></div><div class="wo-wmm-s">'+(ld===TODAY_STR?'วันนี้':fmtShort(ld))+' · <b style="color:'+lc+'">● '+WO_LVL[st[0]]+'</b>'+(st[1]?' · '+st[1]:'')+'</div></div>'
+    +'<div class="wo-wmm-top"><div><div class="wo-wmm-v">'+fx(latest)+'<small>'+m[3]+'</small></div><div class="wo-wmm-s">'+woSrcI((m[0]==='weight'&&woFb(ld)._wap)||(m[0]==='fat'&&woFb(ld)._fap)?'sc':'fb',1)+' · '+(ld===TODAY_STR?'วันนี้':fmtShort(ld))+' · <b style="color:'+lc+'">● '+WO_LVL[st[0]]+'</b>'+(st[1]?' · '+st[1]:'')+'</div></div>'
     +'<span class="wo-seg light" role="group" aria-label="ช่วงเวลา">'+[7,30,90].map(function(k){return '<button type="button" class="'+(n===k?'on':'')+'" aria-pressed="'+(n===k)+'" onclick="woWmOpen(\''+id+'\','+k+')">'+k+' วัน</button>';}).join('')+'</span></div>'
     +'<div class="wo-wmm-ch">'+woChartSvg(vals,days,M,null)+'</div>'
     +'<div class="wo-wmm-st">'+sc('เฉลี่ย '+n+' วัน',fx(av),m[3])+sc('ต่ำสุด',fx(nz.length?mn:null),m[3])+sc('สูงสุด',fx(nz.length?mx:null),m[3])+sc('เทียบ '+n+' วันก่อน',cmp,pav==null?'':m[3],cmpLv)+'</div>'
@@ -3759,13 +3777,13 @@ function woWatchCard(dh,hn,grp){var X=woExt(),all=Object.keys(((X.fitbit||{}).da
     sp='<div class="wo-spark'+(vals.length>30?' many':'')+'">'+vals.map(function(v,i){var c=v==null?'#ece8fb':(dh[i]===TODAY_STR&&cum?'#cfcbe0':({g:'#8fd3a8',y:'#f3cf6b',r:'#ef8a99',n:'#c9c4dc'})[jd(v)[0]]);return '<i title="'+fmtShort(dh[i])+': '+(v==null?'—':v)+'" style="height:'+(v==null?2:Math.max(6,(v-base)*100/rng))+'%;background:'+c+'"></i>';}).join('')+'</div>';
     var ik={hrv:'hrv',spo2:'spo2',br:'br',temp:'temp',azm:'azm',am:'min',kcal:'kcalt',akcal:'kcal',sed:'sed'}[m[0]];
     return '<div class="wo-wm lv-'+st[0]+'" data-id="'+m[0]+'" role="button" tabindex="0" aria-label="'+m[2]+' ดูรายละเอียด" onclick="woWmOpen(\''+m[0]+'\')" onkeydown="if(event.key===\'Enter\')woWmOpen(\''+m[0]+'\')"><div class="wo-wm-h"><span>'+m[1]+'</span><b>'+m[2]+'</b>'+(ik?woInfoBtn(ik):'')+'<span class="wo-wm-dh" title="ลากเพื่อจัดลำดับ" aria-hidden="true" onpointerdown="woWmDrag(event)" onclick="event.stopPropagation()">⠿</span></div><div class="wo-wm-v">'+fx(latest)+'<small>'+m[3]+'</small></div>'
-      +'<div class="wo-wm-s">'+(ld===TODAY_STR?'วันนี้':fmtShort(ld))+((m[0]==='weight'&&woFb(ld)._wap)||(m[0]==='fat'&&woFb(ld)._fap)?' · 📱 เครื่องชั่ง':'')+(av!=null?' · เฉลี่ย '+hn+' วัน '+fx(av):'')+'</div><div class="wo-wm-st" style="color:'+lc+'"><i style="background:'+lc+'"></i><b>'+WO_LVL[st[0]]+'</b>'+(st[1]?' · '+st[1]:'')+'</div>'+sp
+      +'<div class="wo-wm-s">'+woSrcI((m[0]==='weight'&&woFb(ld)._wap)||(m[0]==='fat'&&woFb(ld)._fap)?'sc':'fb')+(ld===TODAY_STR?'วันนี้':fmtShort(ld))+(av!=null?' · เฉลี่ย '+hn+' วัน '+fx(av):'')+'</div><div class="wo-wm-st" style="color:'+lc+'"><i style="background:'+lc+'"></i><b>'+WO_LVL[st[0]]+'</b>'+(st[1]?' · '+st[1]:'')+'</div>'+sp
       +(JJ.use?'<div class="wo-wm-u"><b>ไว้ดู:</b> '+JJ.use+'</div><div class="wo-wm-n">'+JJ.why+'</div>':(m[6]?'<div class="wo-wm-n">'+m[6]+'</div>':''))+'</div>';});
   if(grp){var ix={},seen={},ord=[].concat(woWmOrd(),WO_WG.reduce(function(a,g){return a.concat(g[1]);},[]),WO_WM.map(function(m){return m[0];}));WO_WM.forEach(function(m,i){ix[m[0]]=i;});
     tiles=ord.filter(function(id){if(seen[id]||ix[id]==null)return false;seen[id]=1;return true;}).map(function(id){return tiles[ix[id]];}).join('');}
   else tiles=tiles.join('');
   var x=woExt().fitbit||{};
-  return '<div class="wo-card"><div class="wo-h"><b>⌚ ค่าสุขภาพจากนาฬิกา</b><small>'+(x.last?'ข้อมูลล่าสุด '+fmtShort(x.last):'')+'</small></div><div class="wo-wm-leg">'+['g','y','r','n'].map(function(k){return '<span><i style="background:'+WO_LVC[k]+'"></i>'+WO_LVL[k]+'</span>';}).join('')+(grp&&woWmOrd().length?'<button type="button" class="woe-lnk" onclick="woWmReset()">รีเซ็ตลำดับ</button>':'')+'<span class="m">กดช่องเพื่อดูแนวโน้ม · ลาก ⠿ เพื่อจัดลำดับ · สีแท่งกราฟ = สถานะของแต่ละวัน · บางค่าเทียบกับค่าเฉลี่ยของคุณเองในช่วงที่เลือก</span></div><div class="wo-wms">'+tiles+'</div></div>';}
+  return '<div class="wo-card"><div class="wo-h"><b>⌚ ค่าสุขภาพจากนาฬิกา</b><small>'+(x.last?'ข้อมูลล่าสุด '+fmtShort(x.last):'')+'</small></div><div class="wo-wm-leg">'+['g','y','r','n'].map(function(k){return '<span><i style="background:'+WO_LVC[k]+'"></i>'+WO_LVL[k]+'</span>';}).join('')+(grp&&woWmOrd().length?'<button type="button" class="woe-lnk" onclick="woWmReset()">รีเซ็ตลำดับ</button>':'')+woSrcLeg()+'<span class="m">กดช่องเพื่อดูแนวโน้ม · ลาก ⠿ เพื่อจัดลำดับ · สีแท่งกราฟ = สถานะของแต่ละวัน · บางค่าเทียบกับค่าเฉลี่ยของคุณเองในช่วงที่เลือก</span></div><div class="wo-wms">'+tiles+'</div></div>';}
 function woInsightHtmlOld(o){_woLC=o;
   var d7=[];for(var i=6;i>=0;i--)d7.push(addDays(TODAY_STR,-i));
   var gm=o.goal.min||30,hit=d7.filter(function(d){return woDayMin(o,d)>=gm;}).length;
@@ -3838,7 +3856,7 @@ function woSection(o,key,days,prev){var M=WO_MX[key],cur=woSeriesOf(o,key,days),
     ana.push([C.p==null?'b':C.p>=-3?'g':C.p>=-10?'y':'r',C.p==null?'ข้อมูล':C.p>=-3?'ฟื้นตัวดี':'ต่ำลง',C.p==null?'ยังไม่มีช่วงก่อนให้เทียบ':C.p>=-3?'ใกล้หรือดีกว่าช่วงก่อน':'ร่างกายฟื้นตัวช้าลง — ดูการนอน/ความเครียด']);}
   var lab=_woHN+' วันนี้',plab=_woHN+' วันก่อน';
   var cmp='<div class="woi-cmp"><div><span>'+lab+'</span><b>'+(C.a==null?'—':M.fmt(C.a))+'</b><small>'+(M.cu||M.u)+'</small></div><div><span>'+plab+'</span><b>'+(C.b==null?'—':M.fmt(C.b))+'</b><small>'+(M.cu||M.u)+'</small></div><div><span>เปลี่ยน</span><b class="'+(C.better==null?'':C.better?'up':'dn')+'">'+(C.txt||'—')+'</b></div></div>';
-  return '<div class="woe-card woi-sec"><div class="woi-st"><div class="woe-ch" style="margin-bottom:4px">'+woTile(M.k,M.c,38,19)+'<b>'+M.t+'</b>'+woInfoBtn(M.info)+'</div><p class="woi-hl">'+head+'</p>'+cmp+woAna(ana).replace('woe-ana','woe-ana woi-ana')+'</div><div class="woi-ch">'+woChartSvg(cur,days,M,goal)+'</div></div>';}
+  return '<div class="woe-card woi-sec"><div class="woi-st"><div class="woe-ch" style="margin-bottom:4px">'+woTile(M.k,M.c,38,19)+'<b>'+M.t+'</b>'+woInfoBtn(M.info)+woSrcIs(woSeriesSrc(o,key,days))+'</div><p class="woi-hl">'+head+'</p>'+cmp+woAna(ana).replace('woe-ana','woe-ana woi-ana')+'</div><div class="woi-ch">'+woChartSvg(cur,days,M,goal)+'</div></div>';}
 // ---- D: ปฏิทินสี
 var WO_CALM={sleep:{t:'นอน',thr:[6,7,8],f:function(v){return woHM(v*60);}},steps:{t:'ก้าว',thr:[5000,7000,10000],f:function(v){return v>=10000?(v/1000).toFixed(1)+'k':woNum(Math.round(v));}},min:{t:'ออกกำลัง',thr:[1,15,30],f:function(v){return Math.round(v)+'′';}},hrv:{t:'HRV',rel:1,f:function(v){return (+v).toFixed(0);}},rhr:{t:'ชีพจร',rel:1,inv:1,f:function(v){return Math.round(v);}}};
 function woCalendar(o,end){var m=_woCalM,C=WO_CALM[m],M=WO_MX[m],n=Math.max(28,Math.min(_woHN,91)),days=woDays(end,n),vals=woSeriesOf(o,m,days),av=woAvg(vals),cols=['#f9c2ca','#ffe3a8','#cfeedd','#9fdcb6'];
@@ -3891,13 +3909,13 @@ function woOvToggle(){_woOvX=!_woOvX;try{localStorage.setItem('wo_ovx',_woOvX?'1
 function woOvTop(o,end,n){var ref=end,R=woReady(ref),f=woFb(ref),g=o.goal,hh=woH(o,ref),st=+hh.steps||0,mn=woMinOf(o,ref),ak=+f.akcal||0,gk=g.kcal||500;
   var c=null;try{c=(JSON.parse(localStorage.getItem('wo_ai_ins_v1')||'{}')||{})[n];}catch(e){}
   var col={g:'#7ee0a3',y:'#ffd36b',r:'#ff9aa8',n:'#c9c3e6'};
-  var kp=function(k,cat,l,v,u,sub,lv){return '<div class="woi-kp">'+woTile(k,cat,32,16)+'<div><span>'+l+'</span><b>'+v+'</b><small>'+u+'</small><em style="color:'+col[lv]+'">'+sub+'</em></div></div>';};
+  var kp=function(k,cat,l,v,u,sub,lv,sr){return '<div class="woi-kp">'+woTile(k,cat,32,16)+'<div><span>'+l+(sr?' '+woSrcI(sr):'')+'</span><b>'+v+'</b><small>'+u+'</small><em style="color:'+col[lv]+'">'+sub+'</em></div></div>';};
   var sh=f.sl?f.sl.m/60:(f.sleep||null),gs=g.steps||8000,gm=g.min||30;
-  var kps=kp('steps','steps','ก้าว',st?woNum(st):'—','',st?Math.round(st*100/gs)+'% ของเป้า':'ยังไม่มีข้อมูล',st>=gs?'g':st>=gs*0.6?'y':st?'r':'n')
+  var kps=kp('steps','steps','ก้าว',st?woNum(st):'—','',st?Math.round(st*100/gs)+'% ของเป้า':'ยังไม่มีข้อมูล',st>=gs?'g':st>=gs*0.6?'y':st?'r':'n',hh.src.steps)
     +kp('move','move','ออกกำลัง',mn,'นาที',mn>=gm?'ถึงเป้า':'เป้า '+gm+' นาที',mn>=gm?'g':mn?'y':'r')
-    +kp('sleep','sleep','นอน',sh!=null?woHM(sh*60):'—','ชม.',sh==null?'ไม่มีข้อมูล':sh>=7?'พอ':sh>=6?'ค่อนข้างน้อย':'น้อยไป',sh==null?'n':sh>=7?'g':sh>=6?'y':'r')
-    +kp('heart','heart','ชีพจรพัก',f.hr!=null?f.hr:'—','bpm',R&&R.rhr?R.rhr.w:'',R&&R.rhr?(R.rhr.d>=5?'r':R.rhr.d>=2?'y':'g'):'n')
-    +(f.hrv!=null?kp('hrv','hrv','HRV',f.hrv,'ms',R&&R.hrv?R.hrv.w:'',R&&R.hrv?(R.hrv.r<0.9?'r':R.hrv.r<0.97?'y':'g'):'n'):'');
+    +kp('sleep','sleep','นอน',sh!=null?woHM(sh*60):'—','ชม.',sh==null?'ไม่มีข้อมูล':sh>=7?'พอ':sh>=6?'ค่อนข้างน้อย':'น้อยไป',sh==null?'n':sh>=7?'g':sh>=6?'y':'r',f.sl?'fb':hh.src.sleep)
+    +kp('heart','heart','ชีพจรพัก',f.hr!=null?f.hr:'—','bpm',R&&R.rhr?R.rhr.w:'',R&&R.rhr?(R.rhr.d>=5?'r':R.rhr.d>=2?'y':'g'):'n',f.hr!=null?'fb':null)
+    +(f.hrv!=null?kp('hrv','hrv','HRV',f.hrv,'ms',R&&R.hrv?R.hrv.w:'',R&&R.hrv?(R.hrv.r<0.9?'r':R.hrv.r<0.97?'y':'g'):'n','fb'):'');
   var msg=_woInsAi?'Rudy กำลังอ่านข้อมูล '+n+' วัน…':c&&c.js?'<b>'+woE(c.js.headline||'')+'</b> '+woE(c.js.summary||''):(R?woE(R.tip):'ยังไม่มีข้อมูลจากนาฬิกาพอจะประเมินความพร้อม');
   var ring=R?'<div class="woi-ovr">'+woSvgRings([[R.score/100,R.score>=80?'#7ee0a3':R.score>=60?'#ffd36b':'#f3b53c']],96,10,0)+'<div><b>'+R.score+'</b></div><small>ความพร้อม '+woInfoBtn('ready')+'</small></div>':'<div class="woi-ovr">'+woSvgRings([[0,'#9b7bff']],96,10,0)+'<div><b>—</b></div><small>ความพร้อม</small></div>';
   var head='<div class="woi-ovh"><b>'+(R?(R.lv===1?'วันนี้ควรพักบ้าง':R.lv===2?'วันนี้พร้อมปานกลาง':'วันนี้พร้อมเต็มที่'):'ภาพรวม')+'</b><span>· '+(ref===TODAY_STR?'วันนี้':fmtShort(ref))+'</span>'
@@ -3955,7 +3973,9 @@ function woBodyCard(){var B=woBodyDays(),r=_woBR,now=new Date(TODAY_STR+'T00:00:
   var seg='<span class="wo-seg light" role="group" aria-label="ช่วงเวลา"><button type="button" class="'+(r.m==='m'?'on':'')+'" aria-pressed="'+(r.m==='m')+'" onclick="woBodySet(\'m\')">เดือน</button><button type="button" class="'+(r.m==='y'?'on':'')+'" aria-pressed="'+(r.m==='y')+'" onclick="woBodySet(\'y\')">ปี</button></span>';
   var nav='<span class="woe-chr"><button type="button" class="woe-nb" onclick="woBodySet(null,1)" aria-label="ก่อนหน้า">‹</button><span class="woe-td">'+title+'</span><button type="button" class="woe-nb" onclick="woBodySet(null,-1)" aria-label="ถัดไป"'+(r.off<=0?' disabled':'')+'>›</button></span>';
   var lastD=Object.keys(B).filter(function(d){return B[d].w!=null;}).sort().pop();
-  return '<div class="woe-card woi-body"><div class="woe-ch">'+woTile('steps','gray')+'<b>น้ำหนัก & % ไขมัน</b>'+nav+'</div>'
+  var bsrc=[],bpre=r.m==='y'?String(now.getFullYear()-r.off):(function(){var q=new Date(now.getFullYear(),now.getMonth()-r.off,1);return q.getFullYear()+'-'+(q.getMonth()<9?'0':'')+(q.getMonth()+1);})();
+  Object.keys(B).forEach(function(d){if(d.indexOf(bpre)===0)bsrc.push(B[d].s==='xiaomi'?'sc':'fb');});
+  return '<div class="woe-card woi-body"><div class="woe-ch">'+woTile('steps','gray')+'<b>น้ำหนัก & % ไขมัน</b>'+woSrcIs(bsrc)+nav+'</div>'
     +'<div class="wo-bd-top">'+seg+'<span class="wo-bd-leg"><span><i style="background:#4b3bc9"></i>น้ำหนัก (กก.)</span><span><i style="background:#ef7d22"></i>ไขมัน (%)</span></span></div>'
     +woDualSvg(lab,ws,fs,tips)
     +'<div class="wo-bd-st">'+st('น้ำหนัก',lw!=null?lw.toFixed(1):'—','กก.',dW!=null?sg(dW,1):null,null)+st('ไขมัน',lf!=null?lf.toFixed(1):'—','%',dF!=null?sg(dF,1):null,dF==null?null:dF<=0)

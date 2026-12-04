@@ -89,3 +89,6 @@ Workout `wo*` and the separate GAS project "KHUMTONE Health" (`gas/health-sync.g
 - **Manual "อัปเดต" button (5 Dec 2026)** — top bar `.wo-sync` → `woSyncNow()` fetches `WO_HS_URL?sync=1` (KHUMTONE Health web app, deployment v6) →
   `hsSyncNow_()` runs `hsSyncFitbit(3)` (~13 s, 60 s cooldown via CacheService `hs_now`, returns only {ok,last,err}) → then forces `woPull`.
   Top bars merged: `_woTopX` (stale chip + sync + 7/30/90) is rendered inside `.wo-acts` by `renderWorkout`.
+- **Source icons (5 Dec 2026)** — `WO_SRCI` {fb Fitbit watch, ap iPhone, sc Xiaomi scale, me manual} → `woSrcI(k,full)` (12px line SVG + tooltip),
+  `woSrcIs(arr)` (unique set), `woSrcLeg()` legend in the watch card header, `woSeriesSrc(o,key,days)` for trend sections. Shown on watch tiles,
+  detail modal (with name), trend section headers, weight card, overview KPIs, timeline items and history list. `woSrcTag` now uses the icons.
