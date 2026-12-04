@@ -361,8 +361,9 @@ if (ds >= min && ds <= today && !isNaN(n) && n >= lo && n <= hi) out[ds] = Math.
 if (s == null || s === '') return out;
 if (typeof s === 'object') { if (Array.isArray(s)) s.forEach(function (x) { add(x.date || x.d, x.v != null ? x.v : x.value); }); else Object.keys(s).forEach(function (d) { add(d, s[d]); }); return out; }
 String(s).split(/[\n;|]+/).forEach(function (line) {
-var m = /^\s*(\S+?)\s*[=:\s]\s*([\d.,]+)\s*%?\s*$/.exec(line);
-if (m) add(m[1], m[2]); else if (/^\s*[\d.,]+\s*%?\s*$/.test(line)) add('', line);
+line = String(line).replace(/\s*(kg|kgs|กก\.?|กิโลกรัม|%|percent)\s*/gi, ' ').trim(); // Shortcut ส่ง "67.6 kg" / "19.5 %"
+var m = /^\s*(\S+?)\s*[=:\s]\s*([\d.,]+)\s*$/.exec(line);
+if (m && /\d{4}[-\/.]\d/.test(m[1])) add(m[1], m[2]); else { var n = /^\s*(\d+(?:[.,]\d+)?)\s*$/.exec(line); if (n) add('', n[1]); }
 });
 return out;
 }
