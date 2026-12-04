@@ -60,3 +60,7 @@ Workout `wo*` and the separate GAS project "KHUMTONE Health" (`gas/health-sync.g
   period `.woi-cmp`, analysis, SVG chart `woChartSvg` with goal/avg/band; viewBox 380 wide on phones) → `woCalendar` (colour calendar, metric toggle
   `_woCalM`/localStorage `wo_calm`, weekday best/worst) + `woCorr` (4 correlations over 90 days, ≥4 days/group) → `woBestWorst` → watch card → history.
   CSS `.woi-*`, `.woe-s4`. Test: test_woins.py (in /home/claude/t, reuses test_woe.py mock).
+- **Watch tiles status colours (4 Dec 2026)** — `WO_WJ[id]={use,why,j(v,base)}` → level g/y/r/n (`WO_LVC`/`WO_LVL`: ปกติ/ควรสังเกต/ผิดปกติ/ข้อมูล),
+  `woRel_` for metrics judged against the user's own period average (hrv, hrd, hrs, kcal, akcal); fixed thresholds otherwise (spo2 95/92, br 12–20,
+  temp ±0.5/1, azm 22, am 30/15, km 5/3, floors 10/5, sed 8/10 h, vo2 40/35, fat 25/30). Cumulative metrics show "วันนี้ยังไม่จบ" (n) for today.
+  Tile: top border + tint `.wo-wm.lv-*`, status line `.wo-wm-st`, "ไว้ดู:" `.wo-wm-u` + why `.wo-wm-n`; spark bars coloured per day; legend `.wo-wm-leg`.
