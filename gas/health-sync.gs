@@ -179,64 +179,101 @@ var HS_TH = { run: 'วิ่ง', walk: 'เดิน', bike: 'ปั่นจ�
 
 function hsSec_(dur) { var m = /^([\d.]+)s$/.exec(String(dur || '')); return m ? Math.round(+m[1]) : 0; }
 
-// ดึง Fitbit ย้อนหลัง n วัน (รวมวันนี้) แล้วรวมกับของเดิม
+// ดึง Fitbit ย้อนหลัง n วัน (รวมวันนี้) แล้วรวมกับของเดิม — ทุกค่าที่ scope activity/health/sleep ให้ได้ (ทดสอบกับ Fitbit Air 4 ธ.ค.)
+// health__fitbit = {days:{d:{...}}} (90 วัน) · health__fitbit_ex = {ex:[...]} (แยก key เพราะ 49k/key)
+var HS_KEEP_FB = 90;
+function hsRound_(v, dp) { var m = Math.pow(10, dp || 0); return Math.round(v * m) / m; }
+function hsSecMin_(d) { return Math.round(hsSec_(d) / 60); }
+function hsListDaily_(type, key, n, fn, put, from) {
+hsList_(type, '', n + 5).forEach(function (p) { var v = p[key] || {}; var d = hsDateOf_(v.date); if (d && d >= from) fn(d, v, put); });
+}
+function hsListSince_(type, from, max) {
+var out = [], tok = '', guard = 0, stop = false;
+do {
+var r = hsApi_('get', 'dataTypes/' + type + '/dataPoints?pageSize=25' + (tok ? '&pageToken=' + encodeURIComponent(tok) : ''));
+(r.dataPoints || []).forEach(function (p) {
+var v = p[Object.keys(p).filter(function (k) { return k !== 'name' && k !== 'dataSource'; })[0]] || {};
+var iv = v.interval || {}, d = hsDateOf_(iv.civilEndTime, iv.endTime || iv.startTime);
+if (d && d < from) stop = true; else out.push(p);
+});
+tok = r.nextPageToken || '';
+} while (tok && !stop && out.length < (max || 200) && ++guard < 15);
+return out;
+}
 function hsSyncFitbit(n) {
 n = n || 4;
 var today = hsDay_(new Date()), from = hsAdd_(today, -(n - 1)), toExcl = hsAdd_(today, 1);
-var obj = hsGet_('health__fitbit') || {};
-var days = obj.days || {}, ex = obj.ex || [], err = [];
-var put = function (d, k, v) { if (v == null || !d) return; (days[d] = days[d] || {})[k] = v; };
+var obj = hsGet_('health__fitbit') || {}, exo = hsGet_('health__fitbit_ex') || {};
+var days = obj.days || {}, ex = exo.ex || obj.ex || [], err = [];
+var put = function (d, k, v) { if (v == null || v === '' || !d || (typeof v === 'number' && isNaN(v))) return; (days[d] = days[d] || {})[k] = v; };
+var roll = function (type, fn) { try { var r = hsDaily_(type, from, toExcl); Object.keys(r).forEach(function (d) { fn(d, r[d]); }); } catch (e) { err.push(type + ': ' + String(e.message || e).slice(0, 160)); } };
+var safe = function (name, fn) { try { fn(); } catch (e) { err.push(name + ': ' + String(e.message || e).slice(0, 160)); } };
 
-try { var st = hsDaily_('steps', from, toExcl); Object.keys(st).forEach(function (d) { put(d, 'steps', Math.round(hsNum_(st[d]) || 0)); }); } catch (e) { err.push(String(e.message || e)); }
-try { var di = hsDaily_('distance', from, toExcl); Object.keys(di).forEach(function (d) { var v = hsNum_(di[d]); if (v != null) put(d, 'km', Math.round(v / 1e4) / 100); }); } catch (e) { err.push(String(e.message || e)); }
-try { var tc = hsDaily_('total-calories', from, toExcl); Object.keys(tc).forEach(function (d) { var v = hsNum_(tc[d]); if (v != null) put(d, 'kcal', Math.round(v)); }); } catch (e) { err.push(String(e.message || e)); }
-try { var wt = hsDaily_('weight', from, toExcl); Object.keys(wt).forEach(function (d) { var v = hsNum_(wt[d], ['Avg', 'Max', 'Sum']); if (v) put(d, 'weight', Math.round((v > 1000 ? v / 1000 : v) * 10) / 10); }); } catch (e) { err.push(String(e.message || e)); }
+roll('steps', function (d, v) { put(d, 'steps', Math.round(+v.countSum || 0)); });
+roll('distance', function (d, v) { if (v.millimetersSum != null) put(d, 'km', hsRound_(v.millimetersSum / 1e6, 2)); });
+roll('total-calories', function (d, v) { if (v.kcalSum != null) put(d, 'kcal', Math.round(v.kcalSum)); });
+roll('active-energy-burned', function (d, v) { if (v.kcalSum != null) put(d, 'akcal', Math.round(v.kcalSum)); });
+roll('floors', function (d, v) { if (v.countSum != null) put(d, 'floors', +v.countSum); });
+roll('sedentary-period', function (d, v) { if (v.durationSum) put(d, 'sed', hsSecMin_(v.durationSum)); });
+roll('active-minutes', function (d, v) { var o = {}; (v.activeMinutesRollupByActivityLevel || []).forEach(function (x) { o[String(x.activityLevel || '').charAt(0).toLowerCase()] = +x.activeMinutesSum || 0; }); if (Object.keys(o).length) put(d, 'am', o); });
+roll('active-zone-minutes', function (d, v) { var o = { f: +v.sumInFatBurnHeartZone || 0, c: +v.sumInCardioHeartZone || 0, p: +v.sumInPeakHeartZone || 0 }; o.t = o.f + 2 * (o.c + o.p); put(d, 'azm', o); });
+roll('heart-rate', function (d, v) { if (v.beatsPerMinuteAvg != null) put(d, 'hrd', { a: Math.round(v.beatsPerMinuteAvg), x: +v.beatsPerMinuteMax || 0, n: +v.beatsPerMinuteMin || 0 }); });
+roll('time-in-heart-rate-zone', function (d, v) { var o = {}; (v.timeInHeartRateZones || []).forEach(function (x) { o[String(x.heartRateZone || '').charAt(0).toLowerCase()] = hsSecMin_(x.duration); }); if (Object.keys(o).length) put(d, 'hrz', o); });
+roll('swim-lengths-data', function (d, v) { if (+v.strokeCountSum) put(d, 'swim', +v.strokeCountSum); });
+roll('weight', function (d, v) { var x = hsNum_(v, ['Avg', 'Max', 'Sum']); if (x) put(d, 'weight', hsRound_(x > 1000 ? x / 1000 : x, 1)); });
+roll('body-fat', function (d, v) { var x = hsNum_(v, ['Avg', 'Max']); if (x) put(d, 'fat', hsRound_(x, 1)); });
+roll('run-vo2-max', function (d, v) { var x = hsNum_(v, ['Avg', 'Max']); if (x) put(d, 'vo2', hsRound_(x, 1)); });
 
-try {
-hsList_('daily-resting-heart-rate', '', n + 3).forEach(function (p) {
-var h = p.dailyRestingHeartRate || {};
-var d = hsDateOf_(h.date);
-if (d && d >= from && h.beatsPerMinute != null) put(d, 'hr', Math.round(+h.beatsPerMinute));
-});
-} catch (e) { err.push(String(e.message || e)); }
+safe('resting-hr', function () { hsListDaily_('daily-resting-heart-rate', 'dailyRestingHeartRate', n, function (d, v) { if (v.beatsPerMinute != null) put(d, 'hr', Math.round(+v.beatsPerMinute)); }, put, from); });
+safe('hrv', function () { hsListDaily_('daily-heart-rate-variability', 'dailyHeartRateVariability', n, function (d, v) { if (v.averageHeartRateVariabilityMilliseconds != null) put(d, 'hrv', hsRound_(+v.averageHeartRateVariabilityMilliseconds, 1)); if (v.deepSleepRootMeanSquareOfSuccessiveDifferencesMilliseconds != null) put(d, 'hrvd', hsRound_(+v.deepSleepRootMeanSquareOfSuccessiveDifferencesMilliseconds, 1)); if (v.nonRemHeartRateBeatsPerMinute != null) put(d, 'hrs', +v.nonRemHeartRateBeatsPerMinute); }, put, from); });
+safe('spo2', function () { hsListDaily_('daily-oxygen-saturation', 'dailyOxygenSaturation', n, function (d, v) { if (v.averagePercentage != null) put(d, 'spo2', { a: hsRound_(+v.averagePercentage, 1), l: hsRound_(+v.lowerBoundPercentage || 0, 1), h: hsRound_(+v.upperBoundPercentage || 0, 1) }); }, put, from); });
+safe('breath', function () { hsListDaily_('daily-respiratory-rate', 'dailyRespiratoryRate', n, function (d, v) { if (v.breathsPerMinute != null) put(d, 'br', hsRound_(+v.breathsPerMinute, 1)); }, put, from); });
+safe('temp', function () { hsListDaily_('daily-sleep-temperature-derivations', 'dailySleepTemperatureDerivations', n, function (d, v) { if (v.nightlyTemperatureCelsius != null) put(d, 'temp', { n: hsRound_(+v.nightlyTemperatureCelsius, 2), b: hsRound_(+v.baselineTemperatureCelsius || 0, 2), dv: hsRound_((+v.nightlyTemperatureCelsius) - (+v.baselineTemperatureCelsius || 0), 2) }); }, put, from); });
+safe('vo2', function () { hsListDaily_('daily-vo2-max', 'dailyVo2Max', n, function (d, v) { var x = hsNum_(v, ['Avg', 'Max']); if (x) put(d, 'vo2', hsRound_(x, 1)); }, put, from); });
 
-try {
-var sl = {};
-hsList_('sleep', 'sleep.interval.civil_end_time >= "' + from + '"', 60).forEach(function (p) {
-var s = p.sleep || {}, iv = s.interval || {};
+safe('sleep', function () {
+var agg = {};
+hsListSince_('sleep', from, 120).forEach(function (p) {
+var s = p.sleep || {}, iv = s.interval || {}, sm = s.summary || {};
 var d = hsDateOf_(iv.civilEndTime, iv.endTime);
-var m = +((s.summary || {}).minutesAsleep) || 0;
-if (d && m) sl[d] = (sl[d] || 0) + m;
+var a = agg[d] = agg[d] || { m: 0, bed: 0, aw: 0, dp: 0, rem: 0, lt: 0, fa: 0, st: '', en: '' };
+a.m += +sm.minutesAsleep || 0; a.bed += +sm.minutesInSleepPeriod || 0; a.fa += +sm.minutesToFallAsleep || 0;
+(sm.stagesSummary || []).forEach(function (x) { var k = { AWAKE: 'aw', DEEP: 'dp', REM: 'rem', LIGHT: 'lt' }[x.type]; if (k) a[k] += +x.minutes || 0; });
+var st = hsTimeOf_(iv.civilStartTime, iv.startTime), en = hsTimeOf_(iv.civilEndTime, iv.endTime);
+if (+sm.minutesAsleep >= 120 || !a.st) { a.st = st; a.en = en; }
 });
-Object.keys(sl).forEach(function (d) { put(d, 'sleep', Math.round(sl[d] / 6) / 10); });
-} catch (e) { err.push(String(e.message || e)); }
+Object.keys(agg).forEach(function (d) { var a = agg[d]; if (!a.m) return; put(d, 'sleep', hsRound_(a.m / 60, 1)); put(d, 'sl', a); });
+});
 
-try {
+safe('exercise', function () {
 var seen = {};
 ex.forEach(function (x) { seen[x.id] = x; });
-hsList_('exercise', 'exercise.interval.civil_start_time >= "' + from + '"', 100).forEach(function (p) {
+hsListSince_('exercise', from, 150).forEach(function (p) {
 var x = p.exercise || {}, iv = x.interval || {}, ms = x.metricsSummary || {};
 var id = String(p.name || '').split('/').pop() || (iv.startTime || '');
 var dur = hsSec_(x.activeDuration);
 if (!dur && iv.startTime && iv.endTime) dur = Math.round((new Date(iv.endTime) - new Date(iv.startTime)) / 1000);
 var kind = hsKind_(x.exerciseType);
-seen[id] = {
-id: id, date: hsDateOf_(iv.civilStartTime, iv.startTime), at: hsTimeOf_(iv.civilStartTime, iv.startTime),
-kind: kind, name: x.displayName || HS_TH[kind] || String(x.exerciseType || 'ออกกำลังกาย'),
-dur: dur, min: Math.round(dur / 60),
-dist: ms.distanceMillimeters ? Math.round(ms.distanceMillimeters / 1e4) / 100 : 0,
-kcal: ms.caloriesKcal ? Math.round(ms.caloriesKcal) : 0,
-steps: ms.steps ? +ms.steps : 0,
-hr: ms.averageHeartRateBeatsPerMinute ? +ms.averageHeartRateBeatsPerMinute : 0
-};
+seen[id] = { id: id, date: hsDateOf_(iv.civilStartTime, iv.startTime), at: hsTimeOf_(iv.civilStartTime, iv.startTime), kind: kind,
+name: x.displayName || HS_TH[kind] || String(x.exerciseType || 'ออกกำลังกาย'), dur: dur, min: Math.round(dur / 60),
+dist: ms.distanceMillimeters ? hsRound_(ms.distanceMillimeters / 1e6, 2) : 0, kcal: ms.caloriesKcal ? Math.round(ms.caloriesKcal) : 0,
+steps: ms.steps ? +ms.steps : 0, hr: ms.averageHeartRateBeatsPerMinute ? Math.round(+ms.averageHeartRateBeatsPerMinute) : 0 };
 });
 var cut = hsAdd_(today, -HS_KEEP_DAYS);
 ex = Object.keys(seen).map(function (k) { return seen[k]; }).filter(function (x) { return x.date >= cut; });
 ex.sort(function (a, b) { return (b.date + b.at) > (a.date + a.at) ? 1 : -1; });
-} catch (e) { err.push(String(e.message || e)); }
+});
 
-var res = { src: 'fitbit', days: hsPrune_(days), ex: ex.slice(0, 300), err: err.slice(0, 5), at: new Date().toISOString() };
+var cutD = hsAdd_(today, -HS_KEEP_FB), dd = {};
+Object.keys(days).forEach(function (d) { if (d >= cutD) dd[d] = days[d]; });
+var last = Object.keys(dd).filter(function (d) { return dd[d].steps || dd[d].sleep || dd[d].hr; }).sort().pop() || '';
+var res = { src: 'fitbit', days: dd, last: last, err: err.slice(0, 8), at: new Date().toISOString() };
+while (JSON.stringify(res).length > 48000) { var ks = Object.keys(res.days).sort(); delete res.days[ks[0]]; }
 hsPut_('health__fitbit', res);
+var exr = { ex: ex.slice(0, 250), at: res.at };
+while (JSON.stringify(exr).length > 48000) exr.ex.pop();
+hsPut_('health__fitbit_ex', exr);
+res.ex = exr.ex;
 return res;
 }
 
@@ -245,8 +282,8 @@ try { hsSyncFitbit(4); } catch (e) { Logger.log('Fitbit sync ไม่สำเ�
 }
 
 function hsBackfill() {
-var r = hsSyncFitbit(60);
-Logger.log('ย้อนหลัง 60 วัน: ' + Object.keys(r.days).length + ' วัน, ออกกำลัง ' + r.ex.length + ' ครั้ง' + (r.err.length ? '\nข้อผิดพลาด: ' + r.err.join('\n') : ''));
+var r = hsSyncFitbit(90);
+Logger.log('ย้อนหลัง 90 วัน: ' + Object.keys(r.days).length + ' วัน, ออกกำลัง ' + r.ex.length + ' ครั้ง' + (r.err.length ? '\nข้อผิดพลาด: ' + r.err.join('\n') : ''));
 }
 
 // ทดสอบการเชื่อมต่อ Fitbit (ไม่แสดงค่าลับใด ๆ)
@@ -349,4 +386,15 @@ var p = (r.dataPoints || []); out.push('L ' + ty + ' n=' + p.length + ' ' + (p.l
 } catch (x) { out.push('L ' + ty + ' ERR ' + String(x).slice(0, 160)); }
 });
 out.forEach(function (s) { Logger.log(s); });
+}
+
+function hsProbe2() {
+var t = hsDay_(new Date());
+var r = hsApi_('get', 'dataTypes/sleep/dataPoints?pageSize=1&filter=' + encodeURIComponent('sleep.interval.civil_end_time >= "' + hsAdd_(t, -20) + '"'));
+var s = (r.dataPoints || [])[0] || {};
+Logger.log('SLEEPKEYS ' + JSON.stringify(Object.keys(s.sleep || {})) + ' SUMMARY ' + JSON.stringify((s.sleep || {}).summary || {}).slice(0, 900));
+var a = hsApi_('post', 'dataTypes/active-minutes/dataPoints:dailyRollUp', { range: { start: hsCivil_(hsAdd_(t, -12)), end: hsCivil_(hsAdd_(t, -10)) }, windowSizeDays: 1 });
+Logger.log('ACTMIN ' + JSON.stringify((a.rollupDataPoints || [])[0] || {}).replace(/"civil[^}]*}[^}]*}},?/g, '').slice(0, 600));
+var z = hsApi_('post', 'dataTypes/time-in-heart-rate-zone/dataPoints:dailyRollUp', { range: { start: hsCivil_(hsAdd_(t, -12)), end: hsCivil_(hsAdd_(t, -10)) }, windowSizeDays: 1 });
+Logger.log('HRZONE ' + JSON.stringify((z.rollupDataPoints || [])[0] || {}).replace(/"civil[^}]*}[^}]*}},?/g, '').slice(0, 600));
 }
