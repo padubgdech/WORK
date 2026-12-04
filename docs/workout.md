@@ -45,3 +45,13 @@ Workout `wo*` and the separate GAS project "KHUMTONE Health" (`gas/health-sync.g
   weight,fat,vo2,hr,hrv,hrvd,hrs,spo2{a,l,h},br,temp{n,b,dv},sleep(h),sl{m,bed,aw,dp,rem,lt,fa,st,en}} + `last`; exercises moved to `health__fitbit_ex`
   {ex:[…≤250]} (frontend reads both; `x.fitbitEx`). Insight: `woSleepCard` (stacked deep/REM/light/awake bars `WO_SLC`, last-night summary) and
   `woWatchCard` (tiles `WO_WM`: latest value + range average + sparkline; tiles without data hidden). Test: test_fbx.py, sim /tmp/hs_sim.js.
+- Overview REBUILT (4 Dec, Dech chose canvas "Workout · ภาพรวมใหม่" แบบ E = B+C+D + "อยากให้มีการวิเคราะห์" + "ให้มีบอกใน webapp กดดูได้"): `woHomeHtml` → bento `.woe`
+  (4 cols / 2 ≤1180 / 1 ≤760). Old home kept as `woHomeHtmlOld` (unused). Line icons `WO_IC` + `woI`/`woTile` (category colours `WO_CAT`).
+  `woRefDay` = today if it has data else Fitbit `last` (stale → `.woe-banner`). Cards: readiness `woReady(ref)` (own formula: sleep (h-3)/4.5 ×0.9 if deep<10% w.4,
+  HRV vs 14-day base 0.75+(r-1)*2.5 w.35, RHR 0.8-diff*0.08 w.25 → score/label/tip/lv) · rings steps / `woMinOf` (max of logs & Fitbit active min m+v) /
+  active kcal vs `goal.kcal` (default 500) + start (`woStartBest` = program by readiness `woBestProg`) / log / health buttons + week mini rings ·
+  timeline `woTimeline(o,_woTD)` (sleep + wake from Fitbit, logs by time, "ตอนนี้" next step; ‹ › `woTDay`) · `woSleep7` stacked + analysis · RHR / HRV cards
+  with sparkline + analysis (`woAna` rows [g|y|r|b,label,text]) · Rudy weekly summary `woAiCard`/`woAiRun` (askRudy English prompt with 7 compact rows →
+  JSON {summary,good,warn,tips} Thai; cache localStorage `wo_ai_v1`) · `woSuggest` (programs sorted by readiness level + walk card) · weekly minutes bars ·
+  other watch values. Info: every metric has ⓘ `woInfoBtn(k)` → `woInfo(k)` modal from `WO_INFO` (what, user's value, colour scale with marker, low/high
+  effects, tip, not-medical note); also on Insight tiles. Header on home shows only the sync chip (log buttons moved into the rings card). Test: test_woe.py.
