@@ -295,6 +295,10 @@ Personal task dashboard for Dech (KHUMTONE). Thai UI. Read this before changing 
   touch, "→" only), due chip + "✓ งาน" inline after the text (`.pin-td-tw`), "ล้างที่เสร็จ n" + mode button 📝/☑ To-do + section select in ONE footer row.
   Bug fixed: detached `innerText` has no line breaks → lines merged ("a- b"); now `pinTdHtmlText` (br/div → \n) + `pinTdSplitMerged`; one-time
   repair `pinTdRepair` (localStorage `pin_td_fix1`, 6.5 s after load) splits merged items / text lines in main notes.
+- Quick-note resize (4 Dec "ให้ปรับ layout ได้ ย่อแล้วข้อมูลไม่หมด"): corner grip `.pin-rsz` (pointer drag, touch ok) → height of the content area
+  `.pin-rsz-area` (todo list / text editor) = `n.pinH` px, width = grid column span `n.pinS` (1–3); footer ⤢/⤡ `.pin-full-btn` (`pinRszFull`) = `n.pinH=-1`
+  show everything (`.pin-qn.full`); double-click grip = reset. Stored on the note (syncs). Colour dots / ‹ › now float above the footer on hover (no
+  layout shift). Test: test_rsz.py.
 - Quick-note order on the pinned band (5 Nov, "เลื่อนจัดอันดับ note ได้"): `n.qord` (pinQuickNotes sorts by it; new notes get min-1 = first);
   drag the ⋮⋮ grip `.pin-qn-grip` (desktop HTML5 DnD, `pinQnDragStart/Over/Drop`, left/right drop indicator) or ‹ › `.pin-qn-mv` in the footer
   (`pinQnMove`; always visible on touch). `pinQnOrder` bumps updatedAt so the order syncs with the notes.

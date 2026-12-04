@@ -580,9 +580,23 @@ div.note-card{cursor:text}div.note-card:hover{transform:none}
 .pin-qn-ft .pin-qn-sec{min-width:0;flex:0 1 auto}
 .pin-qn-ft .pin-qn-sec select{max-width:96px;text-overflow:ellipsis}
 .pin-qn-seclb{display:none}
-.pin-qn:hover .pin-qn-ft,.pin-qn:focus-within .pin-qn-ft{flex-wrap:wrap}
+.pin-qn-ft{position:relative}
+.pin-qn .pin-qn-cols{position:absolute;left:0;bottom:calc(100% + 3px);z-index:3;background:#FFFCF2;border:1px solid #EEDDB2;border-radius:999px;padding:3px 6px;box-shadow:0 4px 12px rgba(110,77,18,.12)}
+.pin-qn .pin-qn-mvs{position:absolute;right:0;bottom:calc(100% + 3px);z-index:3;background:#FFFCF2;border:1px solid #EEDDB2;border-radius:999px;padding:1px 3px;box-shadow:0 4px 12px rgba(110,77,18,.12)}
+@media(hover:none){.pin-qn .pin-qn-cols,.pin-qn .pin-qn-mvs{position:static;box-shadow:none;border:0;background:none;padding:0}.pin-qn-ft{flex-wrap:wrap}}
 .pin-td-mode{padding:1px 7px;font-size:10.5px}
 .pin-td-clr{padding:1px 7px;font-size:10px}
+
+/* ---- ปรับขนาดการ์ด (4 Dec) ---- */
+.pin-qn{position:relative}
+.pin-rsz{position:absolute;right:1px;bottom:1px;width:16px;height:16px;display:flex;align-items:flex-end;justify-content:flex-end;padding:2px;box-sizing:border-box;color:#C4AE74;cursor:nwse-resize;touch-action:none;border-radius:0 0 7px 0;opacity:.55;z-index:2}
+.pin-qn:hover .pin-rsz,.pin-rszing .pin-rsz{opacity:1}.pin-rsz:hover{color:#7A5A12;background:#F6E6B0}
+@media(hover:none){.pin-rsz{width:26px;height:26px;opacity:.8}}
+.pin-rszing{box-shadow:0 0 0 2px #E2C778!important;user-select:none}
+.pin-qn.full .pin-rsz-area{max-height:none!important;overflow:visible}
+.pin-full-btn{border:1px solid #EEDDB2;background:#fff;color:#7A5A12;border-radius:999px;width:22px;height:20px;padding:0;font-size:11px;line-height:1;cursor:pointer;flex:0 0 auto}
+.pin-full-btn[aria-pressed="true"]{background:#F6E6B0}
+.pin-qn .pin-nedit.pin-rsz-area[style*="max-height"]:focus{max-height:inherit}
 .pin-band{background:#FBF3E4;border:1px solid #F1DEB2;border-radius:12px;padding:8px 12px 10px;margin-bottom:18px}
 .pin-hd{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .pin-ttl{display:flex;align-items:center;gap:6px;color:#6E4D12;font-size:12px;font-weight:700}
@@ -7966,7 +7980,7 @@ function pinTdRing(k,n){var r=13,c=2*Math.PI*r,o=n?c*(1-k/n):c,pc=n?Math.round(k
   return '<svg class="pin-td-ring" width="28" height="28" viewBox="0 0 34 34" role="img" aria-label="เสร็จ '+pc+'%"><circle cx="17" cy="17" r="'+r+'" fill="none" stroke="#F1E6C8" stroke-width="4"/><circle cx="17" cy="17" r="'+r+'" fill="none" stroke="#2F8F5B" stroke-width="4" stroke-dasharray="'+c.toFixed(1)+'" stroke-dashoffset="'+o.toFixed(1)+'" transform="rotate(-90 17 17)" stroke-linecap="round"/><text x="17" y="20.5" font-size="9" font-weight="700" text-anchor="middle" fill="#2b2925">'+pc+'%</text></svg>';}
 function pinTdDue(d){if(!d)return '';var late=d<TODAY_STR;return '<span class="pin-td-due'+(late?' late':d===TODAY_STR?' today':'')+'">'+(d===TODAY_STR?'วันนี้':fmtShort(d))+'</span>';}
 function pinTdBody(n,items){
-  var h='<div class="pin-td-list" role="list">';
+  var h='<div class="pin-td-list pin-rsz-area" role="list"'+pinRszArea(n)+'>';
   items.forEach(function(x){
     h+='<div class="pin-td-row'+(x.done?' dn':'')+'" role="listitem" data-nid="'+n.id+'" data-iid="'+x.id+'">'
       +'<button type="button" class="pin-td-ck" aria-pressed="'+!!x.done+'" aria-label="'+(x.done?'ยกเลิกติ๊ก':'ติ๊กว่าเสร็จ')+': '+escH(x.t)+'" data-act="ck">'+(x.done?'<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>':'')+'</button>'
@@ -8036,6 +8050,32 @@ function pinTdAct(row,act){
 }
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#main-pinned .pin-td-row [data-act]');if(!b||(e.target.closest('input')))return;e.preventDefault();pinTdAct(b.closest('.pin-td-row'),b.dataset.act);});
 document.addEventListener('focusout',function(e){if(e.target&&e.target.classList&&e.target.classList.contains('pin-td-in')&&!e.target.classList.contains('pin-td-ed')&&_pinRenderLater){setTimeout(function(){var ae=document.activeElement;if(!(ae&&ae.classList&&ae.classList.contains('pin-td-in'))){_pinRenderLater=false;renderPinned();}},50);}});
+
+/* ===== ปรับขนาดการ์ด note บนแถบปักหมุด (4 Dec "ให้ปรับ layout ได้ ย่อแล้วข้อมูลไม่หมด") =====
+   n.pinH = ความสูงส่วนเนื้อหา px | -1 = แสดงทั้งหมด | ไม่มี = ค่าเริ่มต้น · n.pinS = กว้างกี่ช่อง (1–3) · ลากมุมขวาล่าง / ⤢ ในแถบล่าง */
+function pinRszStyle(n){return (n.pinS>1?';grid-column:span '+Math.min(3,n.pinS):'');}
+function pinRszArea(n){return n.pinH===-1?' style="max-height:none"':(n.pinH>0?' style="max-height:'+n.pinH+'px;min-height:'+Math.min(n.pinH,54)+'px"':'');}
+function pinRszHtml(n){return '<span class="pin-rsz" data-nid="'+n.id+'" title="ลากเพื่อปรับขนาด (ดับเบิลคลิก = แสดงทั้งหมด)" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M9 3L3 9M9 6.5L6.5 9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span>';}
+function pinRszSave(nid,fn){var notes=notesLoad(),n=notes.find(function(x){return x.id===nid;});if(!n)return;fn(n);n.updatedAt=new Date().toISOString();notesSave(notes);renderPinned();}
+function pinRszFull(nid){pinRszSave(nid,function(n){if(n.pinH===-1)delete n.pinH;else n.pinH=-1;});}
+var _prz=null;
+document.addEventListener('pointerdown',function(e){
+  var g=e.target.closest&&e.target.closest('#main-pinned .pin-rsz');if(!g||e.button>0)return;e.preventDefault();e.stopPropagation();
+  var card=g.closest('.pin-qn'),area=card&&card.querySelector('.pin-rsz-area'),grid=card&&card.parentNode;if(!area)return;
+  var cols=grid?getComputedStyle(grid).gridTemplateColumns.split(' ').length:1,gap=6,cw=grid?(grid.clientWidth-(cols-1)*gap)/cols:card.offsetWidth;
+  _prz={g:g,card:card,area:area,nid:g.dataset.nid,x:e.clientX,y:e.clientY,h0:area.getBoundingClientRect().height,w0:card.offsetWidth,cw:cw,cols:cols,id:e.pointerId,moved:false,h:null,s:null};
+  try{g.setPointerCapture(e.pointerId);}catch(x){}card.classList.add('pin-rszing');
+},true);
+document.addEventListener('pointermove',function(e){
+  if(!_prz||e.pointerId!==_prz.id)return;var dx=e.clientX-_prz.x,dy=e.clientY-_prz.y;if(!_prz.moved&&Math.abs(dx)+Math.abs(dy)<4)return;_prz.moved=true;e.preventDefault();
+  var h=Math.max(48,Math.min(900,Math.round(_prz.h0+dy)));_prz.h=h;_prz.area.style.maxHeight=h+'px';_prz.area.style.minHeight=Math.min(h,54)+'px';_prz.area.style.height=h+'px';
+  if(_prz.cols>1){var sp=Math.max(1,Math.min(Math.min(3,_prz.cols),Math.round((_prz.w0+dx+6)/(_prz.cw+6))));_prz.s=sp;_prz.card.style.gridColumn=sp>1?'span '+sp:'';}
+});
+function pinRszEnd(e){if(!_prz||(e&&e.pointerId!==_prz.id))return;var d=_prz;_prz=null;d.card.classList.remove('pin-rszing');d.area.style.height='';
+  if(!d.moved)return;var full=d.area.scrollHeight<=d.h+2;
+  pinRszSave(d.nid,function(n){if(d.h!=null)n.pinH=d.h;if(d.s!=null){if(d.s>1)n.pinS=d.s;else delete n.pinS;}});}
+document.addEventListener('pointerup',pinRszEnd);document.addEventListener('pointercancel',pinRszEnd);
+document.addEventListener('dblclick',function(e){var g=e.target.closest&&e.target.closest('#main-pinned .pin-rsz');if(!g)return;e.preventDefault();pinRszSave(g.dataset.nid,function(n){if(n.pinH===-1||n.pinH>0){delete n.pinH;delete n.pinS;}else n.pinH=-1;});});
 function renderPinned(){
   var el=document.getElementById('main-pinned');if(!el)return;
   var ae=document.activeElement;if(ae&&ae.classList&&(ae.classList.contains('pin-nedit')||ae.classList.contains('pin-qn-ttl')||ae.classList.contains('pin-td-in'))&&el.contains(ae)){_pinRenderLater=true;return;} // กำลังพิมพ์ note อยู่ → วาดใหม่หลังคลิกออก
@@ -8080,18 +8120,18 @@ function renderPinned(){
     h='';
     var qc=PIN_QN_COLS.indexOf(n.bar)>=0?n.bar:PIN_QN_COLS[0];
     var _td=!!n.todo,_ti=_td?pinTdItems(n):null,_tk=_td?_ti.filter(function(x){return x.done;}).length:0;
-    h+='<div class="pin-qn'+(_td?' td':'')+'" data-qn="'+n.id+'" data-pk="n:'+n.id+'" style="--qc:'+qc+'"><div class="pin-qn-hd"><span class="pin-qn-grip pin-grip" title="ลากเพื่อเรียงลำดับ" aria-hidden="true">⋮⋮</span>'+(_td?pinTdRing(_tk,_ti.length):'<span class="pin-qn-ic" aria-hidden="true">'+(n.icon?escH(n.icon):'📝')+'</span>')+(_td?'<div class="pin-td-hw">':'')
+    h+='<div class="pin-qn'+(_td?' td':'')+(n.pinH===-1?' full':'')+'" data-qn="'+n.id+'" data-pk="n:'+n.id+'" style="--qc:'+qc+pinRszStyle(n)+'"><div class="pin-qn-hd"><span class="pin-qn-grip pin-grip" title="ลากเพื่อเรียงลำดับ" aria-hidden="true">⋮⋮</span>'+(_td?pinTdRing(_tk,_ti.length):'<span class="pin-qn-ic" aria-hidden="true">'+(n.icon?escH(n.icon):'📝')+'</span>')+(_td?'<div class="pin-td-hw">':'')
       +'<input class="pin-qn-ttl" id="pqt-'+n.id+'" data-id="'+n.id+'" value="'+escH(n.title||'')+'" placeholder="ชื่อ note…" aria-label="ชื่อ note" maxlength="120" oninput="pinQnTitle(this)" onblur="pinQnTitleSave(this.dataset.id)" onkeydown="if(event.key===\'Enter\'){event.preventDefault();var b=document.getElementById(\'pqn-\'+this.dataset.id);if(b){b.focus();pinCaretEnd(b);}}if(event.key===\'Escape\')this.blur()">'
       +(_td?'<span class="pin-td-sub">'+(_ti.length?'เหลือ '+(_ti.length-_tk)+' จาก '+_ti.length+' รายการ':'ยังไม่มีรายการ')+'</span></div>':'')
       +'<span class="pin-nst" id="pqs-'+n.id+'"></span>';
     h+='<button type="button" class="pin-qn-del" aria-label="ลบ note" title="ลบ note" data-id="'+n.id+'" onmousedown="event.preventDefault()" onclick="pinQnDel(this)">'+trSvg+'</button></div>'+(_td?pinTdBody(n,_ti):pinToolbar()
-      +'<div class="pin-nedit" contenteditable="true" role="textbox" aria-multiline="true" aria-label="note" data-ph="จด note…" data-id="'+n.id+'" id="pqn-'+n.id+'" oninput="pinQnInput(this)" onblur="pinQnFlush(this.dataset.id)" onpaste="pinNotePaste(event)" onkeydown="if(event.key===\'Escape\')this.blur()">'+(n.html||String(n.body||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\n/g,'<br>'))+'</div>')
-      +'<div class="pin-qn-ft">'+(_td&&_tk?'<button type="button" class="pin-td-clr" data-nid="'+n.id+'" onmousedown="event.preventDefault()" onclick="pinTdClear(this.dataset.nid)" title="ลบรายการที่ติ๊กแล้วออก">ล้างที่เสร็จ '+_tk+'</button>':'')+'<button type="button" class="pin-td-mode" data-id="'+n.id+'" onmousedown="event.preventDefault()" onclick="pinTdToggle(this.dataset.id)" title="'+(_td?'กลับเป็นข้อความธรรมดา':'เปลี่ยนเป็น To-do list มีช่องติ๊ก')+'">'+(_td?'📝':'☑ To-do')+'</button>'+'<span class="pin-qn-cols" role="group" aria-label="สีแถบบน">'
+      +'<div class="pin-nedit pin-rsz-area"'+pinRszArea(n)+' contenteditable="true" role="textbox" aria-multiline="true" aria-label="note" data-ph="จด note…" data-id="'+n.id+'" id="pqn-'+n.id+'" oninput="pinQnInput(this)" onblur="pinQnFlush(this.dataset.id)" onpaste="pinNotePaste(event)" onkeydown="if(event.key===\'Escape\')this.blur()">'+(n.html||String(n.body||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\n/g,'<br>'))+'</div>')
+      +'<div class="pin-qn-ft">'+'<button type="button" class="pin-full-btn" data-id="'+n.id+'" onmousedown="event.preventDefault()" onclick="pinRszFull(this.dataset.id)" aria-pressed="'+(n.pinH===-1)+'" title="'+(n.pinH===-1?'ย่อกลับ':'แสดงทั้งหมด')+'" aria-label="'+(n.pinH===-1?'ย่อกลับ':'แสดงทั้งหมด')+'">'+(n.pinH===-1?'⤡':'⤢')+'</button>'+(_td&&_tk?'<button type="button" class="pin-td-clr" data-nid="'+n.id+'" onmousedown="event.preventDefault()" onclick="pinTdClear(this.dataset.nid)" title="ลบรายการที่ติ๊กแล้วออก">ล้างที่เสร็จ '+_tk+'</button>':'')+'<button type="button" class="pin-td-mode" data-id="'+n.id+'" onmousedown="event.preventDefault()" onclick="pinTdToggle(this.dataset.id)" title="'+(_td?'กลับเป็นข้อความธรรมดา':'เปลี่ยนเป็น To-do list มีช่องติ๊ก')+'">'+(_td?'📝':'☑ To-do')+'</button>'+'<span class="pin-qn-cols" role="group" aria-label="สีแถบบน">'
       +PIN_QN_COLS.map(function(c){return '<button type="button" class="pin-qn-col'+(c===qc?' on':'')+'" style="background:'+c+'" aria-label="สีแถบ" aria-pressed="'+(c===qc)+'" data-id="'+n.id+'" data-c="'+c+'" onmousedown="event.preventDefault()" onclick="pinQnColor(this)"></button>';}).join('')
       +'</span>'
       +'<span class="pin-qn-mvs"><button type="button" class="pin-qn-mv" data-d="-1" aria-label="เลื่อนไปซ้าย" title="เลื่อนไปซ้าย" data-id="'+n.id+'" onmousedown="event.preventDefault()" onclick="pinQnMove(this.dataset.id,-1)">‹</button><button type="button" class="pin-qn-mv" data-d="1" aria-label="เลื่อนไปขวา" title="เลื่อนไปขวา" data-id="'+n.id+'" onmousedown="event.preventDefault()" onclick="pinQnMove(this.dataset.id,1)">›</button></span>'
       +(typeof nxSecs==='function'?'<label class="pin-qn-sec"><span class="pin-qn-seclb">หัวข้อ</span><select aria-label="หัวข้อของ note นี้" data-id="'+n.id+'" onchange="pinQnSec(this)">'+nxSecs().map(function(x){return '<option value="'+x.id+'"'+((n.sec||'s_general')===x.id?' selected':'')+'>'+escH(x.name)+'</option>';}).join('')+'</select></label>':'')
-      +'</div></div>';
+      +'</div>'+pinRszHtml(n)+'</div>';
     _pit.push({k:'n:'+n.id,h:h});
   });
   h=_ph+pinOrderSort(_pit).map(function(x){return x.h;}).join('');
