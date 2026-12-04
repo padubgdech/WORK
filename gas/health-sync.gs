@@ -322,3 +322,13 @@ if (m) add(m[1], m[2]);
 });
 return out;
 }
+
+function hsDebug() {
+var t = hsDay_(new Date()), f = hsAdd_(t, -2), e = hsAdd_(t, 1);
+['steps','distance','total-calories'].forEach(function (ty) {
+try { var r = hsApi_('post', 'dataTypes/' + ty + '/dataPoints:dailyRollUp', { range: { start: hsCivil_(f), end: hsCivil_(e) }, windowSizeDays: 1 }); Logger.log(ty + ': ' + JSON.stringify(r).slice(0, 700)); } catch (x) { Logger.log(ty + ' ERR ' + x); }
+});
+['daily-resting-heart-rate','sleep','steps'].forEach(function (ty) {
+try { var r = hsApi_('get', 'dataTypes/' + ty + '/dataPoints?pageSize=2'); Logger.log(ty + ' list: ' + JSON.stringify(r).slice(0, 900)); } catch (x) { Logger.log(ty + ' list ERR ' + x); }
+});
+}
