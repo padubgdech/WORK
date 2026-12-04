@@ -330,16 +330,47 @@ return ContentService.createTextOutput('KHUMTONE Health OK');
 function hsApple_(e) {
 var p = (e && e.parameter) || {}, body = {};
 try { if (e && e.postData && /json/.test(e.postData.type || '')) body = JSON.parse(e.postData.contents || '{}'); } catch (x) { body = {}; }
-var k = String(body.k || p.k || ''), s = body.s != null ? body.s : p.s;
+var g = function (n) { return body[n] != null ? body[n] : p[n]; };
+var k = String(g('k') || '');
 var key = hsProps_().getProperty('APPLE_KEY');
 if (!key || k !== key) return ContentService.createTextOutput('รหัสไม่ถูกต้อง');
-var got = hsParseSteps_(s), n = Object.keys(got).length;
-if (!n) return ContentService.createTextOutput('ไม่พบข้อมูลก้าวเดิน');
-var obj = hsGet_('health__apple') || {}, days = obj.days || {};
-Object.keys(got).forEach(function (d) { (days[d] = days[d] || {}).steps = got[d]; });
+// s = ก้าว, w = น้ำหนัก (กก.), f = ไขมัน (%) — เช่น "2026-12-04=67.6" หลายบรรทัดได้ (4 Dec: เครื่องชั่ง Xiaomi → Apple Health → Shortcut)
+var sets = [['steps', hsParseSteps_(g('s'))], ['weight', hsParseVals_(g('w'), 20, 300, 1)], ['fat', hsParseFat_(g('f'))]];
+var obj = hsGet_('health__apple') || {}, days = obj.days || {}, msg = [];
+sets.forEach(function (x) {
+var ds = Object.keys(x[1]); if (!ds.length) return;
+ds.forEach(function (d) { (days[d] = days[d] || {})[x[0]] = x[1][d]; });
+var last = ds.sort().pop();
+msg.push(x[0] === 'steps' ? 'ก้าว ' + ds.length + ' วัน (ล่าสุด ' + x[1][last] + ')' : x[0] === 'weight' ? 'น้ำหนัก ' + x[1][last] + ' กก.' : 'ไขมัน ' + x[1][last] + '%');
+});
+if (!msg.length) return ContentService.createTextOutput('ไม่พบข้อมูล (ส่ง s=ก้าว, w=น้ำหนัก, f=ไขมัน)');
 hsPut_('health__apple', { src: 'apple', days: hsPrune_(days), at: new Date().toISOString() });
-var today = hsDay_(new Date());
-return ContentService.createTextOutput('✓ ส่งก้าวเดินแล้ว ' + n + ' วัน' + (got[today] != null ? ' · วันนี้ ' + got[today] + ' ก้าว' : ''));
+return ContentService.createTextOutput('✓ ส่งแล้ว · ' + msg.join(' · '));
+}
+
+// ค่าทศนิยมต่อวัน (ค่าล่าสุดของวันชนะ) — "2026-12-04=67.6" / "2569-12-04 67,6" / {"2026-12-04":67.6} / ค่าเดียวไม่มีวันที่ = วันนี้
+function hsParseVals_(s, lo, hi, dec) {
+var out = {}, today = hsDay_(new Date()), min = hsAdd_(today, -HS_KEEP_DAYS), f = Math.pow(10, dec || 0);
+var add = function (d, v) {
+var m = /(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/.exec(String(d || ''));
+var ds = today;
+if (m) { var y = +m[1]; if (y > 2400) y -= 543; ds = y + '-' + hsPad_(+m[2]) + '-' + hsPad_(+m[3]); }
+var n = +String(v).replace(',', '.').replace(/[^\d.]/g, '');
+if (ds >= min && ds <= today && !isNaN(n) && n >= lo && n <= hi) out[ds] = Math.round(n * f) / f;
+};
+if (s == null || s === '') return out;
+if (typeof s === 'object') { if (Array.isArray(s)) s.forEach(function (x) { add(x.date || x.d, x.v != null ? x.v : x.value); }); else Object.keys(s).forEach(function (d) { add(d, s[d]); }); return out; }
+String(s).split(/[\n;|]+/).forEach(function (line) {
+var m = /^\s*(\S+?)\s*[=:\s]\s*([\d.,]+)\s*%?\s*$/.exec(line);
+if (m) add(m[1], m[2]); else if (/^\s*[\d.,]+\s*%?\s*$/.test(line)) add('', line);
+});
+return out;
+}
+// Apple Health เก็บไขมันเป็นสัดส่วน 0–1 บางครั้ง (0.195) → แปลงเป็น %
+function hsParseFat_(s) {
+var o = hsParseVals_(s, 0.02, 70, 3);
+Object.keys(o).forEach(function (d) { var v = o[d]; if (v < 1) v = v * 100; o[d] = Math.round(v * 10) / 10; if (o[d] < 2) delete o[d]; });
+return o;
 }
 
 // "2026-12-04=8,123\n2569-12-03 10234.0" / {"2026-12-04":8123} / [{date,steps}]

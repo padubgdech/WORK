@@ -73,3 +73,7 @@ Workout `wo*` and the separate GAS project "KHUMTONE Health" (`gas/health-sync.g
   (`_woOvX`, localStorage `wo_ovx`) adds readiness factors, activity rings + "เริ่มออกกำลัง", and program cards (`woSuggest(o,ref,R,1)` raw mode).
   Then `woTlCard` (timeline with day ‹ › nav, full width) above the steps section. `woInsHero` is no longer used.
   ≤1180px the watch-tile aside moves below the main column (`order:2`).
+- **Weight/fat from the Xiaomi scale (4 Dec 2026)** — Xiaomi Home → Apple Health → iPhone Shortcut → KHUMTONE Health web app. `hsApple_` now accepts
+  `s` (steps), `w` (weight kg) and `f` (body fat %, 0–1 fractions converted) as "yyyy-MM-dd=value" lines (Buddhist year ok; a bare number = today),
+  parsed by `hsParseVals_`/`hsParseFat_`, stored in `health__apple.days[d].weight/fat`. Frontend: `woFb(d)` overlays Apple weight/fat on Fitbit (flags
+  `_wap/_fap` → tile shows "📱 เครื่องชั่ง"); `woH` weight order = manual → Apple → Fitbit; watch card's day list includes Apple weight days.

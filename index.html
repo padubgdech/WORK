@@ -3287,7 +3287,7 @@ function woExtLogs(o){var x=woExt(),hid={};(o.exHide||[]).forEach(function(i){hi
   return (((x.fitbitEx||{}).ex)||((x.fitbit||{}).ex)||[]).filter(function(e){return e&&e.date&&!hid['fb_'+e.id];}).map(function(e){
     return {id:'fb_'+e.id,date:e.date,at:e.at||'',kind:WO_KIND[e.kind]&&e.kind!=='prog'?e.kind:'fit',name:e.name||'',dur:+e.dur||0,min:+e.min||0,dist:+e.dist||0,kcal:+e.kcal||0,ext:'fb'};});}
 function woH(o,d){var m=o.health[d]||{},x=woExt(),f=((((x.fitbit||{}).days)||{})[d])||{},a=((((x.apple||{}).days)||{})[d])||{},r={src:{},fb:f,ap:a},has=function(v){return v!=null&&v!=='';};
-  ['sleep','hr','water','weight'].forEach(function(k){if(has(m[k])){r[k]=m[k];r.src[k]='me';}else if(has(f[k])){r[k]=f[k];r.src[k]='fb';}});
+  ['sleep','hr','water','weight'].forEach(function(k){if(has(m[k])){r[k]=m[k];r.src[k]='me';}else if(k==='weight'&&has(a.weight)){r[k]=a.weight;r.src[k]='ap';}else if(has(f[k])){r[k]=f[k];r.src[k]='fb';}});
   if(has(m.steps)){r.steps=m.steps;r.src.steps='me';}else{var fs=+f.steps||0,as=+a.steps||0;if(fs||as){r.steps=Math.max(fs,as);r.src.steps=fs>=as?'fb':'ap';}}
   return r;}
 function woSrcTag(s){return s==='fb'?' <span class="wo-src" title="จาก Fitbit">⌚</span>':s==='ap'?' <span class="wo-src" title="จาก iPhone">📱</span>':'';}
@@ -3616,7 +3616,8 @@ function woLogDel(b){if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='�
 // ---------- C · Insight ----------
 var _woHN=(function(){try{return +localStorage.getItem('wo_hn')||7;}catch(e){return 7;}})();
 function woSetHN(n){_woHN=n;try{localStorage.setItem('wo_hn',n);}catch(e){}renderWorkout();}
-function woFb(d){var x=woExt();return (((x.fitbit||{}).days)||{})[d]||{};}
+function woFb(d){var x=woExt(),f=(((x.fitbit||{}).days)||{})[d]||{},a=(((x.apple||{}).days)||{})[d];
+  if(a&&(a.weight!=null||a.fat!=null)){f=Object.assign({},f);if(a.weight!=null){f.weight=a.weight;f._wap=1;}if(a.fat!=null){f.fat=a.fat;f._fap=1;}}return f;} // น้ำหนัก/ไขมันจากเครื่องชั่ง (Xiaomi → Apple Health → Shortcut) ชนะ Fitbit
 var WO_SLC={dp:['#4b2bb8','หลับลึก'],rem:['#8b6cf0','REM'],lt:['#c9b8ff','หลับตื้น'],aw:['#f4b3a8','ตื่น']};
 function woHM(m){m=Math.round(+m||0);return Math.floor(m/60)+':'+('0'+(m%60)).slice(-2);}
 function woSleepCard(dh,hn,lab,av){
@@ -3674,7 +3675,7 @@ var WO_WJ={
  fat:{use:'ดูสัดส่วนไขมัน',why:'ทั่วไป ชาย 10–20% · หญิง 18–28% ถือว่าดี · สูงมาก เพิ่มเสี่ยงโรคเมตาบอลิก',j:function(v){return v<=25?['g','อยู่ในเกณฑ์']:v<=30?['y','ค่อนข้างสูง']:['r','สูง'];}}};
 var WO_WG=[['หัวใจ & การฟื้นตัว',['hrv','hrs','hrd','hrmax']],['การหายใจ & อุณหภูมิ',['spo2','br','temp']],['กิจกรรม',['azm','am','akcal','kcal','km','floors','sed']],['ร่างกาย & ความฟิต',['weight','fat','vo2']]];
 var WO_LVC={g:'#1f9d55',y:'#e2a100',r:'#d6364d',n:'#8d88a6'},WO_LVL={g:'ปกติ',y:'ควรสังเกต',r:'ผิดปกติ',n:'ข้อมูล'};
-function woWatchCard(dh,hn,grp){var all=Object.keys(((woExt().fitbit||{}).days)||{}).sort();if(!all.length)return '';
+function woWatchCard(dh,hn,grp){var X=woExt(),all=Object.keys(((X.fitbit||{}).days)||{}),ad=((X.apple||{}).days)||{};Object.keys(ad).forEach(function(d){if((ad[d].weight!=null||ad[d].fat!=null)&&all.indexOf(d)<0)all.push(d);});all.sort();if(!all.length)return '';
   var tiles=WO_WM.map(function(m){var vals=dh.map(function(d){var v=m[4](woFb(d));return v==null||isNaN(+v)?null:+v;});
     var latest=null,ld='';for(var i=all.length-1;i>=0;i--){var v=m[4](woFb(all[i]));if(v!=null&&!isNaN(+v)){latest=+v;ld=all[i];break;}}
     if(latest==null)return '';
@@ -3687,7 +3688,7 @@ function woWatchCard(dh,hn,grp){var all=Object.keys(((woExt().fitbit||{}).days)|
     sp='<div class="wo-spark'+(vals.length>30?' many':'')+'">'+vals.map(function(v,i){var c=v==null?'#ece8fb':(dh[i]===TODAY_STR&&cum?'#cfcbe0':({g:'#8fd3a8',y:'#f3cf6b',r:'#ef8a99',n:'#c9c4dc'})[jd(v)[0]]);return '<i title="'+fmtShort(dh[i])+': '+(v==null?'—':v)+'" style="height:'+(v==null?2:Math.max(6,(v-base)*100/rng))+'%;background:'+c+'"></i>';}).join('')+'</div>';
     var ik={hrv:'hrv',spo2:'spo2',br:'br',temp:'temp',azm:'azm',am:'min',kcal:'kcalt',akcal:'kcal',sed:'sed'}[m[0]];
     return '<div class="wo-wm lv-'+st[0]+'"><div class="wo-wm-h"><span>'+m[1]+'</span><b>'+m[2]+'</b>'+(ik?woInfoBtn(ik):'')+'</div><div class="wo-wm-v">'+fx(latest)+'<small>'+m[3]+'</small></div>'
-      +'<div class="wo-wm-s">'+(ld===TODAY_STR?'วันนี้':fmtShort(ld))+(av!=null?' · เฉลี่ย '+hn+' วัน '+fx(av):'')+'</div><div class="wo-wm-st" style="color:'+lc+'"><i style="background:'+lc+'"></i><b>'+WO_LVL[st[0]]+'</b>'+(st[1]?' · '+st[1]:'')+'</div>'+sp
+      +'<div class="wo-wm-s">'+(ld===TODAY_STR?'วันนี้':fmtShort(ld))+((m[0]==='weight'&&woFb(ld)._wap)||(m[0]==='fat'&&woFb(ld)._fap)?' · 📱 เครื่องชั่ง':'')+(av!=null?' · เฉลี่ย '+hn+' วัน '+fx(av):'')+'</div><div class="wo-wm-st" style="color:'+lc+'"><i style="background:'+lc+'"></i><b>'+WO_LVL[st[0]]+'</b>'+(st[1]?' · '+st[1]:'')+'</div>'+sp
       +(JJ.use?'<div class="wo-wm-u"><b>ไว้ดู:</b> '+JJ.use+'</div><div class="wo-wm-n">'+JJ.why+'</div>':(m[6]?'<div class="wo-wm-n">'+m[6]+'</div>':''))+'</div>';});
   if(grp){var ix={};WO_WM.forEach(function(m,i){ix[m[0]]=i;});
     tiles=WO_WG.map(function(g){var h=g[1].map(function(id){return ix[id]!=null?tiles[ix[id]]:'';}).join('');return h;}).join('');}
