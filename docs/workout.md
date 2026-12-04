@@ -1,0 +1,34 @@
+# Workout tab + Fitbit / iPhone health sync
+
+Workout `wo*` and the separate GAS project "KHUMTONE Health" (`gas/health-sync.gs`).
+
+- Workout tab (4 Dec, Dech: canvas page "Workout · แท็บออกกำลังกาย" — "เอาหมดทุกหน้า … ท่าออกกำลังผู้ใช้ add เอง เพิ่มรูปเองได้"): tab `workout` after Journal →
+  `#page-workout > #wo`, `renderWorkout()`, prefix `wo`. Data localStorage `rudy_workout_v1` {ex,progs,logs,health,goal,ts} (seeded with 6 exercises +
+  2 programs, all editable/deletable), synced as key `workout__all` (`woPush` 3 s after `woSave`, `woPull` ≥15 s; only last 180 days of logs/health are
+  synced — older stay local and are merged back on pull). Views (dark pill nav `.wo-nav`, localStorage `wo_view`; on phones it floats above the tab bar):
+  home (A: week ring + dots, metric cards → `woHealthDlg`, program cards ▶ / ✎, today's logs, dark chart `woChartCard` สัปดาห์/เดือน/ปี `_woRange`,
+  last run + monthly km bar) · insight (C: big chart, daily-goal rings `goal.min`, steps/HR/sleep 7-day bars, history with 2-tap delete) · lib
+  (exercise library `woExDlg`: name, desc, own photo → shrinkImage 900 + `uploadImagePost` (Drive lh3 only, `woImg`) or pictogram `woFig`
+  squat/plank/jack/run, type time|reps, sec/reps/sets; programs `woProgDlg`: name, card colour `WO_COLS`, rest sec, ordered items with per-item
+  sec/reps/sets ↑↓×). Player (B) = fixed `#wo-play` (`woPlay` expands sets into steps; `woTick` 250 ms countdown, reps = count-up + "✓ เสร็จท่านี้",
+  rest phase between steps, beeps/vibrate 3-2-1 `woBeep`, wake lock, ⏮/ข้าม/+10 วิ, keyboard space/←/→, side list on desktop, 2-tap quit) →
+  `woFinish` summary (min, kcal≈min×6, stars) → log kind 'prog'. Manual logs: `woLogDlg` run/walk/bike (km + time → speed/pace/kcal by weight)
+  and `woHealthDlg` (steps, sleep, resting HR, water, weight for today); goals `woGoalDlg`. Phase 2 (not done): iPhone Shortcut → GAS daily health
+  sync, Rudy LINE reminders. Test: test_wo.py.
+- Fitbit + iPhone → Workout (4 Dec, Dech: "เชื่อมต่อ" Fitbit + Apple Health steps). SEPARATE Apps Script project **"KHUMTONE Health"**
+  (script id 1xjuIqzUb41389Em_V_9bSDsSVJjYAPWdH7cIbAldpAfXL_lutD3bldzF, code = `gas/health-sync.gs`) — does NOT touch the LINE bot project.
+  Linked to GCP project `ee-padungdechw` ("Earth Engine Default Project", number 888695193441; account hit the project-creation limit) with
+  Google Health API enabled, Google Auth Platform app "KHUMTONE Health" External + **In production** (unverified, 100-user cap; refresh token
+  doesn't expire weekly). ScriptApp token is REJECTED by health.googleapis.com (403 DISALLOWED_OAUTH_SCOPES — token must carry only
+  googlehealth.* scopes) → own OAuth: Web client "KHUMTONE Health GAS" (redirect https://script.google.com/macros/d/<scriptId>/usercallback),
+  Script Properties HS_CLIENT_ID / HS_CLIENT_SECRET (Dech pasted), HS_REFRESH (from `hsAuthStart` → link in log → `hsAuthCallback`), APPLE_KEY,
+  NOTE_HTML_SHEET_ID. Trigger `hsSyncAll` every 2 h (last 4 days). `hsBackfill` = 60 days, `hsCheck` = log, `hsDebug` = raw API dump.
+  Data: dailyRollUp steps(countSum)/distance(millimetersSum)/total-calories(kcalSum)/weight; list daily-resting-heart-rate, sleep (filter
+  civil_end_time, summary.minutesAsleep), exercise (metricsSummary distanceMillimeters/caloriesKcal, activeDuration "123s"). Device = "Fitbit Air".
+  Writes keys `health__fitbit` {days:{d:{steps,km,kcal,weight,hr,sleep}},ex:[{id,date,at,kind,name,dur,min,dist,kcal}],err,at} and `health__apple`
+  {days:{d:{steps}},at} straight into the note-html Sheet (dashboard reads them via getNoteHtml).
+  iPhone: web app (Execute as me, Anyone) https://script.google.com/macros/s/AKfycbyVoUdZQ3Prc2SGDJZ0SltB38C9-BwCJg3_UlPXb1tiNg51iAuMrYQX9W0L7gTFMMox/exec
+  POST form k=<APPLE_KEY> s="yyyy-MM-dd=steps" lines (Buddhist year auto -543) ← iOS Shortcut (Find Health Samples Steps last 3 days group by day).
+  Frontend: `woPull` also reads both keys → localStorage `rudy_workout_ext_v1`; `woH(o,d)` merge (manual wins; steps = max(Fitbit, iPhone), never
+  summed); Fitbit exercises injected as logs `fb_<id>` (`ext`, stripped in woSave/woSyncObj, hide = `o.exHide`); chip `woSyncChip`, ⌚/📱 tags. Test: test_ext.py.
+  Insight health range (4 Dec "ย้อนหลัง 30 วัน"): `.wo-hn` 7/30/90 วัน (`_woHN`, localStorage `wo_hn`, `woSetHN`) for steps/HR/sleep bars + averages; HR bars scaled from min. Test: test_hn.py.

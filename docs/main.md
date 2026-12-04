@@ -1,0 +1,43 @@
+# Main tab — pinned band & quick notes
+
+Pinned tasks band, inline task notes, quick notes (text / to-do), drag order, resize.
+
+- Frontend pinned band (design "D compact", canvas artifact "ปักหมุดงาน — 4 แบบ"): `#main-pinned` above the Main grid.
+  Shows every Pinned task that is still active (`allActiveTasks`+today+overdue; done ones drop out) — dated or not (Dech: "ปักได้ทุกงาน").
+  Undated: age badge (days since Notion created_time) + "วันนี้"; setting a date auto-unpins. Dated: "เริ่ม <date>" badge, stays pinned
+  until × (unpin). Pin toggle on every Tasks-page card and in the add-task modal.
+  Click a pinned card → `openPinDetail` popup = full `tcCard` (note, subtasks, Done/เลื่อน/ลบ) + ถอดหมุด; undated tasks show
+  `pinDateBox` (flag `t._pinBox`) instead of the date bar. If the task is already in the Main lists it scrolls/highlights that card instead.
+  `getTask()` also falls back to `allActiveTasks` so subtask/note actions work in the popup.
+  Each pinned card has an inline note (4 Nov, Dech: "จด NOTE ย่อตรงนี้ได้"): yellow lined box `.pin-nwrap` (label "NOTE · พิมพ์ได้เลย" + save status) → `.pin-nedit#pne-<id>` contenteditable (`pinNoteHtml`),
+  autosave 900 ms / blur / tab hide (`pinNoteInput`/`pinNoteFlush`) → `noteCommit` (shared with `saveNoteInline`: localStorage
+  `note_html_<id>` + task arrays + pushNote). Paste = plain text. `renderPinned` skips while a pin note is focused (`_pinRenderLater`).
+  Quick notes (4 Nov, Dech: "เพิ่ม tap note ใหม่" in the empty band space): `.pin-qadd` tile "+ Note ใหม่" → `pinQnNew` creates a
+  `rudy_notes` entry with `main:true` (also shows in the Note tab) → `.pin-qn` sticky (light cream bg like the add tile, 3px top bar `--qc`; colour dots `PIN_QN_COLS` on hover/focus → `pinQnColor`, stored `n.bar`), editor `#pqn-<id>` autosave 800 ms
+  (`pinQnInput`/`pinQnFlush`, noteSanitize), delete = 2-tap trash (`pinQnDel`, no confirm() in LINE). Band shows if pinned tasks OR
+  quick notes exist; `showPage('main')` re-renders the band. (The earlier "+" inside the task note box was removed at his request.)
+  Formatting (5 Nov): both pin editors show `pinToolbar()` while focused (B / I / U / 6 text colours `NRT_COLORS` / Tx) → `pinFmt`
+  (execCommand, fires input → autosave; Tx with no selection turns formats off for what's typed next); `pinTbState` marks active B/I/U. Note: 21 of 25 active tasks had no date (Tasks backlog) — that's why pinning is an explicit checkbox,
+  not "no date". Main sidebar NOTE notebook was removed (29 Oct) at Dech's request.
+- Pinned band drag (29 Nov "ตรงนี้อยากให้ลากเลื่อนได้"): every card (task `.pin-card` + quick note `.pin-qn`) has `data-pk` (`t:<id>`/`n:<id>`) and a ⋮⋮
+  `.pin-grip` (touch-action:none, visible on phones) → pointer-event drag (`_pgD`, ghost translate, `.pdl/.pdr` indicator, `pinDragEnd`) → unified order
+  `pinOrderSave` localStorage `khum_pin_order_v1` {ids,ts}, synced key `ui__pinorder` (`pinOrderPull` 5.2 s after load); `pinOrderSort` puts unknown
+  (new) items first. Quick-note ‹ › (`pinQnMove`) now move within the unified order; old HTML5 `pinQnDrag*` / `n.qord` kept but unused. Test: test_pdrag.py.
+- Quick-note To-do (29 Nov, Dech chose canvas page "Note · To-do list" แบบ C): footer button `.pin-td-mode` ☑ To-do ↔ 📝 ข้อความ (`pinTdToggle`: text lines
+  → items, stripping "- • 1. [] ☐"; back = "- item" lines). Data `n.todo=true`, `n.items=[{id,t,done,due?,task?}]`; `pinTdSave` writes `n.html` as
+  `ul.nx-todo>li[data-done][data-task]` (Note tab shows it as a checklist) + `n.tdHtml` snapshot; if the html was edited in the Note tab, `pinTdItems`
+  re-reads items from it (keeps due/task by text). Card (`pinTdBody`): header ring % `pinTdRing` + "เหลือ x จาก y รายการ", rows = circle tick / text (tap =
+  inline edit) / 📅 due chip (`pinTdDue`, today/late colours, native date picker) / "→ Tasks" (`api addTask` name+date+note "จาก Note: title" → `task` =
+  returned id or '1'; ticking a sent item → `apiS updateTask done`) / ×; "+ เพิ่มรายการ…" input (Enter, multi-line paste = many items) + ล้างที่เสร็จ.
+  All mutations via `pinTdMut`. Test: test_todo.py.
+  Compact (29 Nov "กระชับไม่ยาว"): ring 28px, list max-height 196px (scrolls), row actions 📅/→ Tasks/× = hover overlay `.pin-td-acts` (static on
+  touch, "→" only), due chip + "✓ งาน" inline after the text (`.pin-td-tw`), "ล้างที่เสร็จ n" + mode button 📝/☑ To-do + section select in ONE footer row.
+  Bug fixed: detached `innerText` has no line breaks → lines merged ("a- b"); now `pinTdHtmlText` (br/div → \n) + `pinTdSplitMerged`; one-time
+  repair `pinTdRepair` (localStorage `pin_td_fix1`, 6.5 s after load) splits merged items / text lines in main notes.
+- Quick-note resize (4 Dec "ให้ปรับ layout ได้ ย่อแล้วข้อมูลไม่หมด"): corner grip `.pin-rsz` (pointer drag, touch ok) → height of the content area
+  `.pin-rsz-area` (todo list / text editor) = `n.pinH` px, width = grid column span `n.pinS` (1–3); footer ⤢/⤡ `.pin-full-btn` (`pinRszFull`) = `n.pinH=-1`
+  show everything (`.pin-qn.full`); double-click grip = reset. Stored on the note (syncs). Colour dots / ‹ › now float above the footer on hover (no
+  layout shift). Test: test_rsz.py.
+- Quick-note order on the pinned band (5 Nov, "เลื่อนจัดอันดับ note ได้"): `n.qord` (pinQuickNotes sorts by it; new notes get min-1 = first);
+  drag the ⋮⋮ grip `.pin-qn-grip` (desktop HTML5 DnD, `pinQnDragStart/Over/Drop`, left/right drop indicator) or ‹ › `.pin-qn-mv` in the footer
+  (`pinQnMove`; always visible on touch). `pinQnOrder` bumps updatedAt so the order syncs with the notes.
