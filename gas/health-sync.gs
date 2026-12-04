@@ -327,7 +327,19 @@ function hsShowAppleKey() { Logger.log(hsProps_().getProperty('APPLE_KEY') || '�
 function doPost(e) { return hsApple_(e); }
 function doGet(e) {
 if (e && e.parameter && e.parameter.k) return hsApple_(e);
+if (e && e.parameter && e.parameter.sync) return hsSyncNow_();
 return ContentService.createTextOutput('KHUMTONE Health OK');
+}
+
+// ปุ่ม "อัปเดต" ในแดชบอร์ด (5 Dec) — ดึง Google Health ทันที · กันกดถี่ 60 วิ · ไม่คืนข้อมูลสุขภาพ (คืนแค่สถานะ)
+function hsSyncNow_() {
+var c = CacheService.getScriptCache(), out = { ok: false };
+if (c.get('hs_now')) { out.msg = 'เพิ่งอัปเดตไป รอสักครู่'; out.busy = true; }
+else {
+c.put('hs_now', '1', 60);
+try { var r = hsSyncFitbit(3); out.ok = true; out.last = r.last; out.err = (r.err || []).length; } catch (x) { out.msg = String(x.message || x).slice(0, 120); }
+}
+return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
 }
 
 function hsApple_(e) {

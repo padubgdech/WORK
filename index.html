@@ -605,7 +605,7 @@ div.note-card{cursor:text}div.note-card:hover{transform:none}
 .wo-nav .wo-navi{display:flex}.wo-nav button b{font-weight:500;white-space:nowrap}.wo-nav button:hover{color:#fff}
 .wo-nav button.on{background:#fff;color:#17151f}.wo-nav button.on b{font-weight:600}.wo-nav button.on .wo-navi{color:var(--wp)}
 .wo-nav button:focus-visible{outline:2px solid #c4adff;outline-offset:2px}
-.wo-acts{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:flex-end}.wo-acts .wo-seg{margin-right:4px}.wo-acts .wo-seg button{white-space:nowrap}#page-workout .wo{margin-top:-14px}@media(max-width:760px){#page-workout .wo{margin-top:-8px}.wo-acts{justify-content:space-between}}
+.wo-acts{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:flex-end}.wo-acts .wo-seg{margin-right:4px}.wo-acts .wo-seg button{white-space:nowrap}.wo-sync span{display:inline-block}.wo-spin{animation:wospin 1s linear infinite}@keyframes wospin{to{transform:rotate(360deg)}}#page-workout .wo{margin-top:-14px}@media(max-width:760px){#page-workout .wo{margin-top:-8px}.wo-acts{justify-content:space-between}}
 .wo-btn{border:0;background:var(--wp);color:#fff;border-radius:999px;padding:8px 16px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;min-height:36px;display:inline-flex;align-items:center;justify-content:center;gap:5px}
 .wo-btn.dark{background:#121117}.wo-btn.ghost{background:#fff;color:#2b2840;border:1px solid #e6e3ef}.wo-btn.ghost:hover{background:#f4f1ff}
 .wo-btn.icon{background:rgba(255,255,255,.7);color:#2b2840;width:36px;padding:0}.wo-btn.danger{background:#fff;color:#c0392b;border:1px solid #f1c9c4}
@@ -3373,7 +3373,13 @@ var WO_NAVIC={home:'<path d="M3.5 10.6 12 3.8l8.5 6.8V19a1.5 1.5 0 0 1-1.5 1.5h-
   lib:'<path d="M6.5 7.5v9"/><path d="M3.5 9.8v4.4"/><path d="M17.5 7.5v9"/><path d="M20.5 9.8v4.4"/><path d="M6.5 12h11"/>'};
 function woNav(){var it=[['insight','','Insight'],['lib','','ท่า & โปรแกรม']].map(function(x){x[1]='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+WO_NAVIC[x[0]]+'</svg>';return x;});
   return '<nav class="wo-nav" aria-label="มุมมอง Workout">'+it.map(function(x){return '<button type="button" class="'+(_woView===x[0]?'on':'')+'" aria-pressed="'+(_woView===x[0])+'" onclick="woSetView(\''+x[0]+'\')" aria-label="'+x[2]+'"><span class="wo-navi" aria-hidden="true">'+x[1]+'</span><b>'+x[2]+'</b></button>';}).join('')+'</nav>';}
-var _woTopX='';
+var _woTopX='',_woSyncing=false;
+var WO_HS_URL='https://script.google.com/macros/s/AKfycbyVoUdZQ3Prc2SGDJZ0SltB38C9-BwCJg3_UlPXb1tiNg51iAuMrYQX9W0L7gTFMMox/exec'; // KHUMTONE Health web app
+function woSyncNow(){if(_woSyncing)return;_woSyncing=true;renderWorkout();
+  var done=function(msg){_woSyncing=false;_woPulled=0;woPull();setTimeout(renderWorkout,2500);if(msg)showToast(msg);renderWorkout();};
+  fetch(WO_HS_URL+'?sync=1&t='+Date.now()).then(function(r){return r.json();}).then(function(j){
+    done(j.ok?'อัปเดตจาก Google Health แล้ว'+(j.last?' · ข้อมูลล่าสุด '+fmtShort(j.last):''):(j.msg||'อัปเดตไม่สำเร็จ'));
+  }).catch(function(){done('เชื่อมต่อ Google Health ไม่ได้ ลองใหม่อีกครั้ง');});}
 function renderWorkout(){
   var el=document.getElementById('wo');if(!el)return;woPull();var o=woLoad();
   _woTopX='';var body=_woView==='lib'?woLibHtml(o):woInsightHtml(o);
@@ -3958,7 +3964,7 @@ function woBodyCard(){var B=woBodyDays(),r=_woBR,now=new Date(TODAY_STR+'T00:00:
 function woTlCard(o,ref){var td=_woTD||ref;if(td>TODAY_STR)td=TODAY_STR;
   return '<div class="woe-card woi-tl"><div class="woe-ch">'+woTile('clock','move')+'<b>ไทม์ไลน์</b><span class="woe-chr"><button type="button" class="woe-nb" onclick="woTDay(\''+addDays(td,-1)+'\')" aria-label="วันก่อน">‹</button><span class="woe-td">'+(td===TODAY_STR?'วันนี้':fmtShort(td))+'</span><button type="button" class="woe-nb" onclick="woTDay(\''+addDays(td,1)+'\')" aria-label="วันถัดไป"'+(td>=TODAY_STR?' disabled':'')+'>›</button></span></div>'+woTimeline(o,td,ref)+'</div>';}
 function woInsightHtml(o){_woLC=o;var end=woRefDay(o),n=_woHN,days=woDays(end,n),prev=woDays(addDays(end,-n),n),stale=end<addDays(TODAY_STR,-1),x=woExt().fitbit||{};
-  _woTopX=(stale?'<span class="woi-stale">'+woI('watch',14)+'ข้อมูลถึง '+fmtShort(end)+'</span>':'')+'<span class="wo-seg light" role="group" aria-label="ช่วงเวลา">'+[7,30,90].map(function(k){return '<button type="button" class="'+(n===k?'on':'')+'" aria-pressed="'+(n===k)+'" onclick="woSetHN('+k+')">'+k+' วัน</button>';}).join('')+'</span>';
+  _woTopX=(stale?'<span class="woi-stale">'+woI('watch',14)+'ข้อมูลถึง '+fmtShort(end)+'</span>':'')+'<button type="button" class="wo-btn ghost wo-sync" onclick="woSyncNow()"'+(_woSyncing?' disabled aria-busy="true"':'')+' title="ดึงข้อมูลล่าสุดจาก Google Health (Fitbit)"><span class="'+(_woSyncing?'wo-spin':'')+'">↻</span> '+(_woSyncing?'กำลังอัปเดต…':'อัปเดต')+'</button>'+'<span class="wo-seg light" role="group" aria-label="ช่วงเวลา">'+[7,30,90].map(function(k){return '<button type="button" class="'+(n===k?'on':'')+'" aria-pressed="'+(n===k)+'" onclick="woSetHN('+k+')">'+k+' วัน</button>';}).join('')+'</span>';
   var all=o.logs.slice().sort(function(a,b){return (b.date+(b.at||''))>(a.date+(a.at||''))?1:-1;}).slice(0,30);
   var dh=woDays(TODAY_STR,n);
   var wc=woWatchCard(woDays(end,n),n,1);
