@@ -3617,7 +3617,7 @@ function woLogDel(b){if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='�
 var _woHN=(function(){try{return +localStorage.getItem('wo_hn')||7;}catch(e){return 7;}})();
 function woSetHN(n){_woHN=n;try{localStorage.setItem('wo_hn',n);}catch(e){}renderWorkout();}
 function woFb(d){var x=woExt(),f=(((x.fitbit||{}).days)||{})[d]||{},a=(((x.apple||{}).days)||{})[d];
-  if(a&&(a.weight!=null||a.fat!=null)){f=Object.assign({},f);if(a.weight!=null){f.weight=a.weight;f._wap=1;}if(a.fat!=null){f.fat=a.fat;f._fap=1;}}return f;} // น้ำหนัก/ไขมันจากเครื่องชั่ง (Xiaomi → Apple Health → Shortcut) ชนะ Fitbit
+  if(a&&(a.weight!=null||(a.fat!=null&&a.fat<60))){f=Object.assign({},f);if(a.weight!=null){f.weight=a.weight;f._wap=1;}if(a.fat!=null&&a.fat<60&&a.fat!==a.weight){f.fat=a.fat;f._fap=1;}}return f;} // น้ำหนัก/ไขมันจากเครื่องชั่ง (Xiaomi → Apple Health → Shortcut) ชนะ Fitbit
 var WO_SLC={dp:['#4b2bb8','หลับลึก'],rem:['#8b6cf0','REM'],lt:['#c9b8ff','หลับตื้น'],aw:['#f4b3a8','ตื่น']};
 function woHM(m){m=Math.round(+m||0);return Math.floor(m/60)+':'+('0'+(m%60)).slice(-2);}
 function woSleepCard(dh,hn,lab,av){

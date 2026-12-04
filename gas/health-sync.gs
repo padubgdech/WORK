@@ -344,6 +344,7 @@ var last = ds.sort().pop();
 msg.push(x[0] === 'steps' ? 'ก้าว ' + ds.length + ' วัน (ล่าสุด ' + x[1][last] + ')' : x[0] === 'weight' ? 'น้ำหนัก ' + x[1][last] + ' กก.' : 'ไขมัน ' + x[1][last] + '%');
 });
 if (!msg.length) return ContentService.createTextOutput('ไม่พบข้อมูล (ส่ง s=ก้าว, w=น้ำหนัก, f=ไขมัน)');
+Object.keys(days).forEach(function (d) { var v = days[d]; if (v.fat != null && (v.fat >= 60 || v.fat === v.weight)) delete v.fat; });
 hsPut_('health__apple', { src: 'apple', days: hsPrune_(days), at: new Date().toISOString() });
 return ContentService.createTextOutput('✓ ส่งแล้ว · ' + msg.join(' · '));
 }
@@ -369,7 +370,7 @@ return out;
 }
 // Apple Health เก็บไขมันเป็นสัดส่วน 0–1 บางครั้ง (0.195) → แปลงเป็น %
 function hsParseFat_(s) {
-var o = hsParseVals_(s, 0.02, 70, 3);
+var o = hsParseVals_(s, 0.02, 60, 3); // > 60% = ส่งผิดช่อง (เช่นน้ำหนัก)
 Object.keys(o).forEach(function (d) { var v = o[d]; if (v < 1) v = v * 100; o[d] = Math.round(v * 10) / 10; if (o[d] < 2) delete o[d]; });
 return o;
 }
