@@ -33,3 +33,15 @@ Workout `wo*` and the separate GAS project "KHUMTONE Health" (`gas/health-sync.g
   summed); Fitbit exercises injected as logs `fb_<id>` (`ext`, stripped in woSave/woSyncObj, hide = `o.exHide`); chip `woSyncChip`, ⌚/📱 tags. Test: test_ext.py.
   Insight health range (4 Dec "ย้อนหลัง 30 วัน"): `.wo-hn` 7/30/90 วัน (`_woHN`, localStorage `wo_hn`, `woSetHN`) for steps/HR/sleep bars + averages; HR bars scaled from min. Test: test_hn.py.
 - Sub-nav restyle (4 Dec, Dech chose canvas page "Workout · เมนูย่อย" แบบ B): `.wo-nav` dark capsule, line SVG icons `WO_NAVIC` (no emoji), active = white chip + dark text + purple icon; phone: floating, inactive = icon only (aria-label keeps the name).
+- ALL Fitbit metrics (4 Dec "ดึงให้ได้มากที่สุดเอาทุกค่า"): probed every data type in the 3 granted scopes on Dech's Fitbit Air (`hsProbe`).
+  Has data: steps, distance, total-calories, active-energy-burned, active-minutes (by level), active-zone-minutes, floors, sedentary-period,
+  heart-rate (daily avg/max/min), time-in-heart-rate-zone, swim-lengths, daily-resting-heart-rate, daily-heart-rate-variability (+deep RMSSD,
+  non-REM bpm), daily-oxygen-saturation, daily-respiratory-rate, daily-sleep-temperature-derivations, sleep (summary.stagesSummary), exercise,
+  activity-level / oxygen-saturation / heart-rate-variability (intraday — NOT stored). Empty: altitude, weight, body-fat, vo2 (still pulled if they appear).
+  Errors: core-body-temperature/height 503, skin-temperature-sensors 400 (skipped).
+  GOTCHAS: sleep intervals have NO civil times → the `civil_end_time` filter returns nothing; `hsListSince_` pages without a filter (newest first)
+  and stops at `from`. dailyRollUp over 90 days of heart-rate = 503 → `hsDaily_` splits into 14-day chunks (`hsDailyPart_`).
+  Storage: `health__fitbit` days (90 d, trimmed to <48k) {steps,km,kcal,akcal,floors,sed(min),am{l,m,v},azm{f,c,p,t},hrd{a,x,n},hrz{l,m,v,p}(min),swim,
+  weight,fat,vo2,hr,hrv,hrvd,hrs,spo2{a,l,h},br,temp{n,b,dv},sleep(h),sl{m,bed,aw,dp,rem,lt,fa,st,en}} + `last`; exercises moved to `health__fitbit_ex`
+  {ex:[…≤250]} (frontend reads both; `x.fitbitEx`). Insight: `woSleepCard` (stacked deep/REM/light/awake bars `WO_SLC`, last-night summary) and
+  `woWatchCard` (tiles `WO_WM`: latest value + range average + sparkline; tiles without data hidden). Test: test_fbx.py, sim /tmp/hs_sim.js.
