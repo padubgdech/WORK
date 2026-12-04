@@ -286,6 +286,8 @@ return res;
 
 function hsSyncAll() {
 try { hsSyncFitbit(4); } catch (e) { Logger.log('Fitbit sync ไม่สำเร็จ: ' + e); }
+// ครั้งแรกหลังเพิ่ม health__body: ดึงน้ำหนัก/ไขมันย้อนหลัง 1 ปีให้เอง
+try { if (!hsProps_().getProperty('HS_BODY_BF')) { hsBodyBackfill(); hsProps_().setProperty('HS_BODY_BF', new Date().toISOString()); } } catch (e) { Logger.log('body backfill ไม่สำเร็จ: ' + e); }
 }
 
 function hsBackfill() {
