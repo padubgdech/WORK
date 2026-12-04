@@ -3716,7 +3716,7 @@ function woChartSvg(vals,days,M,goal){var W=window.innerWidth<760?380:760,H=wind
   if(!nz.length)return '<div class="woi-empty">ยังไม่มีข้อมูลในช่วงนี้</div>';
   var mn=M.lo!=null?M.lo:Math.min.apply(0,nz.concat(goal!=null?[goal]:[]).concat(M.band?[M.band[0]]:[]))*0.9,mx=M.hi!=null?M.hi:Math.max.apply(0,nz.concat(goal!=null?[goal]:[]).concat(M.band?[M.band[1]]:[]))*1.08;
   if(M.kind==='bar')mn=0;if(mx-mn<1)mx=mn+1;
-  var y=function(v){return pt+h-(v-mn)/(mx-mn)*h;},o='<svg class="woi-svg" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" role="img" aria-label="'+M.t+'">';
+  var y=function(v){return pt+h-Math.max(0,Math.min(1,(v-mn)/(mx-mn)))*h;},o='<svg class="woi-svg" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" role="img" aria-label="'+M.t+'">';
   for(var g=0;g<5;g++){var gv=mn+(mx-mn)*g/4,gy=y(gv);o+='<line x1="'+pl+'" x2="'+W+'" y1="'+gy.toFixed(1)+'" y2="'+gy.toFixed(1)+'" stroke="#f0eef6"/><text x="'+(pl-6)+'" y="'+(gy+3).toFixed(1)+'" text-anchor="end" font-size="10" fill="#a3a0b2">'+(M.k==='sleep'?Math.round(gv):woNum(Math.round(gv)))+'</text>';}
   if(M.band){o+='<rect x="'+pl+'" y="'+y(M.band[1]).toFixed(1)+'" width="'+w+'" height="'+(y(M.band[0])-y(M.band[1])).toFixed(1)+'" fill="#e3f6ea" opacity=".7"/><text x="'+(W-4)+'" y="'+(y(M.band[1])+11).toFixed(1)+'" text-anchor="end" font-size="10" fill="#1f7a3e">ช่วงดี</text>';}
   var bw=w/n*0.62,cx=function(i){return pl+i*w/n+w/n/2;};
