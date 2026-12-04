@@ -1,10 +1,12 @@
 // KHUMTONE Health sync — แยกเป็นโปรเจกต์ Apps Script ของตัวเอง ("KHUMTONE Health") ไม่ยุ่งกับ LINE bot
-// 1) Fitbit / Pixel Watch: Google Health API (health.googleapis.com/v4) ด้วย token ของสคริปต์เอง (ScriptApp.getOAuthToken)
-//    สคริปต์ต้องผูกกับ Google Cloud project ที่เปิด Google Health API + หน้า consent "In production" (token ไม่หมดอายุทุก 7 วัน)
+// 1) Fitbit / Pixel Watch: Google Health API (health.googleapis.com/v4) — token ของสคริปต์เอง (ScriptApp) ใช้ไม่ได้
+//    (403 DISALLOWED_OAUTH_SCOPES: token ต้องมีแต่ scope googlehealth.*) → OAuth แยก: OAuth client (Web) ใน GCP project
+//    ee-padungdechw (consent "In production" → refresh token ไม่หมดอายุทุก 7 วัน), Script Properties HS_CLIENT_ID / HS_CLIENT_SECRET,
+//    redirect URI = https://script.google.com/macros/d/<scriptId>/usercallback · hsAuthStart → เปิดลิงก์ใน log → อนุญาต → HS_REFRESH
 // 2) iPhone (Apple Health): คำสั่งลัด (Shortcut) POST ก้าวเดินมาที่ Web app นี้ (k = รหัสลับ APPLE_KEY, s = "YYYY-MM-DD=จำนวน" หลายบรรทัด)
 // ผลลัพธ์เขียนลง Sheet "KHUMTONE Note HTML (dashboard sync)" เป็น key health__fitbit / health__apple
 // แดชบอร์ดอ่านผ่าน getNoteHtml เดิม (มีล็อกอินคุ้มครองอยู่แล้ว)
-// ติดตั้ง: hsSetup (ตั้ง Sheet ID + trigger ทุก 2 ชม. + สร้าง APPLE_KEY) → hsCheck (ทดสอบ Fitbit) → hsBackfill (ย้อนหลัง 60 วัน)
+// ติดตั้ง: hsSetup (ตั้ง Sheet ID + trigger ทุก 2 ชม. + สร้าง APPLE_KEY) → ใส่ HS_CLIENT_ID/SECRET → hsAuthStart → hsCheck → hsBackfill (ย้อนหลัง 60 วัน)
 
 var HS_SHEET_DEFAULT = '1uva1AjC-Q5m1vYoQ8WONHMAKDYDTDRPSrU7HVRxyzEQ';
 var HS_TZ = 'Asia/Bangkok';
@@ -57,9 +59,53 @@ Object.keys(days || {}).forEach(function (d) { if (d >= cut) out[d] = days[d]; }
 return out;
 }
 
+// ---------- OAuth (เฉพาะ scope ของ Google Health) ----------
+var HS_SCOPES = ['https://www.googleapis.com/auth/googlehealth.activity_and_fitness.readonly',
+'https://www.googleapis.com/auth/googlehealth.health_metrics_and_measurements.readonly',
+'https://www.googleapis.com/auth/googlehealth.sleep.readonly'];
+
+function hsRedirect_() { return 'https://script.google.com/macros/d/' + ScriptApp.getScriptId() + '/usercallback'; }
+
+function hsAuthStart() {
+var id = hsProps_().getProperty('HS_CLIENT_ID');
+if (!id || !hsProps_().getProperty('HS_CLIENT_SECRET')) { Logger.log('ยังไม่ได้ใส่ HS_CLIENT_ID / HS_CLIENT_SECRET ใน Script Properties'); return; }
+var state = ScriptApp.newStateToken().withMethod('hsAuthCallback').withTimeout(3600).createToken();
+var url = 'https://accounts.google.com/o/oauth2/v2/auth?client_id=' + encodeURIComponent(id)
++ '&redirect_uri=' + encodeURIComponent(hsRedirect_()) + '&response_type=code&access_type=offline&prompt=consent&include_granted_scopes=false'
++ '&scope=' + encodeURIComponent(HS_SCOPES.join(' ')) + '&state=' + encodeURIComponent(state);
+Logger.log('เปิดลิงก์นี้แล้วกดอนุญาต:\n' + url);
+}
+
+function hsAuthCallback(req) {
+var code = req && req.parameter && req.parameter.code;
+if (!code) return HtmlService.createHtmlOutput('ไม่ได้รับรหัสอนุญาต: ' + ((req && req.parameter && req.parameter.error) || ''));
+var p = hsProps_();
+var r = UrlFetchApp.fetch('https://oauth2.googleapis.com/token', { method: 'post', muteHttpExceptions: true, payload: {
+code: code, client_id: p.getProperty('HS_CLIENT_ID'), client_secret: p.getProperty('HS_CLIENT_SECRET'),
+redirect_uri: hsRedirect_(), grant_type: 'authorization_code' } });
+var j = {}; try { j = JSON.parse(r.getContentText()); } catch (e) {}
+if (!j.refresh_token) return HtmlService.createHtmlOutput('เชื่อมไม่สำเร็จ (' + r.getResponseCode() + ') ' + String(j.error_description || j.error || '').slice(0, 200));
+p.setProperty('HS_REFRESH', j.refresh_token);
+if (j.access_token) CacheService.getScriptCache().put('hs_at', j.access_token, Math.max(60, (j.expires_in || 3600) - 120));
+return HtmlService.createHtmlOutput('<h2 style="font-family:sans-serif">✅ เชื่อม Fitbit กับ KHUMTONE เรียบร้อย ปิดหน้านี้ได้เลย</h2>');
+}
+
+function hsToken_() {
+var c = CacheService.getScriptCache(), at = c.get('hs_at');
+if (at) return at;
+var p = hsProps_(), rt = p.getProperty('HS_REFRESH');
+if (!rt) throw new Error('ยังไม่ได้เชื่อม Fitbit — รัน hsAuthStart');
+var r = UrlFetchApp.fetch('https://oauth2.googleapis.com/token', { method: 'post', muteHttpExceptions: true, payload: {
+client_id: p.getProperty('HS_CLIENT_ID'), client_secret: p.getProperty('HS_CLIENT_SECRET'), refresh_token: rt, grant_type: 'refresh_token' } });
+var j = {}; try { j = JSON.parse(r.getContentText()); } catch (e) {}
+if (!j.access_token) throw new Error('ต่ออายุ token ไม่ได้ (' + r.getResponseCode() + ' ' + (j.error || '') + ') — รัน hsAuthStart ใหม่');
+c.put('hs_at', j.access_token, Math.max(60, (j.expires_in || 3600) - 120));
+return j.access_token;
+}
+
 // ---------- Google Health API ----------
 function hsApi_(method, path, body) {
-var opt = { method: method, muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken(), Accept: 'application/json' } };
+var opt = { method: method, muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + hsToken_(), Accept: 'application/json' } };
 if (body) { opt.contentType = 'application/json'; opt.payload = JSON.stringify(body); }
 var r = UrlFetchApp.fetch('https://health.googleapis.com/v4/users/me/' + path, opt);
 var c = r.getResponseCode(), t = r.getContentText();
