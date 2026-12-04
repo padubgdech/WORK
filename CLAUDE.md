@@ -14,7 +14,10 @@ Personal task dashboard for Dech (KHUMTONE). Thai UI. Read this before changing 
 - `gas/*.gs` in this repo = copies of the files added to the GAS project (keep in sync).
 
 ## Docs per tab — read ONLY the one(s) for the task
-Detailed notes live in `docs/`. When a task names a tab, open that doc first; don't load the others.
+Detailed notes live in `docs/`. Dech usually does NOT name the tab — infer it from his words/screenshot (Thai keywords below, or the
+active tab in a screenshot), open only that doc, and ask only if it's genuinely unclear. Thai cues: ปักหมุด/โน้ตหน้าแรก/to-do → main ·
+โน้ต/หน้า/page/ตาราง → note · ทริป/แผนที่/ที่พัก/ค่าใช้จ่ายเดินทาง → trip · ปฏิทิน/นัด → calendar · งาน/การ์ดงาน/บอร์ด → tasks ·
+บันทึกประจำวัน/อารมณ์ → journal · ออกกำลัง/วิ่ง/ก้าว/นาฬิกา/Fitbit → workout · แชต Rudy → rudy-chat · ล็อกอิน/รหัส → auth.
 | Area | Doc | Code prefix in index.html |
 |---|---|---|
 | GAS actions in the LINE project (getMainData, notes sync, upload, repeat/pin, deployments v196–198) | `docs/backend.md` | — |
