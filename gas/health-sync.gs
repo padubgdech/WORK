@@ -142,6 +142,12 @@ return null;
 }
 
 function hsDaily_(type, from, toExcl) {
+// แบ่งเป็นช่วงละ 14 วัน (heart-rate 90 วันในครั้งเดียว = 503 timeout)
+var out = {}, a = from;
+while (a < toExcl) { var b = hsAdd_(a, 14); if (b > toExcl) b = toExcl; var part = hsDailyPart_(type, a, b); Object.keys(part).forEach(function (k) { out[k] = part[k]; }); a = b; }
+return out;
+}
+function hsDailyPart_(type, from, toExcl) {
 var out = {}, tok = '', guard = 0;
 do {
 var b = { range: { start: hsCivil_(from), end: hsCivil_(toExcl) }, windowSizeDays: 1 };
