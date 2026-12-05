@@ -92,3 +92,5 @@ Workout `wo*` and the separate GAS project "KHUMTONE Health" (`gas/health-sync.g
 - **Source icons (5 Dec 2026)** — `WO_SRCI` {fb Fitbit watch, ap iPhone, sc Xiaomi scale, me manual} → `woSrcI(k,full)` (12px line SVG + tooltip),
   `woSrcIs(arr)` (unique set), `woSrcLeg()` legend in the watch card header, `woSeriesSrc(o,key,days)` for trend sections. Shown on watch tiles,
   detail modal (with name), trend section headers, weight card, overview KPIs, timeline items and history list. `woSrcTag` now uses the icons.
+- **Tiles show today + average (mockup A, 5 Dec 2026)** — `.wo-wm-2` two columns (date/วันนี้ value | เฉลี่ย n วัน) + `woWmDiff()` pill
+  (▲/▼ diff and % vs average; `.up` green = good direction per `WO_WMDIR`, `.dn` red, grey when near/neutral; "วันนี้ยังไม่จบ" for partial cumulative days).

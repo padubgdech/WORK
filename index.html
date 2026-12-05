@@ -771,7 +771,7 @@ div.note-card{cursor:text}div.note-card:hover{transform:none}
 .wo-wms{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .wo-wm{border:1px solid #ecebf2;border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;gap:3px;min-width:0}
 .wo-wm-h{display:flex;align-items:center;gap:6px;font-size:11.5px;color:#6d6984}.wo-wm-h b{font-weight:600;line-height:1.3}
-.wo-wm-v{font-size:22px;font-weight:700;letter-spacing:-.3px}.wo-wm-v small{font-size:11px;color:#8a879a;font-weight:500;margin-left:3px}
+.wo-wm-v{font-size:22px;font-weight:700;letter-spacing:-.3px}.wo-wm-2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:2px}.wo-wm-2>div{min-width:0}.wo-wm-2 span{display:flex;align-items:center;font-size:10px;color:#8a879a;white-space:nowrap;overflow:hidden}.wo-wm-2 b{font-size:21px;font-weight:700;letter-spacing:-.4px}.wo-wm-2 .avg b{color:#6d6984}.wo-wm-2 small{font-size:10px;color:#8a879a;margin-left:2px}.wo-wm-df{display:inline-block;align-self:flex-start;width:max-content;max-width:100%;font-size:10.5px;font-weight:700;border-radius:999px;padding:1px 8px;background:#f4f3f8;color:#8a879a;margin:3px 0 1px}.wo-wm-df.up{color:#1f7a3e;background:#e9f7ee}.wo-wm-df.dn{color:#b4233a;background:#fdecef}.wo-wm-v small{font-size:11px;color:#8a879a;font-weight:500;margin-left:3px}
 .wo-wm-s{font-size:10.5px;color:#8a879a}.wo-wm-n{font-size:10px;color:#a3a0b2}
 .wo-wm{border-top:3px solid #ecebf2}.wo-wm.lv-g{border-top-color:#1f9d55;background:linear-gradient(#f1fbf4,#fff 60px)}.wo-wm.lv-y{border-top-color:#e2a100;background:linear-gradient(#fff8e6,#fff 60px)}.wo-wm.lv-r{border-top-color:#d6364d;background:linear-gradient(#fdeef0,#fff 60px)}
 .wo-wm-st{display:block;font-size:11px;line-height:1.4;margin-top:2px}.wo-wm-st i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:1px}.wo-wm-st b{font-weight:700;white-space:nowrap}
@@ -3721,6 +3721,11 @@ var WO_WG=[['หัวใจ & การฟื้นตัว',['hrv','hrs','hrd
 var WO_LVC={g:'#1f9d55',y:'#e2a100',r:'#d6364d',n:'#8d88a6'},WO_LVL={g:'ปกติ',y:'ควรสังเกต',r:'ผิดปกติ',n:'ข้อมูล'};
 
 // ---- ช่องค่าจากนาฬิกา: กดดูรายละเอียด + ลากจัดลำดับ (5 Dec, Dech) · ลำดับเก็บ localStorage wo_wm_order {ids,ts} + sync key workout__wmorder
+// ป้ายส่วนต่างจากค่าเฉลี่ย (แบบ A, 5 Dec): เขียว = ทิศที่ดี, แดง = ทิศไม่ดี, เทา = กลาง/ใกล้ค่าเฉลี่ย
+function woWmDiff(m,v,av,partial){if(v==null||av==null||!av)return '';if(partial)return '<div class="wo-wm-df n">วันนี้ยังไม่จบ</div>';
+  var d=v-av,p=d/Math.abs(av)*100,dir=WO_WMDIR[m[0]]||0,near=Math.abs(p)<1||Math.abs(d)<0.5*Math.pow(10,-m[5]);
+  var cl=near||!dir?'n':(d*dir>0?'up':'dn'),dd=Math.abs(d).toFixed(m[5]);
+  return '<div class="wo-wm-df '+cl+'">'+(near?'≈ ใกล้ค่าเฉลี่ย':(d>0?'▲ ':'▼ ')+dd+' ('+Math.round(Math.abs(p))+'%) จากค่าเฉลี่ย')+'</div>';}
 function woWmOrd(){try{var v=JSON.parse(localStorage.getItem('wo_wm_order')||'null');return v&&v.ids||[];}catch(e){return [];}}
 function woWmSave(ids){var v={ids:ids,ts:Date.now()};try{localStorage.setItem('wo_wm_order',JSON.stringify(v));}catch(e){}try{if(typeof nxPutKey==='function')nxPutKey('workout__wmorder',JSON.stringify(v),v.ts,function(){});}catch(e){}}
 function woWmReset(){woWmSave([]);renderWorkout();}
@@ -3776,8 +3781,8 @@ function woWatchCard(dh,hn,grp){var X=woExt(),all=Object.keys(((X.fitbit||{}).da
     var st=ld===TODAY_STR&&cum?['n','วันนี้ยังไม่จบ']:jd(latest),lc=WO_LVC[st[0]];
     sp='<div class="wo-spark'+(vals.length>30?' many':'')+'">'+vals.map(function(v,i){var c=v==null?'#ece8fb':(dh[i]===TODAY_STR&&cum?'#cfcbe0':({g:'#8fd3a8',y:'#f3cf6b',r:'#ef8a99',n:'#c9c4dc'})[jd(v)[0]]);return '<i title="'+fmtShort(dh[i])+': '+(v==null?'—':v)+'" style="height:'+(v==null?2:Math.max(6,(v-base)*100/rng))+'%;background:'+c+'"></i>';}).join('')+'</div>';
     var ik={hrv:'hrv',spo2:'spo2',br:'br',temp:'temp',azm:'azm',am:'min',kcal:'kcalt',akcal:'kcal',sed:'sed'}[m[0]];
-    return '<div class="wo-wm lv-'+st[0]+'" data-id="'+m[0]+'" role="button" tabindex="0" aria-label="'+m[2]+' ดูรายละเอียด" onclick="woWmOpen(\''+m[0]+'\')" onkeydown="if(event.key===\'Enter\')woWmOpen(\''+m[0]+'\')"><div class="wo-wm-h"><span>'+m[1]+'</span><b>'+m[2]+'</b>'+(ik?woInfoBtn(ik):'')+'<span class="wo-wm-dh" title="ลากเพื่อจัดลำดับ" aria-hidden="true" onpointerdown="woWmDrag(event)" onclick="event.stopPropagation()">⠿</span></div><div class="wo-wm-v">'+fx(latest)+'<small>'+m[3]+'</small></div>'
-      +'<div class="wo-wm-s">'+woSrcI((m[0]==='weight'&&woFb(ld)._wap)||(m[0]==='fat'&&woFb(ld)._fap)?'sc':'fb')+(ld===TODAY_STR?'วันนี้':fmtShort(ld))+(av!=null?' · เฉลี่ย '+hn+' วัน '+fx(av):'')+'</div><div class="wo-wm-st" style="color:'+lc+'"><i style="background:'+lc+'"></i><b>'+WO_LVL[st[0]]+'</b>'+(st[1]?' · '+st[1]:'')+'</div>'+sp
+    return '<div class="wo-wm lv-'+st[0]+'" data-id="'+m[0]+'" role="button" tabindex="0" aria-label="'+m[2]+' ดูรายละเอียด" onclick="woWmOpen(\''+m[0]+'\')" onkeydown="if(event.key===\'Enter\')woWmOpen(\''+m[0]+'\')"><div class="wo-wm-h"><span>'+m[1]+'</span><b>'+m[2]+'</b>'+(ik?woInfoBtn(ik):'')+'<span class="wo-wm-dh" title="ลากเพื่อจัดลำดับ" aria-hidden="true" onpointerdown="woWmDrag(event)" onclick="event.stopPropagation()">⠿</span></div><div class="wo-wm-2"><div><span>'+woSrcI((m[0]==='weight'&&woFb(ld)._wap)||(m[0]==='fat'&&woFb(ld)._fap)?'sc':'fb')+(ld===TODAY_STR?'วันนี้':fmtShort(ld))+'</span><b>'+fx(latest)+'</b><small>'+m[3]+'</small></div>'
+      +'<div class="avg"><span>เฉลี่ย '+hn+' วัน</span><b>'+(av!=null?fx(av):'—')+'</b><small>'+(av!=null?m[3]:'')+'</small></div></div>'+woWmDiff(m,latest,av,ld===TODAY_STR&&cum)+'<div class="wo-wm-st" style="color:'+lc+'"><i style="background:'+lc+'"></i><b>'+WO_LVL[st[0]]+'</b>'+(st[1]?' · '+st[1]:'')+'</div>'+sp
       +(JJ.use?'<div class="wo-wm-u"><b>ไว้ดู:</b> '+JJ.use+'</div><div class="wo-wm-n">'+JJ.why+'</div>':(m[6]?'<div class="wo-wm-n">'+m[6]+'</div>':''))+'</div>';});
   if(grp){var ix={},seen={},ord=[].concat(woWmOrd(),WO_WG.reduce(function(a,g){return a.concat(g[1]);},[]),WO_WM.map(function(m){return m[0];}));WO_WM.forEach(function(m,i){ix[m[0]]=i;});
     tiles=ord.filter(function(id){if(seen[id]||ix[id]==null)return false;seen[id]=1;return true;}).map(function(id){return tiles[ix[id]];}).join('');}
