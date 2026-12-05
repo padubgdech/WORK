@@ -109,3 +109,7 @@ Workout `wo*` and the separate GAS project "KHUMTONE Health" (`gas/health-sync.g
 - Layout: grid rows; container query (`.woi-crs` ≤600px, i.e. the half-width card and mobile) stacks values under the name.
 - Grouped by condition (5 Dec): rows grouped under a header per "ถ้าวันนั้น…" (`.woi-crg`/`.woi-crgh` with ▲ ดีขึ้น n / ▼ แย่ลง n summary pills); rows show only the outcome. Group order = order of its strongest row.
 - Outcome rows carry a small metric icon (sleep/hrv/heart/steps/run by kind via `oi`).
+
+### Split into 2 top tabs (5 Dec 2026, Dech: "ให้ WORKOUT เป็น HEALTH INSIGHT และ WORKOUT เพิ่มอีก TAB")
+- Tab `workout` is now labelled **Health Insight** (Insight view); new tab `training` = **Workout** (ท่า & โปรแกรม / lib view). Tab ids kept so saved order/rename/last-tab still work.
+- One `#wo` element: `woMount(p)` (called from `goTab`) moves it into `#page-workout` or `#page-training` and sets `_woView` ('insight'/'lib'). `woPage()` = whichever of the two pages is shown (used by pull/re-render checks). `woSetView(v)` now switches top tab. The in-page Insight/ท่า nav (`woNav`) is no longer rendered.

@@ -17,7 +17,7 @@ Personal task dashboard for Dech (KHUMTONE). Thai UI. Read this before changing 
 Detailed notes live in `docs/`. Dech usually does NOT name the tab — infer it from his words/screenshot (Thai keywords below, or the
 active tab in a screenshot), open only that doc, and ask only if it's genuinely unclear. Thai cues: ปักหมุด/โน้ตหน้าแรก/to-do → main ·
 โน้ต/หน้า/page/ตาราง → note · ทริป/แผนที่/ที่พัก/ค่าใช้จ่ายเดินทาง → trip · ปฏิทิน/นัด → calendar · งาน/การ์ดงาน/บอร์ด → tasks ·
-บันทึกประจำวัน/อารมณ์ → journal · ออกกำลัง/วิ่ง/ก้าว/นาฬิกา/Fitbit → workout · แชต Rudy → rudy-chat · ล็อกอิน/รหัส → auth.
+บันทึกประจำวัน/อารมณ์ → journal · ออกกำลัง/วิ่ง/ก้าว/นาฬิกา/Fitbit/Health Insight → workout · แชต Rudy → rudy-chat · ล็อกอิน/รหัส → auth.
 | Area | Doc | Code prefix in index.html |
 |---|---|---|
 | GAS actions in the LINE project (getMainData, notes sync, upload, repeat/pin, deployments v196–198) | `docs/backend.md` | — |
@@ -27,7 +27,7 @@ active tab in a screenshot), open only that doc, and ask only if it's genuinely 
 | Calendar tab | `docs/calendar.md` | `cv*`, `cal*` |
 | Tasks tab + task cards (rename, headers, views) | `docs/tasks.md` | `tv*`, `nd*`, `tc*` |
 | Journal tab | `docs/journal.md` | `jr*` |
-| Workout tab + Fitbit/iPhone (separate GAS project "KHUMTONE Health") | `docs/workout.md` | `wo*`, `hs*` (GAS) |
+| Health Insight tab (`workout`) + Workout tab (`training`) + Fitbit/iPhone (separate GAS project "KHUMTONE Health") | `docs/workout.md` | `wo*`, `hs*` (GAS) |
 | Rudy chat panel | `docs/rudy-chat.md` | `rc*` |
 | Tab bar settings | `docs/ui.md` | `tabs*` |
 | LINE login, auth guard, secrets | `docs/auth-security.md` | `auth*` |

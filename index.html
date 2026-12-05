@@ -605,7 +605,7 @@ div.note-card{cursor:text}div.note-card:hover{transform:none}
 .wo-nav .wo-navi{display:flex}.wo-nav button b{font-weight:500;white-space:nowrap}.wo-nav button:hover{color:#fff}
 .wo-nav button.on{background:#fff;color:#17151f}.wo-nav button.on b{font-weight:600}.wo-nav button.on .wo-navi{color:var(--wp)}
 .wo-nav button:focus-visible{outline:2px solid #c4adff;outline-offset:2px}
-.wo-acts{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:flex-end}.wo-acts .wo-seg{margin-right:4px}.wo-acts .wo-seg button{white-space:nowrap}.wo-sync span{display:inline-block}.wo-spin{animation:wospin 1s linear infinite}@keyframes wospin{to{transform:rotate(360deg)}}#page-workout .wo{margin-top:-14px}@media(max-width:760px){#page-workout .wo{margin-top:-8px}.wo-acts{justify-content:space-between}}
+.wo-acts{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:flex-end}.wo-acts .wo-seg{margin-right:4px}.wo-acts .wo-seg button{white-space:nowrap}.wo-sync span{display:inline-block}.wo-spin{animation:wospin 1s linear infinite}@keyframes wospin{to{transform:rotate(360deg)}}#page-workout .wo,#page-training .wo{margin-top:-14px}@media(max-width:760px){#page-workout .wo,#page-training .wo{margin-top:-8px}.wo-acts{justify-content:space-between}}
 .wo-btn{border:0;background:var(--wp);color:#fff;border-radius:999px;padding:8px 16px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;min-height:36px;display:inline-flex;align-items:center;justify-content:center;gap:5px}
 .wo-btn.dark{background:#121117}.wo-btn.ghost{background:#fff;color:#2b2840;border:1px solid #e6e3ef}.wo-btn.ghost:hover{background:#f4f1ff}
 .wo-btn.icon{background:rgba(255,255,255,.7);color:#2b2840;width:36px;padding:0}.wo-btn.danger{background:#fff;color:#c0392b;border:1px solid #f1c9c4}
@@ -1947,6 +1947,12 @@ button.tp-bk-pr{border:0;font:inherit;cursor:pointer}
     </div>
     <div class="tab" data-tab="workout" onclick="goTab('workout',this)">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 20s-7.5-4.4-7.5-10A4.3 4.3 0 0 1 12 7.3 4.3 4.3 0 0 1 19.5 10c0 1-.2 1.9-.6 2.8"/><path d="M3 13h4l1.6-2.5 2.6 5 1.6-2.5H21"/>
+      </svg>
+      Health Insight
+    </div>
+    <div class="tab" data-tab="training" onclick="goTab('training',this)">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/>
       </svg>
       Workout
@@ -2092,6 +2098,7 @@ button.tp-bk-pr{border:0;font:inherit;cursor:pointer}
 </div>
 <div id="page-journal" class="page"><div id="jr" class="jr"></div></div>
 <div id="page-workout" class="page"><div id="wo" class="wo"></div></div>
+<div id="page-training" class="page"></div>
 <div id="page-summary" class="page">
   <div class="grid2">
     <div>
@@ -3289,13 +3296,13 @@ function submitAdd(){
 }
 function showModal(html){var ov=document.getElementById('overlay');ov.innerHTML='<div class="modal" onclick="event.stopPropagation()"><div id="modal-body">'+html+'</div></div>';ov.classList.add('open');}
 function closeModal(){var ov=document.getElementById('overlay');ov.classList.remove('open');ov.innerHTML='';}
-var tabMeta={main:{title:'งานวันนี้',stats:true},cal:{title:'Calendar',stats:false},trip:{title:'Trip',stats:false},tasks:{title:'Tasks',stats:false},history:{title:'ประวัติงาน',stats:false},note:{title:'Note',stats:false},journal:{title:'Journal',stats:false},workout:{title:'Workout',stats:false},summary:{title:'Summary',stats:false}};
+var tabMeta={main:{title:'งานวันนี้',stats:true},cal:{title:'Calendar',stats:false},trip:{title:'Trip',stats:false},tasks:{title:'Tasks',stats:false},history:{title:'ประวัติงาน',stats:false},note:{title:'Note',stats:false},journal:{title:'Journal',stats:false},workout:{title:'Health Insight',stats:false},training:{title:'Workout',stats:false},summary:{title:'Summary',stats:false}};
 function goTab(p,btn){
   document.querySelectorAll('.tab').forEach(function(b){b.className='tab';});btn.className='tab active';
   document.querySelectorAll('.page').forEach(function(el){el.classList.remove('show');});document.getElementById('page-'+p).classList.add('show');
   var m=tabMeta[p];document.getElementById('ph-title').textContent=m.title;document.getElementById('ph-stats').style.display=m.stats?'flex':'none';
   document.body.classList.toggle('nx-full',p==='note');if(p==='note'&&typeof nxSyncSoon==='function')nxSyncSoon(300); // หน้า Note แบบเต็มจอ (ซ่อนหัวหน้า + ไม่มีขอบ)
-  if(p==='main')renderPinned();if(p==='tasks')renderNDTasks();if(p==='history')renderHistory();if(p==='summary')renderSummary();if(p==='cal')renderCal();if(p==='trip')renderTrip();if(p==='note')renderNotes();if(p==='journal')renderJournal();if(p==='workout')renderWorkout();
+  if(p==='main')renderPinned();if(p==='tasks')renderNDTasks();if(p==='history')renderHistory();if(p==='summary')renderSummary();if(p==='cal')renderCal();if(p==='trip')renderTrip();if(p==='note')renderNotes();if(p==='journal')renderJournal();if(p==='workout'||p==='training')woMount(p);
   try{localStorage.setItem('rudyLastTab',p);}catch(err){}
 }
 // ---------- JOURNAL (7 พ.ย. — จากภาพ Notion "Daily Journal" ที่ Dech ส่งมา) ----------
@@ -3357,17 +3364,17 @@ function woSyncObj(o){var cut=addDays(TODAY_STR,-180),h={};Object.keys(o.health)
 function woPush(){if(typeof nxPutKey!=='function'||(typeof _nxSync!=='undefined'&&_nxSync.off))return;var d=woLoad();try{nxPutKey('workout__all',JSON.stringify(woSyncObj(d)),d.ts||Date.now(),function(){});}catch(e){}}
 function woPull(){if(Date.now()-_woPulled<15000||typeof nxGetKeys!=='function'||(typeof _nxSync!=='undefined'&&_nxSync.off))return;_woPulled=Date.now();
   try{nxGetKeys(['workout__all','health__fitbit','health__fitbit_ex','health__apple','workout__wmorder','health__body'],function(st,got){if(st!=='ok'||!got)return;
-    try{var go=got.workout__wmorder&&JSON.parse(got.workout__wmorder.html||'null'),lo=JSON.parse(localStorage.getItem('wo_wm_order')||'null');if(go&&go.ids&&(go.ts||0)>((lo&&lo.ts)||0)){localStorage.setItem('wo_wm_order',JSON.stringify(go));var pg1=document.getElementById('page-workout');if(pg1&&pg1.classList.contains('show')&&!document.querySelector('#overlay.open')&&!_woP)renderWorkout();}}catch(e){}
+    try{var go=got.workout__wmorder&&JSON.parse(got.workout__wmorder.html||'null'),lo=JSON.parse(localStorage.getItem('wo_wm_order')||'null');if(go&&go.ids&&(go.ts||0)>((lo&&lo.ts)||0)){localStorage.setItem('wo_wm_order',JSON.stringify(go));var pg1=woPage();if(pg1&&!document.querySelector('#overlay.open')&&!_woP)renderWorkout();}}catch(e){}
     var x=woExt(),chg=false;['fitbit','apple'].forEach(function(k){var g=got['health__'+k];if(!g||!g.html)return;var v=null;try{v=JSON.parse(g.html);}catch(e){}
       if(v&&v.days&&(v.ts||0)>((x[k]||{}).ts||0)){x[k]=v;chg=true;}});
     var gb=got.health__body;if(gb&&gb.html){var vb=null;try{vb=JSON.parse(gb.html);}catch(e){}if(vb&&vb.days&&(vb.ts||0)>((x.body||{}).ts||0)){x.body=vb;chg=true;}}
     var ge=got.health__fitbit_ex;if(ge&&ge.html){var ve=null;try{ve=JSON.parse(ge.html);}catch(e){}if(ve&&ve.ex&&(ve.ts||0)>((x.fitbitEx||{}).ts||0)){x.fitbitEx=ve;chg=true;}}
-    if(chg){try{localStorage.setItem(WO_EXT,JSON.stringify(x));}catch(e){}var pg0=document.getElementById('page-workout');if(pg0&&pg0.classList.contains('show')&&!document.querySelector('#overlay.open')&&!_woP)renderWorkout();}
+    if(chg){try{localStorage.setItem(WO_EXT,JSON.stringify(x));}catch(e){}var pg0=woPage();if(pg0&&!document.querySelector('#overlay.open')&&!_woP)renderWorkout();}
     if(!got.workout__all||!got.workout__all.html)return;var r=null;try{r=JSON.parse(got.workout__all.html);}catch(e){}
     var l=woLoad();if(!r||!Array.isArray(r.ex))return;
     if((r.ts||0)>(l.ts||0)){ // รวม log เก่าที่อยู่แค่ในเครื่องนี้ (เกิน 180 วัน) ไว้ด้วย
       var cut=addDays(TODAY_STR,-180);l.logs.forEach(function(x){if(x.date<cut)r.logs.push(x);});Object.keys(l.health).forEach(function(d){if(d<cut)r.health[d]=l.health[d];});
-      try{localStorage.setItem(WO_KEY,JSON.stringify(r));}catch(e){}var pg=document.getElementById('page-workout');if(pg&&pg.classList.contains('show')&&!document.querySelector('#overlay.open')&&!_woP)renderWorkout();}
+      try{localStorage.setItem(WO_KEY,JSON.stringify(r));}catch(e){}var pg=woPage();if(pg&&!document.querySelector('#overlay.open')&&!_woP)renderWorkout();}
     else if((l.ts||0)>(r.ts||0))woPush();});}catch(e){}}
 function woE(s){return escH(s);}
 function woImg(u){return /^https:\/\/(lh3\.googleusercontent\.com|drive\.google\.com)\//.test(u||'')?u:'';}
@@ -3392,7 +3399,10 @@ function woFmtDur(s){s=Math.max(0,Math.round(s||0));var h=Math.floor(s/3600),m=M
 function woPace(l){if(!l.dist||!l.dur)return '';var p=l.dur/l.dist;return Math.floor(p/60)+':'+String(Math.round(p%60)).padStart(2,'0')+' /km';}
 function woNum(n){n=+n||0;return n>=10000?(n/1000).toFixed(1).replace(/\.0$/,'')+'k':n.toLocaleString('en-US');}
 var _woView=(function(){try{var v=localStorage.getItem('wo_view')||'insight';return v==='home'?'insight':v;}catch(e){return 'insight';}})(),_woRange='w',_woP=null;
-function woSetView(v){if(v==='home')v='insight';_woView=v;try{localStorage.setItem('wo_view',v);}catch(e){}renderWorkout();var el=document.getElementById('wo');if(el&&window.innerWidth<=760)window.scrollTo({top:0,behavior:'smooth'});}
+function woSetView(v){var t=v==='lib'?'training':'workout',b=document.querySelector('.tab[data-tab="'+t+'"]');if(b&&b.style.display!=='none')goTab(t,b);else{_woView=v==='lib'?'lib':'insight';renderWorkout();}window.scrollTo({top:0,behavior:'smooth'});}
+// 5 Dec (Dech): แยกเป็น 2 แท็บ — Health Insight (= Insight) และ Workout (= ท่า & โปรแกรม) · ใช้ #wo ตัวเดียว ย้ายไปอยู่ในหน้าที่เปิด
+function woPage(){var a=['page-workout','page-training'];for(var i=0;i<a.length;i++){var e=document.getElementById(a[i]);if(e&&e.classList.contains('show'))return e;}return null;}
+function woMount(p){var el=document.getElementById('wo'),pg=document.getElementById('page-'+p);if(el&&pg&&el.parentNode!==pg)pg.appendChild(el);_woView=p==='training'?'lib':'insight';renderWorkout();}
 var WO_NAVIC={home:'<path d="M3.5 10.6 12 3.8l8.5 6.8V19a1.5 1.5 0 0 1-1.5 1.5h-4.2v-5.6H9.2v5.6H5A1.5 1.5 0 0 1 3.5 19z"/>',
   insight:'<path d="M4 20.5h16"/><path d="M7 16.5v-5"/><path d="M12 16.5V6.5"/><path d="M17 16.5v-8"/>',
   lib:'<path d="M6.5 7.5v9"/><path d="M3.5 9.8v4.4"/><path d="M17.5 7.5v9"/><path d="M20.5 9.8v4.4"/><path d="M6.5 12h11"/>'};
@@ -3408,7 +3418,7 @@ function woSyncNow(){if(_woSyncing)return;_woSyncing=true;renderWorkout();
 function renderWorkout(){
   var el=document.getElementById('wo');if(!el)return;woPull();var o=woLoad();
   _woTopX='';var body=_woView==='lib'?woLibHtml(o):woInsightHtml(o);
-  var hd='<div class="wo-top">'+woNav()+'<div class="wo-acts">'+_woTopX+('<button type="button" class="wo-btn ghost" onclick="woLogDlg()">'+woI('plus',15)+' บันทึกวิ่ง/เดิน/ปั่น</button><button type="button" class="wo-btn ghost" onclick="woHealthDlg()">'+woI('heart',15)+' บันทึกสุขภาพวันนี้</button>')+'</div></div>';
+  var hd='<div class="wo-top"><div class="wo-acts">'+_woTopX+('<button type="button" class="wo-btn ghost" onclick="woLogDlg()">'+woI('plus',15)+' บันทึกวิ่ง/เดิน/ปั่น</button><button type="button" class="wo-btn ghost" onclick="woHealthDlg()">'+woI('heart',15)+' บันทึกสุขภาพวันนี้</button>')+'</div></div>';
   el.innerHTML=hd+body;
 }
 // ---------- A · ภาพรวม ----------
@@ -8962,7 +8972,7 @@ function tabsDefName(b){if(!b.dataset.label)b.dataset.label=tabsLabelEl(b).textC
 function tabsApply(){
   var bar=document.querySelector('.tabs');if(!bar)return;var p=tabsLoad();
   var all=Array.prototype.slice.call(bar.querySelectorAll('.tab')),by={};all.forEach(function(b){by[b.dataset.tab]=b;tabsDefName(b);});
-  var order=p.order.filter(function(k){return by[k];});all.forEach(function(b){if(order.indexOf(b.dataset.tab)<0)order.push(b.dataset.tab);});
+  var order=p.order.filter(function(k){return by[k];});all.forEach(function(b,i){var k=b.dataset.tab;if(order.indexOf(k)>=0)return;var pi=i?order.indexOf(all[i-1].dataset.tab):-1;if(pi>=0)order.splice(pi+1,0,k);else order.push(k);});
   order.forEach(function(k){bar.appendChild(by[k]);});
   all.forEach(function(b){
     var k=b.dataset.tab,hide=k!=='main'&&p.hide.indexOf(k)>=0;b.style.display=hide?'none':'';
