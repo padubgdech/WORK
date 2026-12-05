@@ -101,3 +101,9 @@ Workout `wo*` and the separate GAS project "KHUMTONE Health" (`gas/health-sync.g
 ### Calendar units + category badge (mockup B, 5 Dec 2026)
 - `woCalendar`: cell values use short units via `CU` (ชม./ก้าว with k ≥10k/นาที→ชม. ≥60/ms/bpm, units in `<u>` smaller).
 - Goal days show the metric's category icon (`CI`: sleep/steps/run/hrv/heart via `woI`) top-left in `.ok` instead of ✓; legend shows icon = goal. Mobile: icon 9px.
+
+### Correlations card "อะไรส่งผลกับร่างกายคุณ" (mockup C, 5 Dec 2026)
+- `woCorr` = table: ถ้าวันนั้น… / วันที่ทำ / วันที่ไม่ทำ / ผล (▲ ดีขึ้น / ▼ แย่ลง / ≈ ไม่ต่าง). 14 pairs in array `T` [icon, cat, condition label, outcome label, cond(d), value(d), kind]; kinds in `K` (format, higher-is-better, "no difference" threshold).
+- Pairs: exercise 30+ → deep sleep / next-day RHR / next-day HRV; 10k steps → sleep hrs / deep; sleep <6h → next HRV; sleep 7h+ → steps / exercise min; bedtime after midnight → RHR / deep; bedtime before 23:00 → HRV; sitting 10h+ (`sed`) → sleep; Sat–Sun → steps / sleep.
+- Needs ≥4 days in both groups; others go in a collapsed `<details>` "ยังเทียบไม่ได้" with counts. Sorted by relative effect, "≈" last.
+- Layout: grid rows; container query (`.woi-crs` ≤600px, i.e. the half-width card and mobile) stacks values under the name.

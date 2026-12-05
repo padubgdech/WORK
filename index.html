@@ -718,6 +718,7 @@ div.note-card{cursor:text}div.note-card:hover{transform:none}
 .woi-calm{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.woi-calm button{border:1px solid #e4e2ea;background:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:12px;font-weight:600;color:#5b5770;cursor:pointer;min-height:32px}.woi-calm button.on{background:#17151f;color:#fff;border-color:#17151f}
 .woi-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.woi-cal .dh{font-size:10.5px;color:#8a879a;text-align:center}.woi-cal .c{aspect-ratio:1.15;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:#17151f;min-width:0}.woi-cal .c small{font-size:9.5px;font-weight:500;opacity:.85}.woi-cal .c.na{background:#f4f3f8;color:#b7b3c6}
 .woi-leg{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;font-size:10.5px;color:#8a879a}.woi-leg span{display:flex;align-items:center;gap:4px}.woi-leg i{width:12px;height:12px;border-radius:4px;display:block}
+.woi-crs{display:flex;flex-direction:column;container-type:inline-size}.woi-crh,.woi-cr{display:grid;grid-template-columns:28px minmax(0,1fr) 84px 84px 118px;gap:10px;align-items:center}.woi-crh{font-size:10.5px;color:#8a879a;padding:0 2px 4px}.woi-crh span:first-child{grid-column:1/3}.woi-crh span:nth-child(n+2){text-align:right}.woi-cr{padding:9px 2px;border-top:1px solid #f0eef6}.woi-crn b{display:block;font-size:12.5px;font-weight:600}.woi-crn span{font-size:11px;color:#8a879a}.woi-crv{text-align:right;white-space:nowrap}.woi-crv b{display:block;font-size:12.5px}.woi-crv.o b{font-weight:500;color:#5b5770}.woi-crv small{font-size:10.5px;color:#8a879a}.woi-crr{text-align:right}.woi-crr em{display:inline-block;font-style:normal;font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap}.woi-crr em.up{background:#e3f6ea;color:#1f7a3e}.woi-crr em.dn{background:#fde8ec;color:#b4233a}.woi-crr em.eq{background:#f2f1f6;color:#8a879a}.woi-cr.na{grid-template-columns:24px minmax(0,1fr) auto;color:#8a879a}.woi-crp summary{cursor:pointer;font-size:12px;color:#6A2BF0;padding:10px 2px 2px;list-style:none}.woi-crp summary::-webkit-details-marker{display:none}.woi-crp summary:before{content:"▸ "}.woi-crp[open] summary:before{content:"▾ "}@container (max-width:600px){.woi-crh{display:none}.woi-cr{grid-template-columns:28px minmax(0,1fr) auto;row-gap:4px}.woi-cr .woi-crv{grid-row:2;text-align:left}.woi-cr .woi-crv:not(.o){grid-column:2}.woi-cr .woi-crv:not(.o):before{content:"วันที่ทำ ";font-size:10.5px;color:#8a879a}.woi-cr .woi-crv.o{grid-column:3;text-align:right}.woi-cr .woi-crv.o:before{content:"ไม่ทำ ";font-size:10.5px;color:#8a879a}.woi-cr .woi-crv b,.woi-cr .woi-crv small{display:inline}.woi-cr .woi-crv small{display:none}.woi-crr{grid-column:3;grid-row:1}.woi-cr.na .woi-crr{grid-row:auto}}
 .woi-cors{display:flex;flex-direction:column;gap:10px}.woi-cor{display:flex;align-items:center;gap:12px;background:#faf9fc;border-radius:16px;padding:11px 14px}.woi-cor>div{flex:1;min-width:0}.woi-cor b{font-size:13.5px;display:block}.woi-cor span{font-size:11.5px;color:#8a879a}.woi-cor em{font-style:normal;font-size:20px;font-weight:700;white-space:nowrap}.woi-cor em.up{color:#1f7a3e}.woi-cor em.dn{color:#b4233a}
 .woi-bw{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}.woi-bw>div{background:#faf9fc;border-radius:12px;padding:9px 12px}.woi-bw b{display:block;font-size:17px}.woi-bw small{font-size:10.5px;color:#8a879a}
 .woe-s4>.wo-card{margin:0}
@@ -3901,19 +3902,42 @@ function woCalendar(o,end){var m=_woCalM,C=WO_CALM[m],M=WO_MX[m],n=Math.max(28,M
     +sum+h+leg+'<div class="woi-wkw"><div class="woe-muted" style="margin-bottom:6px">'+C.t+'เฉลี่ยตามวันในสัปดาห์ (สีเข้ม = '+GL[1]+')</div>'+wk+tip+'</div></div>';}
 var WO_DOWF=['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสฯ','ศุกร์','เสาร์'];
 // ---- D: ความสัมพันธ์จากข้อมูลจริง (ต้องมีอย่างน้อย 4 วันในแต่ละกลุ่ม)
-function woCorr(o,end){var days=woDays(end,90),R=[];
-  var grp=function(cond,val){var a=[],b=[];days.forEach(function(d){var c=cond(d),v=val(d);if(c==null||v==null||isNaN(v))return;(c?a:b).push(v);});return a.length>=4&&b.length>=4?{a:woAvg(a),b:woAvg(b),na:a.length}:null;};
-  var g1=grp(function(d){var s=woSlH(woFb(d));return s==null?null:s<6;},function(d){var f=woFb(addDays(d,1));return f.hrv!=null?f.hrv:null;});
-  if(g1)R.push(['sleep','sleep','นอนน้อยกว่า 6 ชม.','HRV วันถัดไป',Math.round((g1.a/g1.b-1)*100),'%',g1.na]);
-  var g2=grp(function(d){var m=woMinOf(o,d);return woFb(d).steps||m?m>=30:null;},function(d){var f=woFb(addDays(d,1));return f.sl&&f.sl.dp?f.sl.dp:null;});
-  if(g2)R.push(['move','move','วันที่ออกกำลัง 30+ นาที','หลับลึกคืนนั้น',Math.round(g2.a-g2.b),' นาที',g2.na]);
-  var g3=grp(function(d){var f=woFb(d);return f.sl&&f.sl.st?woTmin(f.sl.st)>=24*60:null;},function(d){var f=woFb(d);return f.hr!=null?f.hr:null;});
-  if(g3)R.push(['clock','sleep','เข้านอนหลังเที่ยงคืน','ชีพจรพักเช้านั้น',Math.round((g3.a-g3.b)*10)/10,' bpm',g3.na,1]);
-  var g4=grp(function(d){var s=woH(o,d).steps;return s?+s>=10000:null;},function(d){return woSlH(woFb(addDays(d,1)));});
-  if(g4)R.push(['steps','steps','เดิน 10,000+ ก้าว','ชั่วโมงนอนคืนนั้น',Math.round((g4.a-g4.b)*60),' นาที',g4.na]);
-  var body=R.length?R.map(function(r){var v=r[4],good=r[7]?v<=0:v>=0;return '<div class="woi-cor">'+woTile(r[0],r[1],36,18)+'<div><b>'+r[2]+'</b><span>→ '+r[3]+' · จาก '+r[6]+' วัน</span></div><em class="'+(Math.abs(v)<1?'':good?'up':'dn')+'">'+(v>0?'+':v<0?'−':'')+Math.abs(v)+r[5]+'</em></div>';}).join('')
-    :'<p class="woe-muted">ยังมีข้อมูลไม่พอ — ต้องมีอย่างน้อย 4 วันในแต่ละกลุ่ม (ใส่นาฬิกาทุกวันอีกสักพัก)</p>';
-  return '<div class="woe-card woe-s2">'+woCh('spark','move','ความสัมพันธ์ในข้อมูลของคุณ','90 วันล่าสุด')+'<div class="woi-cors">'+body+'</div><p class="woe-muted" style="margin-top:10px">เทียบวันที่ “เป็น” กับ “ไม่เป็น” ของคุณเอง — เป็นความสัมพันธ์ ไม่ใช่สาเหตุแน่นอน</p></div>';}
+function woCorr(o,end){var days=woDays(end,90),R=[],P=[];
+  var nx=function(d){return woFb(addDays(d,1));},slh=function(f){return woSlH(f);},bt=function(f){return f.sl&&f.sl.st?woTmin(f.sl.st):null;};
+  var exd=function(d){var m=woMinOf(o,d);return woFb(d).steps||m?m>=30:null;},stp=function(d){var s=woH(o,d).steps;return s?+s:null;};
+  var wk=function(d){var g=new Date(d+'T00:00:00').getDay();return g===0||g===6;};
+  // [ไอคอน, หมวด, ถ้าวันนั้น…, ดูอะไร, เงื่อนไข(d), ค่า(d), ชนิดผล]
+  var T=[
+    ['move','move','ออกกำลัง 30 นาทีขึ้นไป','หลับลึกคืนนั้น',exd,function(d){var f=nx(d);return f.sl&&f.sl.dp?f.sl.dp:null;},'dp'],
+    ['move','move','ออกกำลัง 30 นาทีขึ้นไป','ชีพจรพักเช้าวันถัดไป',exd,function(d){return nx(d).hr;},'rhr'],
+    ['move','move','ออกกำลัง 30 นาทีขึ้นไป','HRV วันถัดไป',exd,function(d){return nx(d).hrv;},'hrv'],
+    ['steps','steps','เดิน 10,000 ก้าวขึ้นไป','ชั่วโมงนอนคืนนั้น',function(d){var s=stp(d);return s==null?null:s>=10000;},function(d){return slh(nx(d));},'slh'],
+    ['steps','steps','เดิน 10,000 ก้าวขึ้นไป','หลับลึกคืนนั้น',function(d){var s=stp(d);return s==null?null:s>=10000;},function(d){var f=nx(d);return f.sl&&f.sl.dp?f.sl.dp:null;},'dp'],
+    ['sleep','sleep','นอนน้อยกว่า 6 ชม.','HRV วันถัดไป',function(d){var s=slh(woFb(d));return s==null?null:s<6;},function(d){return nx(d).hrv;},'hrv'],
+    ['sleep','sleep','นอน 7 ชม.ขึ้นไป (คืนก่อน)','ก้าวทั้งวัน',function(d){var s=slh(woFb(d));return s==null?null:s>=7;},stp,'steps'],
+    ['sleep','sleep','นอน 7 ชม.ขึ้นไป (คืนก่อน)','เวลาออกกำลังวันนั้น',function(d){var s=slh(woFb(d));return s==null?null:s>=7;},function(d){return woFb(d).steps||woMinOf(o,d)?woMinOf(o,d):null;},'min'],
+    ['clock','sleep','เข้านอนหลังเที่ยงคืน','ชีพจรพักเช้านั้น',function(d){var t=bt(woFb(d));return t==null?null:t>=24*60;},function(d){return woFb(d).hr;},'rhr'],
+    ['clock','sleep','เข้านอนหลังเที่ยงคืน','หลับลึกคืนนั้น',function(d){var t=bt(woFb(d));return t==null?null:t>=24*60;},function(d){var f=woFb(d);return f.sl&&f.sl.dp?f.sl.dp:null;},'dp'],
+    ['clock','sleep','เข้านอนก่อน 5 ทุ่ม','HRV เช้านั้น',function(d){var t=bt(woFb(d));return t==null?null:t<23*60;},function(d){return woFb(d).hrv;},'hrv'],
+    ['chair','gray','นั่งนาน 10 ชม.ขึ้นไป','ชั่วโมงนอนคืนนั้น',function(d){var s=woFb(d).sed;return s==null?null:s>=600;},function(d){return slh(nx(d));},'slh'],
+    ['sun','fire','วันเสาร์–อาทิตย์','ก้าวทั้งวัน',function(d){return stp(d)==null?null:wk(d);},stp,'steps'],
+    ['sun','fire','วันเสาร์–อาทิตย์','ชั่วโมงนอนคืนนั้น',function(d){return slh(nx(d))==null?null:wk(d);},function(d){return slh(nx(d));},'slh']];
+  // ชนิดผล: รูปแบบตัวเลข, ค่ามาก=ดี?, ต่างน้อยกว่านี้ = ไม่ต่าง
+  var K={dp:[function(v){return Math.round(v)+' นาที';},1,5],rhr:[function(v){return (Math.round(v*10)/10)+' bpm';},0,1],hrv:[function(v){return Math.round(v)+' ms';},1,2],
+    slh:[function(v){return woHM(v*60)+' ชม.';},1,1/6],steps:[function(v){return woNum(Math.round(v));},1,500],min:[function(v){return Math.round(v)+' นาที';},1,5]};
+  var dfmt={dp:function(x){return Math.round(x)+' นาที';},rhr:function(x){return (Math.round(x*10)/10)+' bpm';},hrv:function(x){return Math.round(x)+' ms';},slh:function(x){x=Math.round(x*60);return x>=60?(Math.floor(x/60)+' ชม.'+(x%60?' '+(x%60)+' นาที':'')):x+' นาที';},steps:function(x){return woNum(Math.round(x))+' ก้าว';},min:function(x){return Math.round(x)+' นาที';}};
+  T.forEach(function(t){var a=[],b=[];days.forEach(function(d){var c=t[4](d),v=t[5](d);if(c==null||v==null||isNaN(v))return;(c?a:b).push(+v);});
+    if(a.length>=4&&b.length>=4){var A=woAvg(a),B=woAvg(b),k=K[t[6]],df=A-B,flat=Math.abs(df)<k[2],good=k[1]?df>0:df<0;R.push({t:t,A:A,B:B,na:a.length,nb:b.length,df:df,flat:flat,good:good,rel:Math.abs(df)/(Math.abs(B)||1)});}
+    else P.push({t:t,a:a.length,b:b.length});});
+  R.sort(function(x,y){return (x.flat-y.flat)||(y.rel-x.rel);});
+  var row=function(r){var t=r.t,k=K[t[6]],cls=r.flat?'eq':r.good?'up':'dn';
+    return '<div class="woi-cr">'+woTile(t[0],t[1],28,14)+'<div class="woi-crn"><b>'+t[2]+'</b><span>ดู'+t[3]+'</span></div>'
+      +'<div class="woi-crv"><b>'+k[0](r.A)+'</b><small>'+r.na+' วัน</small></div><div class="woi-crv o"><b>'+k[0](r.B)+'</b><small>'+r.nb+' วัน</small></div>'
+      +'<div class="woi-crr"><em class="'+cls+'">'+(r.flat?'≈ ไม่ต่าง':(r.good?'▲ ดีขึ้น ':'▼ แย่ลง ')+dfmt[t[6]](Math.abs(r.df)))+'</em></div></div>';};
+  var body=R.length?'<div class="woi-crh"><span>ถ้าวันนั้น…</span><span>วันที่ทำ</span><span>วันที่ไม่ทำ</span><span>ผล</span></div>'+R.map(row).join('')
+    :'<p class="woe-muted">ยังมีข้อมูลไม่พอ — ต้องมีอย่างน้อย 4 วันทั้งกลุ่ม “ทำ” และ “ไม่ทำ” (ใส่นาฬิกาทุกวันอีกสักพัก)</p>';
+  if(P.length)body+='<details class="woi-crp"><summary>ยังเทียบไม่ได้อีก '+P.length+' คู่ · ต้องมีอย่างน้อย 4 วันทั้ง “ทำ” และ “ไม่ทำ”</summary>'+P.map(function(p){return '<div class="woi-cr na">'+woTile(p.t[0],'gray',24,12)+'<div class="woi-crn"><b>'+p.t[2]+'</b><span>ดู'+p.t[3]+'</span></div><div class="woi-crr"><em class="eq" title="ต้องมีอย่างน้อย 4 วันทั้งสองกลุ่ม">ทำ '+p.a+' · ไม่ทำ '+p.b+' วัน</em></div></div>';}).join('')+'</details>';
+  return '<div class="woe-card woe-s2">'+woCh('spark','move','อะไรส่งผลกับร่างกายคุณ','90 วันล่าสุด')+'<div class="woi-crs">'+body+'</div><p class="woe-muted" style="margin-top:10px">เทียบวันของคุณเอง: วันที่ “ทำ” กับวันที่ “ไม่ได้ทำ” · บอกว่ามักเกิดคู่กัน ไม่ได้แปลว่าเป็นสาเหตุแน่นอน</p></div>';}
 function woBestWorst(o,days){var out=[];var pick=function(key,lbl,max){var vs=woSeriesOf(o,key,days),bi=-1;vs.forEach(function(v,i){if(v==null)return;if(bi<0||(max?v>vs[bi]:v<vs[bi]))bi=i;});if(bi>=0)out.push([lbl,WO_MX[key].fmt(vs[bi])+' '+WO_MX[key].u,fmtShort(days[bi])]);};
   pick('sleep','นอนนานสุด',1);pick('sleep','นอนน้อยสุด',0);pick('steps','ก้าวมากสุด',1);pick('hrv','HRV สูงสุด',1);pick('min','ออกกำลังนานสุด',1);pick('rhr','ชีพจรพักต่ำสุด',0);
   if(!out.length)return '';return '<div class="woe-card woe-s4">'+woCh('trend','move','ดีที่สุด / แย่ที่สุด ช่วงนี้','')+'<div class="woi-bw">'+out.map(function(x){return '<div><span class="woe-muted">'+x[0]+'</span><b>'+x[1]+'</b><small>'+x[2]+'</small></div>';}).join('')+'</div></div>';}
