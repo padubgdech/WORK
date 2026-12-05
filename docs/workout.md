@@ -130,6 +130,6 @@ Workout `wo*` and the separate GAS project "KHUMTONE Health" (`gas/health-sync.g
 
 ### Annual health check-up card (5 Dec 2026, mockup A + B tiles)
 - `woCkCard()` after `woEvCard()`: view toggle สรุป (A) / ไทล์ทุกค่า (B) (`wo_ck_view`), year buttons (`_woCkY`), "เพิ่มผลปีใหม่" → `woCkAdd()` modal (how-to: send photos of the booklet to Claude).
-- A: summary (normal count + bar + doctor summary), "ต้องดูแล" rows, doctor advice checklist (`wo_ck_done`, local only), all groups (`WO_CKG`) with rows `woCkRow`: value, % vs previous year, range bar (`woCkBar`), status, and explanation ไว้ดู / สูง-มากไป / ต่ำ-น้อยไป (side that applies is red). B: watch-style tiles `woCkTile` with per-year bars.
+- A: summary (normal count + bar + doctor summary), "ต้องดูแล" rows, doctor advice checklist (`wo_ck_done`, local only), all groups (`WO_CKG`) with rows `woCkRow`: value, % vs previous year, range bar (`woCkBar`), status, and explanation ไว้ดู / สูงไป / ต่ำไป — plain labels, no arrows (side that applies is red). B: watch-style tiles `woCkTile` with per-year bars.
 - Spec `WO_CKS` [key, group, th, en, unit, kind(range|max|min|bp|neg|pos|ok|info), lo, hi, use, high, low]; status `woCkLv`, side `woCkSide`.
 - Data: localStorage `wo_chk_v1` + sync key `health__checkup` {years:[{d,y,place,doctor,v:{key:value},cbc,ua,summary[],advice[[icon,cat,text,why]]}],ts}. **Adding a year = Claude reads Dech's photos and runs `woCkMerge({...})` in the live dashboard tab** (same shape as 2568 record). 2568 (10 Nov 2025, Phyathai Phaholyothin) imported 5 Dec 2026.
