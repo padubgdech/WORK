@@ -3568,8 +3568,8 @@ function woHomeHtml(o){
 }
 // ---- รายละเอียดไทม์ไลน์ (5 Dec, Dech: กดดูรายละเอียดได้)
 function woTlAvg(day,fn,n){var a=[];for(var i=1;i<=(n||30);i++){var v=fn(woFb(addDays(day,-i)));if(v!=null&&!isNaN(v)&&v!==0)a.push(+v);}return a.length?woAvg(a):null;}
-function woTlRow(lab,val,u,avg,dec,good,note){var d=avg!=null&&val!=null?val-avg:null,cl=d==null||Math.abs(d)<Math.pow(10,-dec)/2||good==null?'n':((d>0)===good?'up':'dn');
-  return '<div class="wotl-r"><span>'+lab+'</span><b>'+(val==null?'—':(typeof val==='number'?val.toFixed(dec):val))+(u?' <small>'+u+'</small>':'')+'</b><em class="'+cl+'">'+(d==null?(note||''):(Math.abs(d)<Math.pow(10,-dec)/2?'≈ เฉลี่ย':(d>0?'▲ ':'▼ ')+Math.abs(d).toFixed(dec)+' จากเฉลี่ย 30 วัน ('+avg.toFixed(dec)+')'))+'</em></div>';}
+function woTlRow(lab,val,u,avg,dec,good,note,avl){var d=avg!=null&&val!=null?val-avg:null,cl=d==null||Math.abs(d)<Math.pow(10,-dec)/2||good==null?'n':((d>0)===good?'up':'dn');
+  return '<div class="wotl-r"><span>'+lab+'</span><b>'+(val==null?'—':(typeof val==='number'?val.toFixed(dec):val))+(u?' <small>'+u+'</small>':'')+'</b><em class="'+cl+'">'+(d==null?(note||''):(Math.abs(d)<Math.pow(10,-dec)/2?'≈ เฉลี่ย':(d>0?'▲ ':'▼ ')+Math.abs(d).toFixed(dec)+' จาก'+(avl||'เฉลี่ย 30 วัน')+' ('+avg.toFixed(dec)+')'))+'</em></div>';}
 function woAddMin(t,m){if(!t)return '';var p=t.split(':'),x=(+p[0])*60+(+p[1])+Math.round(m||0);x=((x%1440)+1440)%1440;return (x<600?'0':'')+Math.floor(x/60)+':'+(x%60<10?'0':'')+(x%60);}
 function woTlOpen(i){var D=_woTlD[i];if(!D)return;var day=D.day,f=woFb(day),h='',tt='';
   if(D.t==='sleep'&&f.sl){var sl=f.sl,tot=(sl.dp||0)+(sl.rem||0)+(sl.lt||0)+(sl.aw||0)||1,Z=[['dp','ลึก','#3a2a9e','13–23%'],['rem','REM','#8b6cf0','20–25%'],['lt','ตื้น','#cbbcff','45–55%'],['aw','ตื่น','#f4b3a8','<10%']];
@@ -3593,18 +3593,18 @@ function woTlOpen(i){var D=_woTlD[i];if(!D)return;var day=D.day,f=woFb(day),h=''
       +(f.temp&&isFinite(+f.temp.dv)?woTlRow('อุณหภูมิผิวต่างจากปกติ',(+f.temp.dv>0?'+':'')+(+f.temp.dv).toFixed(2),'°C',null,2,null,'ใกล้ 0 = ปกติ · สูงกว่าปกติ 0.5°C+ อาจป่วย/เพลีย'):'')
       +(f.hrd!=null&&isFinite(+f.hrd)?woTlRow('ชีพจรตอนหลับลึก',+f.hrd,'bpm',woTlAvg(day,function(x){return x.hrd;}),0,false):'')
       +'<p class="woe-muted" style="margin-top:8px">ชีพจรพักต่ำ + HRV สูงกว่าค่าเฉลี่ย = ร่างกายพร้อม · กลับกัน = ควรพัก</p>';}
-  else if(D.t==='ex'){var l=D.l,o=woLoad(),mins=l.min||(l.dur?Math.round(l.dur/60):0),end=woAddMin(l.at,mins),pace=l.dist&&mins&&(l.kind==='run'||l.kind==='walk')?mins/l.dist:null,
+  else if(D.t==='ex'){var l=D.l,o=woLoad(),AL=null,mins=l.min||(l.dur?Math.round(l.dur/60):0),end=woAddMin(l.at,mins),pace=l.dist&&mins&&(l.kind==='run'||l.kind==='walk')?mins/l.dist:null,
       same=o.logs.filter(function(x){return x.id!==l.id&&x.name===l.name&&x.date<day&&x.date>=addDays(day,-60);}),av=function(k){var a=same.map(function(x){return +x[k]||0;}).filter(Boolean);return a.length?woAvg(a):null;};
-    tt=woTile(l.kind==='run'?'run':l.kind==='walk'?'walk':l.kind==='bike'?'bike':'move',l.kind==='walk'?'steps':l.kind==='bike'||l.kind==='run'?'fire':'move',30,15)+woE(l.name||'ออกกำลังกาย');
+    AL='เฉลี่ย '+woE(l.name||'ครั้งก่อน')+' '+same.length+' ครั้งก่อน';tt=woTile(l.kind==='run'?'run':l.kind==='walk'?'walk':l.kind==='bike'?'bike':'move',l.kind==='walk'?'steps':l.kind==='bike'||l.kind==='run'?'fire':'move',30,15)+woE(l.name||'ออกกำลังกาย');
     h='<div class="wotl-hd"><b>'+(l.at||'')+(end?' – '+end:'')+'</b><span>'+fmtShort(day)+' · '+(l.ext==='fb'?'บันทึกจาก Fitbit':'บันทึกเอง')+'</span></div>'
-      +woTlRow('ระยะเวลา',mins||null,'นาที',av('min'),0,true)
-      +(l.kcal?woTlRow('พลังงาน',+l.kcal,'kcal',av('kcal'),0,true):'')
+      +woTlRow('ระยะเวลา',mins||null,'นาที',av('min'),0,true,null,AL)
+      +(l.kcal?woTlRow('พลังงาน',+l.kcal,'kcal',av('kcal'),0,true,null,AL):'')
       +(l.kcal&&mins?woTlRow('เผาผลาญต่อนาที',l.kcal/mins,'kcal/นาที',null,1,null):'')
-      +(l.dist?woTlRow('ระยะทาง',+l.dist,'กม.',av('dist'),2,true):'')
+      +(l.dist?woTlRow('ระยะทาง',+l.dist,'กม.',av('dist'),2,true,null,AL):'')
       +(pace?woTlRow('เพซเฉลี่ย',Math.floor(pace)+':'+('0'+Math.round((pace%1)*60)).slice(-2),'นาที/กม.',null,0,null):'')
       +(l.dist&&mins&&!pace?woTlRow('ความเร็วเฉลี่ย',l.dist/(mins/60),'กม./ชม.',null,1,null):'')
-      +(l.steps?woTlRow('ก้าว',+l.steps,'ก้าว',av('steps'),0,true):'')
-      +(l.hr?woTlRow('ชีพจรเฉลี่ย',+l.hr,'bpm',av('hr'),0,null,(f.hr?'ชีพจรพักวันนั้น '+f.hr:'')):'')
+      +(l.steps?woTlRow('ก้าว',+l.steps,'ก้าว',av('steps'),0,true,null,AL):'')
+      +(l.hr?woTlRow('ชีพจรเฉลี่ย',+l.hr,'bpm',av('hr'),0,null,(f.hr?'ชีพจรพักวันนั้น '+f.hr:''),AL):'')
       +'<p class="woe-muted" style="margin-top:8px">'+(same.length?'เทียบกับ '+woE(l.name)+' '+same.length+' ครั้งก่อนหน้า (60 วัน)':'ครั้งแรกของกิจกรรมนี้ใน 60 วัน')+'</p>';}
   if(!h)return;showModal('<div class="modal-title"><span class="wo-wmm-t">'+tt+'</span> <button class="modal-x" onclick="closeModal()" aria-label="ปิด">×</button></div>'+h);}
 var _woTlD=[];
