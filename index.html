@@ -657,6 +657,12 @@ div.note-card{cursor:text}div.note-card:hover{transform:none}
 .wo-circ{display:flex;justify-content:space-between;margin:12px 0 4px}.wo-circ span{display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--wp)}.wo-circ small{font-size:11px;color:#6d6984}
 .woe{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:stretch}
 .woe-s4{grid-column:1/-1}
+.woi-sum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}.woi-sum>div{background:#faf9fc;border-radius:12px;padding:7px 9px;min-width:0}.woi-sum span{display:block;font-size:10.5px;color:#8a879a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.woi-sum b{font-size:16px}.woi-sum small{font-size:10px;color:#8a879a;margin-left:3px}
+.woi-cal .c{position:relative}.woi-cal .c .ok{position:absolute;top:3px;right:5px;font-style:normal;font-size:10px;line-height:1}.woi-cal .c.td{background:#fff;outline:2px dashed #6A2BF0;outline-offset:-2px}.woi-cal .c.td em{font-style:normal;font-size:8.5px;color:#6A2BF0}
+.woi-leg i.tdk{background:#fff;outline:2px dashed #6A2BF0;outline-offset:-2px}.woi-leg span{white-space:nowrap}
+.woi-wkw{margin-top:12px;padding-top:12px;border-top:1px dashed #ebe8f2}.woi-wk{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;height:100px}.woi-wk>div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:10px;color:#6d6984;min-width:0}.woi-wk b{font-size:10.5px;color:#17151f;white-space:nowrap}.woi-wk i{display:block;width:70%;border-radius:6px 6px 2px 2px;margin:2px 0}
+@media(max-width:760px){.woi-sum{grid-template-columns:1fr 1fr}}
+
 .wo-si{display:inline-flex;align-items:center;gap:3px;color:#a3a0b2;vertical-align:-1px;margin-right:4px}.wo-si svg{flex:none}.wo-si small{font-size:10.5px;color:#8a879a}
 .wo-sis{display:inline-flex;gap:2px;margin-left:6px}.wo-sis .wo-si{margin:0}
 .wo-sleg{display:inline-flex;gap:10px;flex-wrap:wrap;margin-left:4px}.wo-sleg .wo-si{margin:0}
@@ -3864,20 +3870,34 @@ function woSection(o,key,days,prev){var M=WO_MX[key],cur=woSeriesOf(o,key,days),
   return '<div class="woe-card woi-sec"><div class="woi-st"><div class="woe-ch" style="margin-bottom:4px">'+woTile(M.k,M.c,38,19)+'<b>'+M.t+'</b>'+woInfoBtn(M.info)+woSrcIs(woSeriesSrc(o,key,days))+'</div><p class="woi-hl">'+head+'</p>'+cmp+woAna(ana).replace('woe-ana','woe-ana woi-ana')+'</div><div class="woi-ch">'+woChartSvg(cur,days,M,goal)+'</div></div>';}
 // ---- D: ปฏิทินสี
 var WO_CALM={sleep:{t:'นอน',thr:[6,7,8],f:function(v){return woHM(v*60);}},steps:{t:'ก้าว',thr:[5000,7000,10000],f:function(v){return v>=10000?(v/1000).toFixed(1)+'k':woNum(Math.round(v));}},min:{t:'ออกกำลัง',thr:[1,15,30],f:function(v){return Math.round(v)+'′';}},hrv:{t:'HRV',rel:1,f:function(v){return (+v).toFixed(0);}},rhr:{t:'ชีพจร',rel:1,inv:1,f:function(v){return Math.round(v);}}};
-function woCalendar(o,end){var m=_woCalM,C=WO_CALM[m],M=WO_MX[m],n=Math.max(28,Math.min(_woHN,91)),days=woDays(end,n),vals=woSeriesOf(o,m,days),av=woAvg(vals),cols=['#f9c2ca','#ffe3a8','#cfeedd','#9fdcb6'];
-  var lvl=function(v){if(v==null)return -1;if(C.rel){var r=(v/av-1)*(C.inv?-1:1);return r<-0.1?0:r<-0.03?1:r<0.05?2:3;}var k=0;C.thr.forEach(function(t){if(v>=t)k++;});return k;};
+function woCalendar(o,end){var m=_woCalM,C=WO_CALM[m],M=WO_MX[m],n=Math.max(28,Math.min(_woHN,91)),days=woDays(end,n),vals=woSeriesOf(o,m,days),g=o.goal||{};
+  // แบบ A (5 Dec): สีเดียวเข้ม–อ่อน + ✓ ถึงเป้า + สรุปด้านบน + กราฟวันในสัปดาห์
+  var cum=m==='steps'||m==='min',part=function(d){return d===TODAY_STR&&cum;},have=[];vals.forEach(function(v,i){if(v!=null&&!part(days[i]))have.push(v);});var av=woAvg(have);
+  var GL={sleep:[7,'ครบ 7 ชม.'],steps:[g.steps||8000,'ถึงเป้า '+woNum(g.steps||8000)],min:[g.min||30,'ถึงเป้า '+(g.min||30)+' นาที'],hrv:[null,'ไม่ต่ำกว่าปกติ'],rhr:[null,'ไม่สูงกว่าปกติ']}[m];
+  var ok=function(v){if(v==null||av==null)return false;return m==='hrv'?v>=av*0.97:m==='rhr'?v<=av+1:v>=GL[0];};
+  var col={sleep:'75,59,201',steps:'31,157,85',min:'106,43,240',hrv:'14,143,143',rhr:'224,71,91'}[m],inv=m==='rhr';
+  var mn=Math.min.apply(0,have.length?have:[0]),mx=Math.max.apply(0,have.length?have:[1]);if(m==='steps'||m==='min')mn=0;
+  var shade=function(v){var t=mx>mn?(v-mn)/(mx-mn):1;if(inv)t=1-t;return Math.max(0,Math.min(1,t));};
   var first=days[0],pad=(new Date(first+'T00:00:00+07:00').getDay()+6)%7,h='<div class="woi-cal">'+['จ','อ','พ','พฤ','ศ','ส','อา'].map(function(d){return '<span class="dh">'+d+'</span>';}).join('');
   for(var i=0;i<pad;i++)h+='<span></span>';
-  days.forEach(function(d,i){var v=vals[i],L=lvl(v);h+='<span class="c'+(L<0?' na':'')+'" style="'+(L>=0?'background:'+cols[L]:'')+'" title="'+fmtShort(d)+': '+(v==null?'ไม่มีข้อมูล':M.fmt(v)+' '+M.u)+'">'+(+d.slice(8))+'<small>'+(v==null?'—':C.f(v))+'</small></span>';});
+  days.forEach(function(d,i){var v=vals[i],dn=+d.slice(8),lab=dn===1?'1 '+fmtShort(d).split(' ')[1]:dn,tip=fmtShort(d)+': '+(v==null?'ไม่มีข้อมูล':M.fmt(v)+' '+M.u);
+    if(d===TODAY_STR){h+='<span class="c td" title="'+tip+' (วันนี้ยังไม่จบ)">'+lab+'<small>'+(v==null?'—':C.f(v))+'</small><em>วันนี้</em></span>';return;}
+    if(v==null){h+='<span class="c na" title="'+tip+'">'+lab+'<small>—</small></span>';return;}
+    var t=shade(v),fc=t>0.55?'#fff':'#17151f';
+    h+='<span class="c" style="background:rgba('+col+','+(0.12+t*0.78).toFixed(2)+');color:'+fc+'" title="'+tip+(ok(v)?' ✓':'')+'">'+lab+'<small>'+C.f(v)+'</small>'+(ok(v)?'<i class="ok" aria-label="ถึงเป้า">✓</i>':'')+'</span>';});
   h+='</div>';
-  var leg=C.rel?['ต่ำกว่าปกติ','ต่ำนิด','ปกติ','ดี']:m==='sleep'?['<6 ชม.','6–7','7–8','8+']:m==='steps'?['<5k','5–7k','7–10k','10k+']:['ไม่ได้ออก','<15′','15–30′','30′+'];
-  // รูปแบบตามวันในสัปดาห์
-  var by=[[],[],[],[],[],[],[]];days.forEach(function(d,i){if(vals[i]!=null)by[new Date(d+'T00:00:00+07:00').getDay()].push(vals[i]);});
-  var wa=by.map(function(a,i){return a.length>=2?[i,woAvg(a)]:null;}).filter(Boolean),pat=[];
-  if(wa.length>=4){wa.sort(function(a,b){return a[1]-b[1];});var lo=wa[0],hi=wa[wa.length-1],lowBad=!M.lowGood;
-    pat.push(['y','น้อยสุด','วัน'+WO_DOWF[lo[0]]+' เฉลี่ย '+M.fmt(lo[1])+' '+M.u]);pat.push(['g','มากสุด','วัน'+WO_DOWF[hi[0]]+' เฉลี่ย '+M.fmt(hi[1])+' '+M.u]);}
+  var leg='<div class="woi-leg"><span>'+(inv?'สูง':'น้อย')+'</span>'+[.15,.35,.55,.75,.9].map(function(a){return '<i style="background:rgba('+col+','+a+')"></i>';}).join('')+'<span>'+(inv?'ต่ำ (ดี)':'มาก')+'</span><span>✓ = '+GL[1]+'</span><span><i style="background:#f4f3f8"></i>ไม่มีข้อมูล</span><span><i class="tdk"></i>วันนี้</span></div>';
+  // สรุปด้านบน
+  var hit=0,best=0,bs=-1,run=0,rs=0,miss=0;days.forEach(function(d,i){var v=vals[i];if(part(d))return;if(v==null){miss++;run=0;return;}if(ok(v)){hit++;if(!run)rs=i;run++;if(run>best){best=run;bs=rs;}}else run=0;});
+  var sm=function(l,v,u){return '<div><span>'+l+'</span><b>'+v+'</b><small>'+u+'</small></div>';};
+  var sum='<div class="woi-sum">'+sm('เฉลี่ยต่อวัน',av!=null?M.fmt(av):'—',M.u)+sm(GL[1],hit,'/ '+have.length+' วัน')+sm('ต่อเนื่องดีสุด',best,best&&bs>=0?'วัน ('+(+days[bs].slice(8))+'–'+fmtShort(days[bs+best-1])+')':'วัน')+sm('ไม่มีข้อมูล',miss,'วัน')+'</div>';
+  // กราฟเฉลี่ยตามวันในสัปดาห์ (จ–อา)
+  var by=[[],[],[],[],[],[],[]];days.forEach(function(d,i){if(vals[i]!=null&&!part(d))by[(new Date(d+'T00:00:00+07:00').getDay()+6)%7].push(vals[i]);});
+  var wa=by.map(function(a){return a.length?woAvg(a):null;}),wz=wa.filter(function(x){return x!=null;}),wmx=Math.max.apply(0,wz.length?wz:[1]),wmn=Math.min.apply(0,wz.length?wz:[0]),DF=['จันทร์','อังคาร','พุธ','พฤหัสฯ','ศุกร์','เสาร์','อาทิตย์'];
+  var base=m==='steps'||m==='min'||m==='sleep'?0:wmn*0.9,wk='<div class="woi-wk">'+wa.map(function(a,i){var hh=a==null?0:Math.max(6,(a-base)/(wmx-base||1)*64);return '<div><b>'+(a==null?'—':C.f(a))+'</b><i style="height:'+hh.toFixed(0)+'px;background:'+(a==null?'#eee':ok(a)?'rgb('+col+')':'rgba('+col+',.35)')+'"></i><span>'+['จ','อ','พ','พฤ','ศ','ส','อา'][i]+'</span></div>';}).join('')+'</div>';
+  var tip='';if(wz.length>=4){var hiI=wa.indexOf(inv?wmn:wmx),loI=wa.indexOf(inv?wmx:wmn);tip='<p class="woe-muted" style="margin:8px 0 0">💡 วัน'+DF[hiI]+'ดีที่สุด (เฉลี่ย '+C.f(wa[hiI])+') · วัน'+DF[loI]+'แย่สุด ('+C.f(wa[loI])+')'+(cum||m==='sleep'?' — ลองเพิ่มวัน'+DF[loI]:'')+'</p>';}
   return '<div class="woe-card woe-s2">'+woCh('clock','move','ปฏิทิน '+n+' วัน','')+'<div class="woi-calm">'+Object.keys(WO_CALM).map(function(k){return '<button type="button" class="'+(k===m?'on':'')+'" aria-pressed="'+(k===m)+'" onclick="woSetCalM(\''+k+'\')">'+WO_CALM[k].t+'</button>';}).join('')+'</div>'
-    +h+'<div class="woi-leg">'+leg.map(function(t,i){return '<span><i style="background:'+cols[i]+'"></i>'+t+'</span>';}).join('')+'<span><i style="background:#f4f3f8"></i>ไม่มีข้อมูล</span></div>'+woAna(pat)+'</div>';}
+    +sum+h+leg+'<div class="woi-wkw"><div class="woe-muted" style="margin-bottom:6px">'+C.t+'เฉลี่ยตามวันในสัปดาห์ (สีเข้ม = '+GL[1]+')</div>'+wk+tip+'</div></div>';}
 var WO_DOWF=['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสฯ','ศุกร์','เสาร์'];
 // ---- D: ความสัมพันธ์จากข้อมูลจริง (ต้องมีอย่างน้อย 4 วันในแต่ละกลุ่ม)
 function woCorr(o,end){var days=woDays(end,90),R=[];

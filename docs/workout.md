@@ -94,3 +94,6 @@ Workout `wo*` and the separate GAS project "KHUMTONE Health" (`gas/health-sync.g
   detail modal (with name), trend section headers, weight card, overview KPIs, timeline items and history list. `woSrcTag` now uses the icons.
 - **Tiles show today + average (mockup A, 5 Dec 2026)** — `.wo-wm-2` two columns (date/วันนี้ value | เฉลี่ย n วัน) + `woWmDiff()` pill
   (▲/▼ diff and % vs average; `.up` green = good direction per `WO_WMDIR`, `.dn` red, grey when near/neutral; "วันนี้ยังไม่จบ" for partial cumulative days).
+- **Calendar mockup A (5 Dec 2026)** — `woCalendar` rewritten: one colour per metric shaded light→dark by value (rhr inverted: darker = lower = better),
+  ✓ when the day meets the goal (sleep 7 h, steps/min from `o.goal`, HRV ≥97% of avg, RHR ≤ avg+1), today = dashed outline (not judged),
+  summary `.woi-sum` (avg/day, goal days, best streak, missing days) and weekday average bars `.woi-wk` (Mon–Sun) with a best/worst tip.
