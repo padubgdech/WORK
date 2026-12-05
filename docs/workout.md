@@ -142,3 +142,6 @@ Workout `wo*` and the separate GAS project "KHUMTONE Health" (`gas/health-sync.g
 ### Timeline items clickable (5 Dec 2026)
 - `woTimeline` collects detail payloads in `_woTlD` (sleep / wake / ex); item boxes get `.clk` + › and call `woTlOpen(i)`.
 - `woTlOpen`: sleep → total, start–end, stage bar + 4 stage boxes (% vs normal), rows vs 30-day average (`woTlAvg`, `woTlRow`), fall-asleep, efficiency; wake → RHR, HRV, SpO2 (range), breathing, skin temp Δ (`f.temp.dv`), deep-sleep HR vs 30-day avg; exercise → start–end (`woAddMin`), minutes, kcal, kcal/min, distance, pace/speed, steps, avg HR, compared with same-name logs in the previous 60 days. `woExtLogs` now keeps Fitbit `steps`/`hr`.
+
+### Readiness formula tuned toward Fitbit Daily Readiness (5 Dec 2026)
+- Fitbit's Readiness score is NOT in the Google Health API (checked the 50 data types) → `woReady` imitates it: personal 30-day mean±SD (`woStat`) → HRV z (35%), sleep = 0.65·last night + 0.35·prev 3 nights (30%, deep <12% penalty), RHR z (20%), yesterday's exercise minutes vs 28-day avg (15%, `out.load`). Combined as weighted geometric mean ^1.35 (one bad factor pulls the score down hard). Bands like Fitbit: <30 ต่ำ/ควรพัก, 30–64 ปานกลาง, ≥65 ดี (`lv` 1/2/3). Info text + scale in WO_INFO.ready updated. On 5 Dec Fitbit showed 10 while the old formula gave 76.

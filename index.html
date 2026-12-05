@@ -3495,14 +3495,22 @@ function woBase(fn,end,n){var a=[];for(var i=1;i<=(n||14);i++){var v=fn(woFb(add
 function woRefDay(o){var t=TODAY_STR,f=woFb(t),h=woH(o,t);if(f.steps||f.sl||h.steps||h.sleep)return t;var x=woExt().fitbit||{};return x.last&&x.last<t?x.last:t;}
 function woMinOf(o,d){var f=woFb(d),am=f.am?(f.am.m||0)+(f.am.v||0):0;return Math.max(woDayMin(o,d),am);}
 function woTmin(t){if(!t)return null;var p=t.split(':');var m=+p[0]*60+(+p[1]||0);return m<12*60?m+24*60:m;} // นาทีนับจากเที่ยงวัน (เวลาเข้านอน)
-function woReady(ref){var f=woFb(ref),sl=f.sl,parts=[],out={};
+// ความพร้อม (ปรับ 5 Dec ให้ใกล้ Fitbit Daily Readiness): เทียบกับค่าปกติของตัวเอง 30 วัน (ค่าเฉลี่ย ± SD)
+// HRV 35% · การนอน (คืนล่าสุด + 3 คืน) 30% · ชีพจรพัก 20% · ภาระออกกำลังเมื่อวานเทียบปกติ 15% · รวมแบบถ่วงเรขาคณิต (ด้านไหนแย่ดึงคะแนนลงแรง) · ช่วง Fitbit: <30 ต่ำ · 30–64 ปานกลาง · ≥65 ดี
+function woStat(fn,end,n){var a=[];for(var i=1;i<=(n||30);i++){var v=fn(woFb(addDays(end,-i)));if(v!=null&&!isNaN(+v)&&+v!==0)a.push(+v);}if(a.length<5)return null;var m=woAvg(a),sd=Math.sqrt(a.reduce(function(x,v){return x+(v-m)*(v-m);},0)/a.length);return {m:m,sd:Math.max(sd,m*0.04)};}
+function woReady(ref){var f=woFb(ref),sl=f.sl,parts=[],out={},cl=function(x){return Math.max(0.03,Math.min(1,x));};
   var sh=sl?sl.m/60:(f.sleep||null);
-  if(sh!=null){var s=Math.max(0,Math.min(1,(sh-3)/4.5));if(sl&&sl.m&&sl.dp/sl.m<0.1)s*=0.9;parts.push([s,0.4]);out.sleep={v:sh,w:sh<6?'น้อยไป':sh<7?'ค่อนข้างน้อย':sh<=9.5?'ดี':'มากไป',p:s};}
-  var bh=woBase(function(x){return x.hrv;},ref);if(f.hrv!=null&&bh){var r=f.hrv/bh,h=Math.max(0,Math.min(1,0.75+(r-1)*2.5));parts.push([h,0.35]);out.hrv={v:f.hrv,b:bh,r:r,w:r<0.9?'ต่ำกว่าปกติ':r<0.97?'ต่ำเล็กน้อย':r>1.05?'ดีกว่าปกติ':'ปกติ',p:h};}
-  var br=woBase(function(x){return x.hr;},ref);if(f.hr!=null&&br){var df=f.hr-br,q=Math.max(0,Math.min(1,0.8-df*0.08));parts.push([q,0.25]);out.rhr={v:f.hr,b:br,d:df,w:df>=5?'สูงกว่าปกติ':df>=2?'สูงเล็กน้อย':df<=-2?'ดีกว่าปกติ':'ปกติ',p:q};}
-  if(!parts.length)return null;var ws=parts.reduce(function(a,x){return a+x[1];},0);out.score=Math.round(100*parts.reduce(function(a,x){return a+x[0]*x[1];},0)/ws);
-  out.label=out.score>=80?'พร้อมเต็มที่':out.score>=60?'พร้อมปานกลาง':'ควรพักฟื้น';
-  out.tip=out.score>=80?'วันนี้ออกหนักได้ 30–45 นาที':out.score>=60?'วันนี้เหมาะ เบา–กลาง 20–30 นาที':'วันนี้เดินเบา ๆ / ยืดเหยียด 10–20 นาที แล้วนอนให้พอ';out.lv=out.score>=80?3:out.score>=60?2:1;return out;}
+  if(sh!=null){var p3=[];for(var k=1;k<=3;k++){var g=woFb(addDays(ref,-k)),gh=g.sl?g.sl.m/60:g.sleep;if(gh)p3.push(+gh);}var eff=p3.length?sh*0.65+woAvg(p3)*0.35:sh,s=cl((eff-4.5)/3);
+    if(sl&&sl.m&&sl.dp!=null){var dpr=sl.dp/sl.m;if(dpr<0.12)s*=0.85+dpr;}
+    s=cl(s);parts.push([s,0.30]);out.sleep={v:sh,w:sh<6?'น้อยไป':sh<7?'ค่อนข้างน้อย':sh<=9.5?'ดี':'มากไป',p:s};}
+  var Sh=woStat(function(x){return x.hrv;},ref);if(f.hrv!=null&&Sh){var z=(f.hrv-Sh.m)/Sh.sd,h=cl(0.55+z*0.28);parts.push([h,0.35]);out.hrv={v:f.hrv,b:Sh.m,r:f.hrv/Sh.m,z:z,w:z<-1?'ต่ำกว่าปกติ':z<-0.4?'ต่ำเล็กน้อย':z>0.6?'ดีกว่าปกติ':'ปกติ',p:h};}
+  var Sr=woStat(function(x){return x.hr;},ref);if(f.hr!=null&&Sr){var zr=(f.hr-Sr.m)/Sr.sd,q=cl(0.6-zr*0.25);parts.push([q,0.20]);out.rhr={v:f.hr,b:Sr.m,d:f.hr-Sr.m,w:zr>=1.5?'สูงกว่าปกติ':zr>=0.5?'สูงเล็กน้อย':zr<=-0.5?'ดีกว่าปกติ':'ปกติ',p:q};}
+  try{var o=woLoad(),yd=addDays(ref,-1),ym=woMinOf(o,yd),am=[];for(var t=2;t<=29;t++){var mm=woMinOf(o,addDays(ref,-t));if(mm)am.push(mm);}
+    if(am.length>=5){var ra=ym/Math.max(10,woAvg(am)),lq=cl(ra<=1.2?0.85+(1.2-ra)*0.1:0.85-(ra-1.2)*0.45);parts.push([lq,0.15]);out.load={v:ym,b:woAvg(am),r:ra,w:ra>1.8?'เมื่อวานหนักมาก':ra>1.3?'เมื่อวานหนักกว่าปกติ':ra<0.4?'เมื่อวานพักเยอะ':'ปกติ',p:lq};}}catch(e){}
+  if(!parts.length)return null;var ws=parts.reduce(function(a,x){return a+x[1];},0),lg=parts.reduce(function(a,x){return a+Math.log(x[0])*x[1];},0)/ws;
+  out.score=Math.max(1,Math.min(100,Math.round(100*Math.pow(Math.exp(lg),1.35))));
+  out.label=out.score>=65?'พร้อมเต็มที่':out.score>=30?'พร้อมปานกลาง':'ควรพักฟื้น';
+  out.tip=out.score>=65?'วันนี้ออกหนักได้ 30–45 นาที':out.score>=30?'วันนี้เหมาะ เบา–กลาง 20–30 นาที':'วันนี้เดินเบา ๆ / ยืดเหยียด 10–20 นาที แล้วนอนให้พอ';out.lv=out.score>=65?3:out.score>=30?2:1;return out;}
 function woSvgRings(vals,sz,sw,gap,bg){var o='<svg width="'+sz+'" height="'+sz+'" viewBox="0 0 '+sz+' '+sz+'" aria-hidden="true">';
   vals.forEach(function(v,i){var r=sz/2-sw/2-i*(sw+gap),c=2*Math.PI*r,p=Math.max(0,Math.min(1,v[0]||0));
     o+='<circle cx="'+sz/2+'" cy="'+sz/2+'" r="'+r+'" fill="none" stroke="'+v[1]+'" stroke-opacity=".16" stroke-width="'+sw+'"/>'+(p>0?'<circle cx="'+sz/2+'" cy="'+sz/2+'" r="'+r+'" fill="none" stroke="'+v[1]+'" stroke-width="'+sw+'" stroke-linecap="round" stroke-dasharray="'+(c*p).toFixed(1)+' '+c.toFixed(1)+'" transform="rotate(-90 '+sz/2+' '+sz/2+')"/>':'');});
@@ -3662,9 +3670,9 @@ function woAiRun(){if(_woAiBusy)return;var o=woLoad(),ref=woRefDay(o),rows=[];
     renderWorkout();});}
 // ---- ⓘ คำอธิบาย + แถบเกณฑ์
 var WO_INFO={
- ready:{t:'ความพร้อมของร่างกาย',w:'คะแนน 0–100 ที่ระบบคิดเอง (ไม่ใช่คะแนนของ Fitbit) จากการนอน (~40%), HRV (~35%) และชีพจรพัก (~25%) โดยเทียบกับค่าปกติของคุณเองย้อนหลัง 14 วัน',
-   sc:{min:0,max:100,seg:[[0,60,'r','ควรพัก'],[60,80,'y','ปานกลาง'],[80,100,'g','พร้อม']],u:''},val:function(o,r){var R=woReady(r);return R?R.score:null;},
-   lo:'ต่ำกว่า 60: ร่างกายยังไม่ฟื้น — เดินเบา ๆ / ยืดเหยียด นอนให้พอ เลี่ยงออกหนัก',hi:'80 ขึ้นไป: ฟื้นตัวดี — วันนี้ออกหนักหรือนานขึ้นได้',tip:'คะแนนจะแม่นขึ้นเมื่อใส่นาฬิกานอนทุกคืนติดกันอย่างน้อย 1–2 สัปดาห์'},
+ ready:{t:'ความพร้อมของร่างกาย',w:'คะแนน 1–100 ที่ระบบคิดเอง โดยเลียนแบบ Fitbit Readiness (Fitbit ไม่เปิดให้ดึงคะแนนจริง): HRV (~35%), การนอนคืนล่าสุด+3 คืน (~30%), ชีพจรพัก (~20%) และภาระออกกำลังเมื่อวาน (~15%) เทียบกับค่าปกติของคุณเอง 30 วัน — ถ้าด้านไหนแย่มากจะดึงคะแนนลงแรง',
+   sc:{min:0,max:100,seg:[[0,30,'r','ต่ำ'],[30,65,'y','ปานกลาง'],[65,100,'g','ดี']],u:''},val:function(o,r){var R=woReady(r);return R?R.score:null;},
+   lo:'ต่ำกว่า 30: ร่างกายยังไม่ฟื้น — เดินเบา ๆ / ยืดเหยียด นอนให้พอ เลี่ยงออกหนัก',hi:'65 ขึ้นไป: ฟื้นตัวดี — วันนี้ออกหนักหรือนานขึ้นได้',tip:'คะแนนจะแม่นขึ้นเมื่อใส่นาฬิกานอนทุกคืนติดกันอย่างน้อย 1–2 สัปดาห์'},
  steps:{t:'ก้าวเดิน',w:'จำนวนก้าวทั้งวัน บอกว่าทั้งวันขยับมากน้อยแค่ไหน (ใช้ค่าที่มากกว่าระหว่างนาฬิกากับ iPhone)',
    sc:{min:0,max:14000,seg:[[0,5000,'r','นั่งมาก'],[5000,7000,'y','น้อย'],[7000,10000,'g','ดี'],[10000,14000,'g','ดีมาก']],u:'ก้าว'},val:function(o,r){return +woH(o,r).steps||null;},
    lo:'ต่ำกว่า 5,000: ใช้ชีวิตแบบนั่งมาก เสี่ยงน้ำหนักเพิ่ม เบาหวาน โรคหัวใจ',hi:'7,000–10,000 ขึ้นไป: ประโยชน์ต่อสุขภาพเพิ่มชัด เกินจากนี้ได้เพิ่มไม่มาก',tip:'ลุกเดิน 5 นาทีทุกชั่วโมง ได้เพิ่ม ~3,000 ก้าว/วัน'},
@@ -4065,7 +4073,7 @@ function woOvTop(o,end,n){var ref=end,R=woReady(ref),f=woFb(ref),g=o.goal,hh=woH
     +kp('heart','heart','ชีพจรพัก',f.hr!=null?f.hr:'—','bpm',R&&R.rhr?R.rhr.w:'',R&&R.rhr?(R.rhr.d>=5?'r':R.rhr.d>=2?'y':'g'):'n',f.hr!=null?'fb':null)
     +(f.hrv!=null?kp('hrv','hrv','HRV',f.hrv,'ms',R&&R.hrv?R.hrv.w:'',R&&R.hrv?(R.hrv.r<0.9?'r':R.hrv.r<0.97?'y':'g'):'n','fb'):'');
   var msg=_woInsAi?'Rudy กำลังอ่านข้อมูล '+n+' วัน…':c&&c.js?'<b>'+woE(c.js.headline||'')+'</b> '+woE(c.js.summary||''):(R?woE(R.tip):'ยังไม่มีข้อมูลจากนาฬิกาพอจะประเมินความพร้อม');
-  var ring=R?'<div class="woi-ovr">'+woSvgRings([[R.score/100,R.score>=80?'#7ee0a3':R.score>=60?'#ffd36b':'#f3b53c']],96,10,0)+'<div><b>'+R.score+'</b></div><small>ความพร้อม '+woInfoBtn('ready')+'</small></div>':'<div class="woi-ovr">'+woSvgRings([[0,'#9b7bff']],96,10,0)+'<div><b>—</b></div><small>ความพร้อม</small></div>';
+  var ring=R?'<div class="woi-ovr">'+woSvgRings([[R.score/100,R.score>=65?'#7ee0a3':R.score>=30?'#ffd36b':'#f3b53c']],96,10,0)+'<div><b>'+R.score+'</b></div><small>ความพร้อม '+woInfoBtn('ready')+'</small></div>':'<div class="woi-ovr">'+woSvgRings([[0,'#9b7bff']],96,10,0)+'<div><b>—</b></div><small>ความพร้อม</small></div>';
   var head='<div class="woi-ovh"><b>'+(R?(R.lv===1?'วันนี้ควรพักบ้าง':R.lv===2?'วันนี้พร้อมปานกลาง':'วันนี้พร้อมเต็มที่'):'ภาพรวม')+'</b><span>· '+(ref===TODAY_STR?'วันนี้':fmtShort(ref))+'</span>'
     +'<span class="woi-ova">'+(c&&c.js&&!_woInsAi?'<button type="button" class="woi-ovb" onclick="woInsAiRun()">↻ Rudy สรุป '+n+' วัน</button>':!_woInsAi?'<button type="button" class="woi-ovb" onclick="woInsAiRun()">'+woI('spark',13)+'ให้ Rudy สรุป '+n+' วัน</button>':'')
     +'<button type="button" class="woi-ovb" aria-expanded="'+_woOvX+'" onclick="woOvToggle()">'+(_woOvX?'ย่อ ▴':'ขยาย ▾')+'</button></span></div>';
