@@ -1774,7 +1774,7 @@ body.tp-printing #tp-print{display:block}
 .tp-dmap-h{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px 6px 12px;background:#f7f7fb;font-size:12px;color:#3d4258}.tp-dmap-h .tp-x{opacity:1}
 .tp-dmap-m{height:260px;position:relative;background:#e8eef6;cursor:crosshair}.tp-dmap-m .maplibregl-canvas-container{cursor:crosshair}
 button.tp-sp-n{border:0;padding:0;cursor:pointer;font-family:inherit}button.tp-sp-n:hover{transform:scale(1.12)}
-.tp-sp-pin{flex:0 0 auto;border:1px dashed #b9b2f5;background:#fff;color:#4a3fd1;border-radius:8px;padding:3px 8px;font-size:11.5px;cursor:pointer;font-family:inherit}
+.tp-ico{vertical-align:-2px;flex:none}.tp-st-ic .tp-ico{color:#fff}.tp-icb .tp-ico{color:#3d3a4f}.tp-icb.on .tp-ico{color:#fff}.tp-sp-pin{flex:0 0 auto;border:1px dashed #b9b2f5;background:#fff;color:#4a3fd1;border-radius:8px;padding:3px 8px;font-size:11.5px;cursor:pointer;font-family:inherit}
 .tp-ht-row{display:flex;gap:6px;align-items:center}.tp-ht-row input{flex:1;min-width:0}
 .tp-mk.ht span{width:30px;height:30px;font-size:16px;background:#fff;border:3px solid #1d2033;box-shadow:0 3px 10px rgba(0,0,0,.3)}
 .tp-st-ht{display:block;font-size:11.5px;color:#3d4258;margin-top:3px}
@@ -6021,6 +6021,10 @@ var TP_CATS=[['hotel','ที่พัก','🏨'],['gas','น้ำมัน/�
 var TP_TRANS=[['car','🚗','รถยนต์'],['plane','✈️','เครื่องบิน'],['train','🚆','รถไฟ'],['bus','🚌','รถบัส'],['boat','⛴','เรือ']];
 var TP_SOFT=[['#efe9fb','#7c5cd6'],['#e3eefc','#2f6fd6'],['#fdf0e0','#d98a1f'],['#e4f4e4','#3d9a4f'],['#fde6e8','#d6455a'],['#e0f3f1','#1f9a8a']];
 var TP_ICONS=['🏛','🏙','🏝','⛰','🏯','🗼','🌉','🏖','🛕','🌋','🏞','🍜','🛍','☕'];
+var TP_SVG={'🏛':'<path d="M3 21h18M5 21V10M9.5 21V10M14.5 21V10M19 21V10M2.5 10 12 4l9.5 6z"/>','🏙':'<path d="M3 21h18M5 21V9h5v12M10 21V4h6v17M16 21v-8h3v8M7 12h1M7 15h1M12.5 8h1M12.5 11h1M12.5 14h1"/>','🏝':'<path d="M12 21v-8M12 13c-1-3-4-4-7-3M12 13c1-3 4-4 7-3M12 13c-2-2-2-5 0-7M12 13c2-2 2-5 0-7M4 21c3-2 13-2 16 0"/>','⛰':'<path d="M2.5 20 9 9l4 6 2.5-3.5L21.5 20z"/><path d="M7.5 11.5 9 13l1.5-1.5"/>','🏯':'<path d="M4 9h16l-3-4H7zM6 9v4h12V9M3.5 13h17l-2.5 3H6zM7 16v5h10v-5M10.5 21v-3h3v3"/>','🗼':'<path d="M12 2.5v3M10 5.5h4l2.5 15.5h-9zM8.5 13h7M9.5 21l2.5-5 2.5 5"/>','🌉':'<path d="M2 17h20M5 17V8M19 17V8M5 8c3 5 11 5 14 0M9 17v-5.2M12 17v-4M15 17v-5.2"/>','🏖':'<path d="M12 4a8 8 0 0 1 8 7H4a8 8 0 0 1 8-7zM12 11l3 9M3 20.5h18"/>','🛕':'<path d="M12 2.5v3M8 9l4-3.5L16 9M5 9h14M6.5 9v4h11V9M4 13h16M5.5 13v8h13v-8M10 21v-4h4v4"/>','🌋':'<path d="M2.5 20.5 9 9h6l6.5 11.5zM9.5 4.5l1 2M14.5 4.5l-1 2M12 3v3"/>','🏞':'<rect x="3" y="4.5" width="18" height="15" rx="3"/><path d="M3 16l5-5 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1.6"/>','🍜':'<path d="M3.5 11h17a8.5 8.5 0 0 1-17 0zM8 11V4M11 11V3.5M18.5 4 13 9"/>','🛍':'<path d="M5 8h14l-1 12.5H6zM9 10V7a3 3 0 0 1 6 0v3"/>','☕':'<path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 10.5h1.5a2.5 2.5 0 0 1 0 5H16M8 3.5v2M12 3.5v2"/>','📍':'<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>','🌙':'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>','🧳':'<rect x="5" y="7" width="14" height="13" rx="2.5"/><path d="M9 7V4.5h6V7M9 11v5M15 11v5"/>','🏨':'<path d="M3 19V6M3 15h18v4M21 15v-3a3 3 0 0 0-3-3h-7v6"/><circle cx="7" cy="11.5" r="2"/>'};
+// ไอคอนเส้นมินิมอลแทนอีโมจิในหน้าทริป (5 Dec) — ค่าที่เก็บยังเป็นอีโมจิเดิม แค่วาดเป็น SVG
+function tpIco(e,sz,sw){var p=TP_SVG[String(e||'').replace(/\uFE0F/g,'')];if(!p)return tpEsc(e||'');sz=sz||16;return '<svg class="tp-ico" width="'+sz+'" height="'+sz+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(sw||1.9)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';}
+
 var _tpMap=null,_tpLayer=null,_tpFilter='all',_tpSort='late',_tpHi=null,_tpSyncT=null,_tpPullAt=0;
 function tpLoad(){var d=null;try{d=JSON.parse(localStorage.getItem(TP_KEY)||'null');}catch(e){}if(!d||!Array.isArray(d.trips))d={trips:[],cur:null,ts:0};return d;}
 function tpStore(d,noSync){d.ts=Date.now();try{localStorage.setItem(TP_KEY,JSON.stringify(d));}catch(e){showToast('⚠️ พื้นที่เก็บข้อมูลเต็ม');}if(!noSync){clearTimeout(_tpSyncT);_tpSyncT=setTimeout(tpPush,3000);}}
@@ -6131,7 +6135,7 @@ function tpTimelineHtml(t){
     h+='<li class="tp-st'+(_tpHi===s.id?' hi':'')+'" data-id="'+s.id+'" onmouseenter="tpHi(this.dataset.id)" onmouseleave="tpHi(null)">'
       +'<div class="tp-st-d" aria-hidden="true"><b>'+dm[0]+'</b><span>'+dm[1]+'</span></div>'
       +'<button type="button" class="tp-st-c" style="background:'+c[0]+'" data-id="'+s.id+'" onclick="tpStopDlg(this.dataset.id)" aria-label="แก้ '+tpEsc(s.name)+'">'
-      +'<span class="tp-st-ic" style="background:'+c[1]+'">'+tpEsc(s.icon||TP_ICONS[i%TP_ICONS.length])+'</span>'
+      +'<span class="tp-st-ic" style="background:'+c[1]+'">'+tpIco(s.icon||TP_ICONS[i%TP_ICONS.length],34,1.7)+'</span>'
       +'<span class="tp-st-b"><span class="tp-st-r"><b>'+(i+1)+'. '+tpEsc(s.name)+'</b><small>'+range+'</small></span>'
       +'<span class="tp-st-cn" style="color:'+c[1]+'">'+tpEsc(s.country||'')+'</span>'
       +(s.desc?'<span class="tp-st-x">'+tpEsc(s.desc)+'</span>':'')
@@ -6511,7 +6515,7 @@ function tpPanSave(asHotel){
   var sid=sv?sv.value:'__new';
   if(asHotel&&sid!=='__new'){tpPanClose();tpPinToggle(false);tpMut(function(t){var s=(t.stops||[]).find(function(x){return x.id===sid;});if(s)s.hotel={name:name,lat:it.lat,lng:it.lng};});showToast('🏨 ตั้ง “'+name+'” เป็นที่พักแล้ว');return;}
   if(sid==='__new'){ // เมืองใหม่ → เปิดหน้าต่างเพิ่มสถานที่พร้อมพิกัด
-    tpPanClose();tpPinToggle(false);tpStopDlg();var i=document.getElementById('tps-n');if(i)i.value=name;_tpGeo={lat:it.lat,lng:it.lng};var p=document.getElementById('tps-pos');if(p)p.textContent='📍 ปักหมุดแล้ว ('+it.lat.toFixed(3)+', '+it.lng.toFixed(3)+')';return;
+    tpPanClose();tpPinToggle(false);tpStopDlg();var i=document.getElementById('tps-n');if(i)i.value=name;_tpGeo={lat:it.lat,lng:it.lng};var p=document.getElementById('tps-pos');if(p)p.innerHTML=tpIco('📍',13,2)+' ปักหมุดแล้ว ('+it.lat.toFixed(3)+', '+it.lng.toFixed(3)+')';return;
   }
   var d=tpLoad(),t=tpCur(d),s=t&&(t.stops||[]).find(function(x){return x.id===sid;});if(!s)return;
   s.spots=s.spots||[];var sp={id:tpUid(),name:name,date:_tpPanDay==='-'?'':(s.date?_tpPanDay:''),lat:it.lat,lng:it.lng};s.spots.push(sp);s.places=s.spots.length;
@@ -6767,8 +6771,8 @@ function tpStopNightHint(){
   var co=addDays(d,k),a=tpDM(d),l=tpDM(addDays(d,k-1)),c=tpDM(co),t=tpCur(tpLoad()),sid=window._tpDlgSid||'';
   var nx=t?tpStops(t).filter(function(s){return s.id!==sid&&s.date&&s.date>d&&s.date<=co;}).pop():null;
   var hn=((window._tpHotel||{}).name||'').trim();
-  box.innerHTML='🌙 นอน <b>'+k+' คืน</b> ที่ <b>'+tpEsc(hn||nm)+'</b> · คืน '+a[0]+' '+a[1]+(k>1?' – '+l[0]+' '+l[1]:'')
-    +'<br>🧳 เช็กเอาต์เช้า <b>'+c[0]+' '+c[1]+'</b>'+(nx?' แล้วไปเที่ยว/นอน <b>'+tpEsc(nx.name)+'</b> ต่อในวันนั้น':' — วันนั้นไปเมืองอื่นได้ (ใส่เมืองถัดไปเริ่มวันที่ '+c[0]+' '+c[1]+')')
+  box.innerHTML=''+tpIco('🌙',14,2)+' นอน <b>'+k+' คืน</b> ที่ <b>'+tpEsc(hn||nm)+'</b> · คืน '+a[0]+' '+a[1]+(k>1?' – '+l[0]+' '+l[1]:'')
+    +'<br>'+tpIco('🧳',14,2)+' เช็กเอาต์เช้า <b>'+c[0]+' '+c[1]+'</b>'+(nx?' แล้วไปเที่ยว/นอน <b>'+tpEsc(nx.name)+'</b> ต่อในวันนั้น':' — วันนั้นไปเมืองอื่นได้ (ใส่เมืองถัดไปเริ่มวันที่ '+c[0]+' '+c[1]+')')
     +(hn?'':'<br><small>ยังไม่ได้ใส่ที่พัก — ใส่ด้านล่างเพื่อให้แผนรายวันบอก “คืนนี้นอนที่ไหน”</small>');
 }
 // ---------- แผนที่: กรองตามวัน + เส้นทางของวันนั้น (ที่พักเช้า → ที่เที่ยวตามเวลา → ที่พักคืนนี้) ----------
@@ -7260,11 +7264,11 @@ function tpHotelEl(p){var m=document.createElement('button');m.type='button';m.c
 function tpHotelHtml(s){
   var h=s&&s.hotel||null;window._tpHotel=h?JSON.parse(JSON.stringify(h)):{name:''};
   return '<div class="fld"><label for="tps-h">ที่พัก</label><div class="tp-ht-row"><input id="tps-h" autocomplete="off" value="'+tpEsc(h?h.name:'')+'" placeholder="ค้นหาชื่อโรงแรม / ที่พัก" oninput="tpHotelSearch(this.value)">'
-    +'<button type="button" class="tp-btn-l" onclick="tpDlgMap(\'hotel\')" title="ปักที่พักบนแผนที่">📍 ปัก</button>'
+    +'<button type="button" class="tp-btn-l" onclick="tpDlgMap(\'hotel\')" title="ปักที่พักบนแผนที่">'+tpIco('📍',14,2)+' ปัก</button>'
     +'<button type="button" class="tp-x" style="opacity:.8" aria-label="ล้างที่พัก" onclick="tpHotelClear()">×</button></div>'
     +'<div id="tps-hres" class="tp-geo" role="listbox" aria-label="ผลค้นหาที่พัก"></div><small id="tps-hpos" class="tp-pos">'+tpHotelPos()+'</small></div>';
 }
-function tpHotelPos(){var h=window._tpHotel||{};return h.lat!=null?'🏨 ปักหมุดที่พักแล้ว'+(h.addr?' · '+tpEsc(h.addr.slice(0,60)):''):(h.name?'ยังไม่มีพิกัด — เลือกจากรายการ หรือกด 📍 ปัก':'ใส่ที่พักแล้วจะขึ้นเป็นหมุด 🏨 บนแผนที่ + ปุ่มนำทางกลับที่พัก');}
+function tpHotelPos(){var h=window._tpHotel||{};return h.lat!=null?tpIco('🏨',14,2)+' ปักหมุดที่พักแล้ว'+(h.addr?' · '+tpEsc(h.addr.slice(0,60)):''):(h.name?'ยังไม่มีพิกัด — เลือกจากรายการ หรือกด '+tpIco('📍',13,2)+' ปัก':'ใส่ที่พักแล้วจะขึ้นเป็นหมุด '+tpIco('🏨',13,2)+' บนแผนที่ + ปุ่มนำทางกลับที่พัก');}
 function tpHotelUpd(){var p=document.getElementById('tps-hpos');if(p)p.innerHTML=tpHotelPos();var i=document.getElementById('tps-h');if(i&&window._tpHotel&&i.value!==window._tpHotel.name)i.value=window._tpHotel.name||'';}
 function tpHotelClear(){window._tpHotel={name:''};tpHotelUpd();var b=document.getElementById('tps-hres');if(b)b.innerHTML='';if(typeof tpDlgMapMarks==='function')tpDlgMapMarks();}
 function tpHotelSearch(q){
@@ -7652,7 +7656,7 @@ function tpZoneSub(i){
 function tpZoneAdd(){
   var z=_tpZ;if(!z)return;var nm=z.th||z.name,ctry=z.type==='country'?'':(z.country||'');
   tpZoneClose();tpStopDlg();var i=document.getElementById('tps-n');if(i)i.value=nm;var c=document.getElementById('tps-c');if(c&&ctry)c.value=ctry;
-  _tpGeo={lat:z.lat,lng:z.lng};var p=document.getElementById('tps-pos');if(p)p.textContent='📍 ปักหมุดแล้ว ('+z.lat.toFixed(3)+', '+z.lng.toFixed(3)+')';
+  _tpGeo={lat:z.lat,lng:z.lng};var p=document.getElementById('tps-pos');if(p)p.innerHTML=tpIco('📍',13,2)+' ปักหมุดแล้ว ('+z.lat.toFixed(3)+', '+z.lng.toFixed(3)+')';
 }
 // ---------- actions ----------
 function tpMut(fn){var d=tpLoad(),t=tpCur(d);if(!t)return;fn(t,d);tpStore(d);renderTrip();}
@@ -7716,7 +7720,7 @@ function tpStopDlg(id){
   var defDate=s?s.date:(last&&last.date?addDays(last.date,+last.days||1):(t.start||''));
   _tpGeo=s&&s.lat!=null?{lat:s.lat,lng:s.lng}:null;
   showModal('<div class="modal-title">'+(s?'แก้สถานที่':'เพิ่มสถานที่')+' <button class="modal-x" onclick="closeModal()" aria-label="ปิด">×</button></div>'
-    +'<div class="fld"><label for="tps-n">ชื่อเมือง / สถานที่</label><input id="tps-n" autocomplete="off" value="'+tpEsc(s?s.name:'')+'" placeholder="พิมพ์แล้วเลือกจากรายการ เช่น Taipei, เชียงใหม่" oninput="tpGeoSearch(this.value)"><div id="tps-res" class="tp-geo" role="listbox" aria-label="ผลค้นหาสถานที่"></div><small id="tps-pos" class="tp-pos">'+(_tpGeo?'📍 มีพิกัดแล้ว':'ยังไม่มีพิกัด — เลือกจากรายการเพื่อปักหมุดบนแผนที่')+'</small></div>'
+    +'<div class="fld"><label for="tps-n">ชื่อเมือง / สถานที่</label><input id="tps-n" autocomplete="off" value="'+tpEsc(s?s.name:'')+'" placeholder="พิมพ์แล้วเลือกจากรายการ เช่น Taipei, เชียงใหม่" oninput="tpGeoSearch(this.value)"><div id="tps-res" class="tp-geo" role="listbox" aria-label="ผลค้นหาสถานที่"></div><small id="tps-pos" class="tp-pos">'+(_tpGeo?tpIco('📍',13,2)+' มีพิกัดแล้ว':'ยังไม่มีพิกัด — เลือกจากรายการเพื่อปักหมุดบนแผนที่')+'</small></div>'
     +'<div class="fld"><label for="tps-c">ประเทศ / จังหวัด</label><input id="tps-c" value="'+tpEsc(s?s.country:'')+'"></div>'
     +'<div style="display:flex;gap:10px"><div class="fld" style="flex:1"><label for="tps-d">วันที่ถึง</label><input type="date" id="tps-d" value="'+(defDate||'')+'" onchange="tpSpotRender()"></div>'
     +'<div class="fld" style="width:104px"><label for="tps-k">นอนกี่คืน</label><input type="number" min="1" id="tps-k" value="'+(s?(+s.days||1):1)+'" oninput="tpSpotRender()"></div>'
@@ -7724,10 +7728,10 @@ function tpStopDlg(id){
     +tpHotelHtml(s)
     +'<div class="fld"><label for="tps-q">สถานที่เที่ยว · ปักหมุดรายวัน</label><div id="tps-sl" class="tp-spl"></div>'
     +'<input id="tps-q" autocomplete="off" placeholder="ค้นหาที่เที่ยว เช่น Taipei 101, ตลาดกลางคืน" oninput="tpSpotSearch(this.value)" onkeydown="if(event.key===\'Enter\'){event.preventDefault();tpSpotAddText();}">'
-    +'<div id="tps-qres" class="tp-geo" role="listbox" aria-label="ผลค้นหาที่เที่ยว"></div><div class="tp-sp-q2"><button type="button" class="tp-btn-l" onclick="tpDlgMap()">📍 ปักบนแผนที่</button><span class="tp-sp-hint">ค้นหาแล้วเลือก · หรือแตะแผนที่ · กด Enter = เพิ่มชื่ออย่างเดียว</span></div>'
+    +'<div id="tps-qres" class="tp-geo" role="listbox" aria-label="ผลค้นหาที่เที่ยว"></div><div class="tp-sp-q2"><button type="button" class="tp-btn-l" onclick="tpDlgMap()">'+tpIco('📍',14,2)+' ปักบนแผนที่</button><span class="tp-sp-hint">ค้นหาแล้วเลือก · หรือแตะแผนที่ · กด Enter = เพิ่มชื่ออย่างเดียว</span></div>'
     +'<div class="tp-dmap" id="tps-mapw" hidden><div class="tp-dmap-h"><span id="tps-maph"></span><button type="button" class="tp-x" aria-label="ปิดแผนที่" onclick="tpDlgMapClose()">×</button></div><div id="tps-map" class="tp-dmap-m"></div></div></div>'
     +'<div class="fld"><label for="tps-x">รายละเอียด / แผน</label><textarea id="tps-x" rows="3" placeholder="ที่เที่ยว ร้านอาหาร ที่พัก">'+tpEsc(s?s.desc:'')+'</textarea></div>'
-    +'<div class="fld"><label>ไอคอน</label><div class="tp-icp">'+TP_ICONS.map(function(ic){return '<button type="button" class="tp-icb'+((s&&s.icon)===ic?' on':'')+'" data-ic="'+ic+'" onclick="document.querySelectorAll(\'.tp-icb\').forEach(function(x){x.classList.remove(\'on\')});this.classList.add(\'on\')">'+ic+'</button>';}).join('')+'</div></div>'
+    +'<div class="fld"><label>ไอคอน</label><div class="tp-icp">'+TP_ICONS.map(function(ic){return '<button type="button" class="tp-icb'+((s&&s.icon)===ic?' on':'')+'" data-ic="'+ic+'" onclick="document.querySelectorAll(\'.tp-icb\').forEach(function(x){x.classList.remove(\'on\')});this.classList.add(\'on\')" aria-label="ไอคอน">'+tpIco(ic,22,1.8)+'</button>';}).join('')+'</div></div>'
     +'<button class="btn-submit" onclick="tpStopSave(\''+(s?s.id:'')+'\')">✓ บันทึก</button>'
     +(s?'<button type="button" class="tp-del-trip" onclick="tpStopDel(\''+s.id+'\',this)">ลบสถานที่นี้</button>':''));
   window._tpDlgSid=s?s.id:'';window._tpSpots=JSON.parse(JSON.stringify((s&&s.spots)||[]));window._tpSpCol=TP_SOFT[((s&&s.color!=null)?s.color:(t.stops||[]).length)%TP_SOFT.length][1];
@@ -7747,7 +7751,7 @@ function tpSpotRender(){
     var opts='<option value="">ไม่ระบุวัน</option>'+days.map(function(ds,j){var dm=tpDM(ds);return '<option value="'+ds+'"'+(x.date===ds?' selected':'')+'>'+dm[0]+' '+dm[1]+' · วันที่ '+(j+1)+'</option>';}).join('');
     if(x.date&&days.indexOf(x.date)<0){var dm=tpDM(x.date);opts+='<option value="'+x.date+'" selected>'+dm[0]+' '+dm[1]+' (นอกช่วง)</option>';}
     return '<div class="tp-sp" data-i="'+i+'"><button type="button" class="tp-sp-n'+(x.lat==null?' nopin':'')+'" style="background:'+c+'" title="'+(x.lat==null?'ยังไม่มีหมุด — กดเพื่อปักบนแผนที่':'ปักหมุดแล้ว — กดเพื่อย้ายตำแหน่ง')+'" aria-label="'+(x.lat==null?'ปักหมุด':'ย้ายหมุด')+' '+tpEsc(x.name||'')+'" onclick="tpDlgMap(+this.parentNode.dataset.i)">'+(i+1)+'</button>'
-      +(x.lat==null?'<button type="button" class="tp-sp-pin" onclick="tpDlgMap(+this.parentNode.dataset.i)">📍 ปัก</button>':'')
+      +(x.lat==null?'<button type="button" class="tp-sp-pin" onclick="tpDlgMap(+this.parentNode.dataset.i)">'+tpIco('📍',12,2)+' ปัก</button>':'')
       +'<input class="tp-sp-nm" value="'+tpEsc(x.name)+'" aria-label="ชื่อที่เที่ยว '+(i+1)+'" oninput="(window._tpSpots[+this.parentNode.dataset.i]||{}).name=this.value">'
       +'<select aria-label="วันที่ไป" onchange="(window._tpSpots[+this.parentNode.dataset.i]||{}).date=this.value">'+opts+'</select>'
       +'<span class="tp-sp-tw"><input type="time" class="tp-sp-tm" value="'+tpEsc(x.time||'')+'" aria-label="เวลาเริ่ม '+tpEsc(x.name||'')+'" onchange="(window._tpSpots[+this.closest(\'.tp-sp\').dataset.i]||{}).time=this.value"><i aria-hidden="true">–</i><input type="time" class="tp-sp-tm" value="'+tpEsc(x.end||'')+'" aria-label="เวลาจบ '+tpEsc(x.name||'')+'" onchange="(window._tpSpots[+this.closest(\'.tp-sp\').dataset.i]||{}).end=this.value"></span>'
