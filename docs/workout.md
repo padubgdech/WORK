@@ -107,3 +107,4 @@ Workout `wo*` and the separate GAS project "KHUMTONE Health" (`gas/health-sync.g
 - Pairs: exercise 30+ → deep sleep / next-day RHR / next-day HRV; 10k steps → sleep hrs / deep; sleep <6h → next HRV; sleep 7h+ → steps / exercise min; bedtime after midnight → RHR / deep; bedtime before 23:00 → HRV; sitting 10h+ (`sed`) → sleep; Sat–Sun → steps / sleep.
 - Needs ≥4 days in both groups; others go in a collapsed `<details>` "ยังเทียบไม่ได้" with counts. Sorted by relative effect, "≈" last.
 - Layout: grid rows; container query (`.woi-crs` ≤600px, i.e. the half-width card and mobile) stacks values under the name.
+- Grouped by condition (5 Dec): rows grouped under a header per "ถ้าวันนั้น…" (`.woi-crg`/`.woi-crgh` with ▲ ดีขึ้น n / ▼ แย่ลง n summary pills); rows show only the outcome. Group order = order of its strongest row.
