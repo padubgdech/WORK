@@ -1827,7 +1827,7 @@ button.tp-sp-n{border:0;padding:0;cursor:pointer;font-family:inherit}button.tp-s
 .tp-mp-d{white-space:pre-line}
 @media(max-width:760px){.tp-poicats{left:6px;right:6px;top:auto;bottom:8px}}
 .tp-poi-st{flex:0 0 auto;align-self:center;font-size:11px;color:#3d4258;background:rgba(255,255,255,.92);border-radius:99px;padding:4px 10px;box-shadow:0 1px 4px rgba(0,0,0,.12)}
-.tp-stay[hidden],#tpb-dw[hidden]{display:none}.tp-stay-n{font-size:12.5px;color:#6d685e;margin:-4px 0 10px}
+.tp-stay[hidden],#tpb-dw[hidden],.tp-da-pk[hidden]{display:none}.tp-da-sl{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.tp-da-s{display:flex;flex-direction:column;align-items:center;border:1px solid #e6e3ef;background:#fff;border-radius:12px;padding:6px 10px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;color:inherit}.tp-da-s small{font-size:10px;color:#8a879a;font-weight:500}.tp-da-s.on{background:#1c1a2e;color:#fff;border-color:#1c1a2e}.tp-da-s.on small{color:#cfcbe0}.tp-da-tm{display:flex;align-items:center;gap:8px}.tp-da-tm input{flex:1}.tp-da-pk{margin-top:6px;font-size:12.5px;background:#f6f4fb;border-radius:10px;padding:6px 10px}.tp-da-pk small{color:#8a879a}.tp-da-hint{display:block;font-size:11px;color:#8a879a;margin-top:4px}.tp-stay-n{font-size:12.5px;color:#6d685e;margin:-4px 0 10px}
 .tp-links{display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 12px}
 .tp-lnk{border:1px solid #e3dfd6;background:#fff;border-radius:999px;min-height:36px;padding:0 13px;font:inherit;font-size:12.5px;cursor:pointer;color:#2b2925}
 .tp-lnk:hover{background:#f6f5f1}
@@ -6663,11 +6663,47 @@ function tpDayHtml(t){
     +'<div class="tp-day-tabs" role="tablist" aria-label="เลือกวัน">'+days.map(function(x,i){var dm=tpDM(x),n=tpDaySpots(t,x).length;return '<button type="button" role="tab" aria-selected="'+(x===d)+'" class="tp-dt'+(x===d?' on':'')+(x===TODAY_STR?' today':'')+'" data-d="'+x+'" onclick="tpDaySel(this.dataset.d)"><b>'+dm[0]+' '+dm[1]+'</b><small>วันที่ '+(i+1)+'</small>'+(n?'<i>'+n+'</i>':'')+'</button>';}).join('')
     +(hasNone?'<button type="button" role="tab" aria-selected="'+(d==='none')+'" class="tp-dt'+(d==='none'?' on':'')+'" data-d="none" onclick="tpDaySel(this.dataset.d)"><b>ไม่ระบุ</b><small>วัน</small></button>':'')+'</div>';
   var ds=d==='none'?[]:tpDayStops(t,d),am0=d==='none'?null:tpNightInfo(t,addDays(d,-1));if(am0&&am0.s&&ds.indexOf(am0.s)<0)ds=[am0.s].concat(ds);var sp=tpDaySpots(t,d),bk=d==='none'?[]:(t.book||[]).filter(function(b){return b.date===d;}),exs=d==='none'?0:(t.exp||[]).filter(function(x){return x.date===d;}).reduce(function(a,x){return a+(+x.amt||0);},0);
-  h+='<div class="tp-day-hd"><div><b>'+(d==='none'?'ที่เที่ยวที่ยังไม่ระบุวัน':ds.length?ds.map(function(s){return tpEsc(s.name);}).join(' → '):'ยังไม่มีเมืองในวันนี้')+'</b>'+(d!=='none'&&exs?'<small>ใช้จ่ายวันนี้ '+tpMoney(exs)+'</small>':'')+'</div><span class="tp-wx" id="tp-wx" aria-live="polite"></span></div>';
+  h+='<div class="tp-day-hd"><div><b>'+(d==='none'?'ที่เที่ยวที่ยังไม่ระบุวัน':ds.length?ds.map(function(s){return tpEsc(s.name);}).join(' → '):sp.length?sp.map(function(o){return o.s;}).filter(function(x,i,a){return a.indexOf(x)===i;}).map(function(s){return tpEsc(s.name);}).join(' → '):'ยังไม่มีเมืองในวันนี้')+'</b>'+(d!=='none'&&exs?'<small>ใช้จ่ายวันนี้ '+tpMoney(exs)+'</small>':'')+'</div><span class="tp-wx" id="tp-wx" aria-live="polite"></span></div>';
   h+=tpFlowHtml(t,d);
-  if(ds.length)h+='<button type="button" class="tp-btn-l tp-day-add" data-id="'+ds[ds.length-1].id+'" onclick="tpStopDlg(this.dataset.id)">+ เพิ่มที่เที่ยวใน '+tpEsc(ds[ds.length-1].name)+'</button>';
+  if(d!=='none')h+='<button type="button" class="tp-btn-d tp-day-add" data-d="'+d+'" onclick="tpDayAddDlg(this.dataset.d)">+ เพิ่มสถานที่ / กิจกรรมวันนี้</button>';
+  if(ds.length)h+='<button type="button" class="tp-btn-l tp-day-add" data-id="'+ds[ds.length-1].id+'" onclick="tpStopDlg(this.dataset.id)">แก้ที่เที่ยวใน '+tpEsc(ds[ds.length-1].name)+'</button>';
   return h+'</section>';
 }
+// ---- เพิ่มสถานที่/กิจกรรมจากแผนรายวัน (5 Dec, Dech: กดที่วันแล้วเพิ่มได้เลย ไม่ต้องเลือกวัน · ระบุช่วงเวลา + จะทำอะไร)
+var TP_SLOTS=[['เช้า','09:00','12:00'],['กลางวัน','12:00','14:00'],['บ่าย','14:00','17:00'],['เย็น','17:00','20:00'],['ค่ำ','20:00','22:00']],_tpDA=null;
+function tpDayAddDlg(d){var t=tpCur(tpLoad());if(!t)return;var st=tpStops(t),ds=tpDayStops(t,d),prev=null;
+  if(!ds.length){st.forEach(function(s){if(s.date&&s.date<=d)prev=s;});}
+  var def=(ds[ds.length-1]||prev||st[0]||{}).id||'',dm=tpDM(d);_tpDA={d:d,pick:null};
+  showModal('<div class="modal-title">เพิ่มสถานที่ / กิจกรรม · '+dm[0]+' '+dm[1]+' <button class="modal-x" onclick="closeModal()" aria-label="ปิด">×</button></div>'
+    +'<div class="fld"><label for="tpq-q">ที่ไหน</label><input id="tpq-q" placeholder="ค้นชื่อสถานที่ หรือพิมพ์ชื่อ/กิจกรรม" autocomplete="off" oninput="tpDaSearch(this.value)" onkeydown="if(event.key===\'Enter\'){event.preventDefault();var b=document.querySelector(\'#tpq-res button\');if(b)b.click();}"><div id="tpq-res" class="tp-geo-res" role="listbox"></div><div id="tpq-pk" class="tp-da-pk" hidden></div></div>'
+    +'<div class="fld"><label>ช่วงเวลา</label><div class="tp-da-sl" role="group" aria-label="ช่วงเวลา">'+TP_SLOTS.map(function(x){return '<button type="button" class="tp-da-s" data-a="'+x[1]+'" data-b="'+x[2]+'" onclick="tpDaSlot(this)">'+x[0]+'<small>'+x[1]+'–'+x[2]+'</small></button>';}).join('')+'</div>'
+    +'<div class="tp-da-tm"><input id="tpq-a" type="time" aria-label="เวลาเริ่ม"><span>–</span><input id="tpq-b" type="time" aria-label="เวลาจบ"></div></div>'
+    +'<div class="fld"><label for="tpq-n">จะทำอะไร</label><input id="tpq-n" placeholder="เช่น กินข้าวเที่ยง, ช้อปปิ้ง, ถ่ายรูปพระอาทิตย์ตก"></div>'
+    +(st.length?'<div class="fld"><label for="tpq-s">อยู่ในเมือง</label><select id="tpq-s">'+st.map(function(s){return '<option value="'+s.id+'"'+(s.id===def?' selected':'')+'>'+tpEsc(s.name)+'</option>';}).join('')+'</select><small class="tp-da-hint">เลือกสถานที่จากรายการแล้ว ระบบจะเลือกเมืองที่ใกล้ที่สุดให้</small></div>':'<p class="tp-da-hint">ยังไม่มีเมืองในทริป — ระบบจะสร้างเมืองให้จากสถานที่นี้</p>')
+    +'<button class="btn-submit" onclick="tpDaSave()">✓ เพิ่มในวันนี้</button>');
+  setTimeout(function(){var i=document.getElementById('tpq-q');if(i)i.focus();},60);}
+function tpDaSlot(b){var on=b.classList.contains('on');document.querySelectorAll('.tp-da-s').forEach(function(x){x.classList.remove('on');});if(!on){b.classList.add('on');document.getElementById('tpq-a').value=b.dataset.a;document.getElementById('tpq-b').value=b.dataset.b;}}
+var _tpDaT=null;
+function tpDaSearch(q){clearTimeout(_tpDaT);var box=document.getElementById('tpq-res');if(!box)return;if(_tpDA)_tpDA.pick=null;var pk=document.getElementById('tpq-pk');if(pk)pk.hidden=true;
+  if(String(q).trim().length<2){box.innerHTML='';return;}
+  _tpDaT=setTimeout(function(){var t=tpCur(tpLoad()),sel=document.getElementById('tpq-s'),s=t&&sel?(t.stops||[]).find(function(x){return x.id===sel.value;}):null,vb=s&&s.lat!=null?'&viewbox='+(s.lng-0.6)+','+(s.lat+0.6)+','+(s.lng+0.6)+','+(s.lat-0.6):'';
+    box.innerHTML='<div class="tp-geo-i muted">กำลังค้นหา…</div>';
+    fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&accept-language=th,en'+vb+'&q='+encodeURIComponent(q)).then(function(r){return r.json();}).then(function(a){if(!document.getElementById('tpq-res'))return;window._tpDaRes=a||[];
+      box.innerHTML='<button type="button" class="tp-geo-i" data-i="-1" onclick="tpDaPick(-1)"><b>ใช้ชื่อ “'+tpEsc(q)+'”</b><small>ไม่ปักหมุด</small></button>'+(a||[]).map(function(r,i){return '<button type="button" role="option" class="tp-geo-i" data-i="'+i+'" onclick="tpDaPick('+i+')"><b>'+tpEsc(r.name||r.display_name.split(',')[0])+'</b><small>'+tpEsc(r.display_name)+'</small></button>';}).join('');})
+      .catch(function(){box.innerHTML='<button type="button" class="tp-geo-i" onclick="tpDaPick(-1)"><b>ใช้ชื่อ “'+tpEsc(q)+'”</b><small>ค้นหาไม่ได้ตอนนี้</small></button>';});},500);}
+function tpDaPick(i){var q=document.getElementById('tpq-q'),r=i>=0?(window._tpDaRes||[])[i]:null,box=document.getElementById('tpq-res'),pk=document.getElementById('tpq-pk');
+  _tpDA.pick=r?{name:r.name||r.display_name.split(',')[0],lat:+r.lat,lng:+r.lon}:{name:(q.value||'').trim()};if(!_tpDA.pick.name)return;
+  if(box)box.innerHTML='';if(q)q.value=_tpDA.pick.name;if(pk){pk.hidden=false;pk.innerHTML=(r?'📍 ':'✎ ')+tpEsc(_tpDA.pick.name)+(r?' <small>ปักหมุดแล้ว</small>':' <small>ไม่มีหมุด</small>');}
+  if(r){var t=tpCur(tpLoad()),sel=document.getElementById('tpq-s');if(t&&sel){var best=null,bd=1e9;(t.stops||[]).forEach(function(s){if(s.lat==null)return;var dd=Math.pow(s.lat-r.lat,2)+Math.pow((s.lng-r.lon)*Math.cos(r.lat*Math.PI/180),2);if(dd<bd){bd=dd;best=s;}});if(best&&bd<0.6)sel.value=best.id;}}}
+function tpDaSave(){var q=document.getElementById('tpq-q'),nm=(q&&q.value||'').trim(),p=_tpDA&&_tpDA.pick&&_tpDA.pick.name===nm?_tpDA.pick:{name:nm};
+  if(!nm){showToast('ใส่ชื่อสถานที่หรือกิจกรรมก่อน');return;}
+  var a=document.getElementById('tpq-a').value,b=document.getElementById('tpq-b').value,note=document.getElementById('tpq-n').value.trim(),sel=document.getElementById('tpq-s'),d=_tpDA.d;
+  if(a&&b&&b<=a){showToast('เวลาจบต้องหลังเวลาเริ่ม');return;}
+  var sp={id:tpUid(),name:p.name,date:d};if(p.lat!=null){sp.lat=p.lat;sp.lng=p.lng;}if(a)sp.time=a;if(b)sp.end=b;if(note)sp.note=note;
+  closeModal();tpMut(function(t){t.stops=t.stops||[];var s=sel?t.stops.find(function(x){return x.id===sel.value;}):null;
+    if(!s){s={id:tpUid(),name:p.name,date:d,days:1,spots:[]};if(p.lat!=null){s.lat=p.lat;s.lng=p.lng;}t.stops.push(s);}
+    s.spots=s.spots||[];s.spots.push(sp);if(s.places!=null)s.places=s.spots.length;});
+  _tpDay=d;showToast('เพิ่ม “'+nm+'” ใน '+tpDM(d).join(' ')+' แล้ว');}
 function tpDaySel(d){_tpDay=d;var t=tpCur(tpLoad());var el=document.querySelector('#tp .tp-day');if(el&&t){el.outerHTML=tpDayHtml(t);tpWeather(t);}
   if(_tpMapDay&&d!=='none'){_tpMapDay=d;tpMapDayStrip();tpMapDayApply(true);}else tpDayDim();}
 function tpSpotSet(sid,id,fn){var d=tpLoad(),t=tpCur(d),s=t&&(t.stops||[]).find(function(x){return x.id===sid;}),x=s&&(s.spots||[]).find(function(y){return y.id===id;});if(!x)return;fn(x);tpStore(d);}
@@ -6718,7 +6754,7 @@ function tpFlowSpot(o,n){var x=o.x,c=TP_SOFT[(o.s.color==null?o.si:o.s.color)%TP
   return '<li class="'+(x.done?'dn':'')+'"><label class="tp-dchk"><input type="checkbox"'+(x.done?' checked':'')+' data-s="'+o.s.id+'" data-id="'+x.id+'" onchange="tpSpotDone(this.dataset.s,this.dataset.id,this.checked)" aria-label="ไปแล้ว: '+tpEsc(x.name)+'"></label>'
     +'<span class="tp-dtw"><input type="time" class="tp-dtime" value="'+tpEsc(x.time||'')+'" data-s="'+o.s.id+'" data-id="'+x.id+'" onchange="tpSpotTime(this.dataset.s,this.dataset.id,this.value)" aria-label="เวลาเริ่ม '+tpEsc(x.name)+'">'
     +'<input type="time" class="tp-dtime" value="'+tpEsc(x.end||'')+'" data-s="'+o.s.id+'" data-id="'+x.id+'" onchange="tpSpotTime(this.dataset.s,this.dataset.id,this.value,\'end\')" aria-label="เวลาจบ '+tpEsc(x.name)+'"></span>'
-    +'<span class="tp-dname"><i style="background:'+c+'">'+(n?'<em>'+n+'</em>':'')+'</i>'+tpEsc(x.name)+'<small>'+tpEsc(o.s.name)+(x.time&&x.end?' · '+tpDur(x.time,x.end):'')+'</small></span>'
+    +'<span class="tp-dname"><i style="background:'+c+'">'+(n?'<em>'+n+'</em>':'')+'</i>'+tpEsc(x.name)+'<small>'+tpEsc(o.s.name)+(x.time&&x.end?' · '+tpDur(x.time,x.end):'')+(x.note?' · '+tpEsc(x.note):'')+'</small></span>'
     +(x.lat!=null?'<a class="tp-nav" href="https://www.google.com/maps/dir/?api=1&amp;destination='+x.lat+','+x.lng+'" target="_blank" rel="noopener" aria-label="นำทางไป '+tpEsc(x.name)+'">นำทาง</a>':'')+'</li>';}
 function tpDur(a,b){var m=(+b.slice(0,2)*60+ +b.slice(3,5))-(+a.slice(0,2)*60+ +a.slice(3,5));if(!(m>0))return '';var h=Math.floor(m/60),r=m%60;return (h?h+' ชม.':'')+(r?(h?' ':'')+r+' นาที':'');}
 // กล่องสรุปในหน้าต่างเมือง: นอนกี่คืน · เช็กเอาต์วันไหน · ไปต่อที่ไหน

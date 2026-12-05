@@ -126,3 +126,7 @@ Trip tab `tp*`: map, stops/spots/hotels, expenses, bookings + AI reader, day flo
 ### Arrival time for bookings (5 Dec 2026)
 - Booking dialog (non-hotel) has "เวลาออก" + "เวลาถึง" (`tpb-a` → `b.arr`; `b.arrD` if AI import says a different arrival date). Old bookings: `tpBkArr(b)` falls back to parsing "ถึง … HH:MM" from the note.
 - Shown as "08:45 → 10:20" in the booking list and text export (`tpBkTimes`), and "· ถึง 10:20" in the day plan + print view. AI import (`tpAi…`) stores `endTime` of flights/trains into `arr`.
+
+### Add place/activity straight from the day plan (5 Dec 2026)
+- Day plan (`tpDayHtml`) has "+ เพิ่มสถานที่ / กิจกรรมวันนี้" → `tpDayAddDlg(d)`: search (Nominatim, biased to the selected city) or plain name, time slot chips `TP_SLOTS` (เช้า/กลางวัน/บ่าย/เย็น/ค่ำ) or custom start–end, "จะทำอะไร" → `spot.note`, city select (default = city of that day / last city before it; picking a search result auto-selects the nearest city). Saves `{name,date:d,lat?,lng?,time?,end?,note?}` into that stop's `spots` (`tpDaSave`); creates a stop if the trip has none.
+- Old button became "แก้ที่เที่ยวใน <city>" (opens stop dialog). Spot rows show `note`; day header lists cities from that day's spots when no stop covers the day.
