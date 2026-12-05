@@ -3507,7 +3507,7 @@ function woReady(ref){var f=woFb(ref),sl=f.sl,parts=[],out={},cl=function(x){ret
   var Sr=woStat(function(x){return x.hr;},ref);if(f.hr!=null&&Sr){var zr=(f.hr-Sr.m)/Sr.sd,q=cl(0.6-zr*0.25);parts.push([q,0.20]);out.rhr={v:f.hr,b:Sr.m,d:f.hr-Sr.m,w:zr>=1.5?'สูงกว่าปกติ':zr>=0.5?'สูงเล็กน้อย':zr<=-0.5?'ดีกว่าปกติ':'ปกติ',p:q};}
   try{var o=woLoad(),yd=addDays(ref,-1),ym=woMinOf(o,yd),am=[];for(var t=2;t<=29;t++){var mm=woMinOf(o,addDays(ref,-t));if(mm)am.push(mm);}
     if(am.length>=5){var ra=ym/Math.max(10,woAvg(am)),lq=cl(ra<=1.2?0.85+(1.2-ra)*0.1:0.85-(ra-1.2)*0.45);parts.push([lq,0.15]);out.load={v:ym,b:woAvg(am),r:ra,w:ra>1.8?'เมื่อวานหนักมาก':ra>1.3?'เมื่อวานหนักกว่าปกติ':ra<0.4?'เมื่อวานพักเยอะ':'ปกติ',p:lq};}}catch(e){}
-  if(!parts.length)return null;var ws=parts.reduce(function(a,x){return a+x[1];},0),lg=parts.reduce(function(a,x){return a+Math.log(x[0])*x[1];},0)/ws;
+  if(!out.sleep&&!out.hrv&&!out.rhr)return null;var ws=parts.reduce(function(a,x){return a+x[1];},0),lg=parts.reduce(function(a,x){return a+Math.log(x[0])*x[1];},0)/ws;
   out.score=Math.max(1,Math.min(100,Math.round(100*Math.pow(Math.exp(lg),1.35))));
   out.label=out.score>=65?'พร้อมเต็มที่':out.score>=30?'พร้อมปานกลาง':'ควรพักฟื้น';
   out.tip=out.score>=65?'วันนี้ออกหนักได้ 30–45 นาที':out.score>=30?'วันนี้เหมาะ เบา–กลาง 20–30 นาที':'วันนี้เดินเบา ๆ / ยืดเหยียด 10–20 นาที แล้วนอนให้พอ';out.lv=out.score>=65?3:out.score>=30?2:1;return out;}
