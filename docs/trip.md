@@ -133,3 +133,4 @@ Trip tab `tp*`: map, stops/spots/hotels, expenses, bookings + AI reader, day flo
 - Day tabs (day plan, map day strip, print, panorama) show the Thai weekday: `tpWd(d)` → "ศุกร์ · วันที่ 1" (Sat/Sun red) — 5 Dec 2026.
 - 5 Dec 2026: Trip dialogs use minimal line icons — `TP_SVG` (emoji → SVG path) + `tpIco(emoji,size,stroke)`; stop icons are still stored as the emoji (`s.icon`) but drawn as SVG on stop cards and in the picker; pin/moon/luggage/hotel in the stop dialog likewise.
 - Stop dialog dates: "วันที่ถึง" + "อยู่ถึงวันที่ (คืนสุดท้าย)" `tps-e` + "กี่คืน" kept in sync by `tpStaySync` (last night = arrive + nights − 1; checkout next morning). Saved value is still `stop.days`.
+- Stop cards: date column shows the stay range ("20–25 / ธ.ค.", or "30 ธ.ค. ถึง 2 ม.ค." across months); the right-hand date was removed; footer "N คืน" with line icons (5 Dec 2026).
