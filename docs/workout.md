@@ -138,3 +138,7 @@ Workout `wo*` and the separate GAS project "KHUMTONE Health" (`gas/health-sync.g
 - `woFatOffset(B)`: pairs each Evolt scan with the nearest scale fat reading ≤10 days away; offset = median(Evolt − scale) (median resists outliers like 17 Aug +3.5). With 4 pairs on 5 Dec → +1.9%. Recomputed automatically when scans/readings change.
 - `woBodyCard`: fat series = scale + offset (toggle `_woFA`, localStorage `wo_fadj`); `woDualSvg(...,opt)` draws raw scale line faint dashed (`opt.raw`), Evolt diamonds (`opt.ev`), and a dashed least-squares trend of the visible fat series (`opt.trend`, `woLinFit`). Stats show adjusted fat with "ดิบ x" under it.
 - `woFatTrend`: 90-day regression of adjusted fat % and fat mass (kg/month) + ETA to Evolt fat-mass upper range (latest `rg.fm[1]`, 13.3 kg); link opens `woFadjInfo()` modal listing pairs + use adjusted/raw.
+
+### Timeline items clickable (5 Dec 2026)
+- `woTimeline` collects detail payloads in `_woTlD` (sleep / wake / ex); item boxes get `.clk` + › and call `woTlOpen(i)`.
+- `woTlOpen`: sleep → total, start–end, stage bar + 4 stage boxes (% vs normal), rows vs 30-day average (`woTlAvg`, `woTlRow`), fall-asleep, efficiency; wake → RHR, HRV, SpO2 (range), breathing, skin temp Δ (`f.temp.dv`), deep-sleep HR vs 30-day avg; exercise → start–end (`woAddMin`), minutes, kcal, kcal/min, distance, pace/speed, steps, avg HR, compared with same-name logs in the previous 60 days. `woExtLogs` now keeps Fitbit `steps`/`hr`.
