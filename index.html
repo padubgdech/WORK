@@ -658,7 +658,7 @@ div.note-card{cursor:text}div.note-card:hover{transform:none}
 .woe{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:stretch}
 .woe-s4{grid-column:1/-1}
 .woi-sum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}.woi-sum>div{background:#faf9fc;border-radius:12px;padding:7px 9px;min-width:0}.woi-sum span{display:block;font-size:10.5px;color:#8a879a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.woi-sum b{font-size:16px}.woi-sum small{font-size:10px;color:#8a879a;margin-left:3px}
-.woi-cal .c{position:relative}.woi-cal .c .ok{position:absolute;top:3px;right:5px;font-style:normal;font-size:10px;line-height:1}.woi-cal .c.td{background:#fff;outline:2px dashed #6A2BF0;outline-offset:-2px}.woi-cal .c.td em{font-style:normal;font-size:8.5px;color:#6A2BF0}
+.woi-cal .c{position:relative}.woi-cal .c .ok{position:absolute;top:4px;left:5px;font-style:normal;line-height:0}.woi-cal .c small u{text-decoration:none;font-size:8.5px;font-weight:500;opacity:.85}@media(max-width:760px){.woi-cal .c .ok{top:3px;left:3px}.woi-cal .c .ok svg{width:9px;height:9px}}.woi-cal .c.td{background:#fff;outline:2px dashed #6A2BF0;outline-offset:-2px}.woi-cal .c.td em{font-style:normal;font-size:8.5px;color:#6A2BF0}
 .woi-leg i.tdk{background:#fff;outline:2px dashed #6A2BF0;outline-offset:-2px}.woi-leg span{white-space:nowrap}
 .woi-wkw{margin-top:12px;padding-top:12px;border-top:1px dashed #ebe8f2}.woi-wk{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;height:100px}.woi-wk>div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:10px;color:#6d6984;min-width:0}.woi-wk b{font-size:10.5px;color:#17151f;white-space:nowrap}.woi-wk i{display:block;width:70%;border-radius:6px 6px 2px 2px;margin:2px 0}
 @media(max-width:760px){.woi-sum{grid-template-columns:1fr 1fr}}
@@ -3875,18 +3875,19 @@ function woCalendar(o,end){var m=_woCalM,C=WO_CALM[m],M=WO_MX[m],n=Math.max(28,M
   var cum=m==='steps'||m==='min',part=function(d){return d===TODAY_STR&&cum;},have=[];vals.forEach(function(v,i){if(v!=null&&!part(days[i]))have.push(v);});var av=woAvg(have);
   var GL={sleep:[7,'ครบ 7 ชม.'],steps:[g.steps||8000,'ถึงเป้า '+woNum(g.steps||8000)],min:[g.min||30,'ถึงเป้า '+(g.min||30)+' นาที'],hrv:[null,'ไม่ต่ำกว่าปกติ'],rhr:[null,'ไม่สูงกว่าปกติ']}[m];
   var ok=function(v){if(v==null||av==null)return false;return m==='hrv'?v>=av*0.97:m==='rhr'?v<=av+1:v>=GL[0];};
+  var CU={sleep:function(v){return woHM(v*60)+'<u> ชม.</u>';},steps:function(v){return (v>=10000?(v/1000).toFixed(1)+'k':woNum(Math.round(v)))+'<u> ก้าว</u>';},min:function(v){return v>=60?(v/60).toFixed(1)+'<u> ชม.</u>':Math.round(v)+'<u> นาที</u>';},hrv:function(v){return Math.round(v)+'<u> ms</u>';},rhr:function(v){return Math.round(v)+'<u> bpm</u>';}}[m],CI={sleep:'sleep',steps:'steps',min:'run',hrv:'hrv',rhr:'heart'}[m];
   var col={sleep:'75,59,201',steps:'31,157,85',min:'106,43,240',hrv:'14,143,143',rhr:'224,71,91'}[m],inv=m==='rhr';
   var mn=Math.min.apply(0,have.length?have:[0]),mx=Math.max.apply(0,have.length?have:[1]);if(m==='steps'||m==='min')mn=0;
   var shade=function(v){var t=mx>mn?(v-mn)/(mx-mn):1;if(inv)t=1-t;return Math.max(0,Math.min(1,t));};
   var first=days[0],pad=(new Date(first+'T00:00:00+07:00').getDay()+6)%7,h='<div class="woi-cal">'+['จ','อ','พ','พฤ','ศ','ส','อา'].map(function(d){return '<span class="dh">'+d+'</span>';}).join('');
   for(var i=0;i<pad;i++)h+='<span></span>';
   days.forEach(function(d,i){var v=vals[i],dn=+d.slice(8),lab=dn===1?'1 '+fmtShort(d).split(' ')[1]:dn,tip=fmtShort(d)+': '+(v==null?'ไม่มีข้อมูล':M.fmt(v)+' '+M.u);
-    if(d===TODAY_STR){h+='<span class="c td" title="'+tip+' (วันนี้ยังไม่จบ)">'+lab+'<small>'+(v==null?'—':C.f(v))+'</small><em>วันนี้</em></span>';return;}
+    if(d===TODAY_STR){h+='<span class="c td" title="'+tip+' (วันนี้ยังไม่จบ)">'+lab+'<small>'+(v==null?'—':CU(v))+'</small><em>วันนี้</em></span>';return;}
     if(v==null){h+='<span class="c na" title="'+tip+'">'+lab+'<small>—</small></span>';return;}
     var t=shade(v),fc=t>0.55?'#fff':'#17151f';
-    h+='<span class="c" style="background:rgba('+col+','+(0.12+t*0.78).toFixed(2)+');color:'+fc+'" title="'+tip+(ok(v)?' ✓':'')+'">'+lab+'<small>'+C.f(v)+'</small>'+(ok(v)?'<i class="ok" aria-label="ถึงเป้า">✓</i>':'')+'</span>';});
+    h+='<span class="c" style="background:rgba('+col+','+(0.12+t*0.78).toFixed(2)+');color:'+fc+'" title="'+tip+(ok(v)?' ✓':'')+'">'+(ok(v)?'<i class="ok" aria-label="ถึงเป้า">'+woI(CI,12,2.3)+'</i>':'')+lab+'<small>'+CU(v)+'</small></span>';});
   h+='</div>';
-  var leg='<div class="woi-leg"><span>'+(inv?'สูง':'น้อย')+'</span>'+[.15,.35,.55,.75,.9].map(function(a){return '<i style="background:rgba('+col+','+a+')"></i>';}).join('')+'<span>'+(inv?'ต่ำ (ดี)':'มาก')+'</span><span>✓ = '+GL[1]+'</span><span><i style="background:#f4f3f8"></i>ไม่มีข้อมูล</span><span><i class="tdk"></i>วันนี้</span></div>';
+  var leg='<div class="woi-leg"><span>'+(inv?'สูง':'น้อย')+'</span>'+[.15,.35,.55,.75,.9].map(function(a){return '<i style="background:rgba('+col+','+a+')"></i>';}).join('')+'<span>'+(inv?'ต่ำ (ดี)':'มาก')+'</span><span style="display:inline-flex;align-items:center;gap:4px;color:rgb('+col+')">'+woI(CI,12,2.3)+'<b style="color:#6d6984;font-weight:500">= '+GL[1]+'</b></span><span><i style="background:#f4f3f8"></i>ไม่มีข้อมูล</span><span><i class="tdk"></i>วันนี้</span></div>';
   // สรุปด้านบน
   var hit=0,best=0,bs=-1,run=0,rs=0,miss=0;days.forEach(function(d,i){var v=vals[i];if(part(d))return;if(v==null){miss++;run=0;return;}if(ok(v)){hit++;if(!run)rs=i;run++;if(run>best){best=run;bs=rs;}}else run=0;});
   var sm=function(l,v,u){return '<div><span>'+l+'</span><b>'+v+'</b><small>'+u+'</small></div>';};

@@ -97,3 +97,7 @@ Workout `wo*` and the separate GAS project "KHUMTONE Health" (`gas/health-sync.g
 - **Calendar mockup A (5 Dec 2026)** — `woCalendar` rewritten: one colour per metric shaded light→dark by value (rhr inverted: darker = lower = better),
   ✓ when the day meets the goal (sleep 7 h, steps/min from `o.goal`, HRV ≥97% of avg, RHR ≤ avg+1), today = dashed outline (not judged),
   summary `.woi-sum` (avg/day, goal days, best streak, missing days) and weekday average bars `.woi-wk` (Mon–Sun) with a best/worst tip.
+
+### Calendar units + category badge (mockup B, 5 Dec 2026)
+- `woCalendar`: cell values use short units via `CU` (ชม./ก้าว with k ≥10k/นาที→ชม. ≥60/ms/bpm, units in `<u>` smaller).
+- Goal days show the metric's category icon (`CI`: sleep/steps/run/hrv/heart via `woI`) top-left in `.ok` instead of ✓; legend shows icon = goal. Mobile: icon 9px.
