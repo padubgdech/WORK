@@ -122,3 +122,7 @@ Trip tab `tp*`: map, stops/spots/hotels, expenses, bookings + AI reader, day flo
   `tpAiSum`) → `tpAiSave` (bookings + hotel check-out booking, expenses with THB/oa/oc, sets `stop.hotel` + Nominatim geocode `tpAiGeo`, dedupe by
   title+date+code, image uploaded to Drive = booking link). Rudy chat: chip / 📷 button / paste image → `rcAiFiles` → history item `{ai:{items}}`
   (`rcAiHtml`, บันทึกทั้งหมด / แก้ก่อน → modal). Without the GAS file the reader says it must be installed first. Test: test_ai.py. Test: test_sug.py (Leaflet, mocks askRudy/wiki/overpass/reverse), test_sug_ml.py (MapLibre).
+
+### Arrival time for bookings (5 Dec 2026)
+- Booking dialog (non-hotel) has "เวลาออก" + "เวลาถึง" (`tpb-a` → `b.arr`; `b.arrD` if AI import says a different arrival date). Old bookings: `tpBkArr(b)` falls back to parsing "ถึง … HH:MM" from the note.
+- Shown as "08:45 → 10:20" in the booking list and text export (`tpBkTimes`), and "· ถึง 10:20" in the day plan + print view. AI import (`tpAi…`) stores `endTime` of flights/trains into `arr`.

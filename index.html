@@ -6701,7 +6701,7 @@ function tpFlowHtml(t,d){
     rows.push('<li class="tp-fl am'+(f.same?' same':'')+'">'+tpStayBtn(f.am,'<span class="tp-fl-k">เช้า</span>'+(f.same?'🏨 ออกจากที่พัก <b>'+tpEsc(f.am.name)+'</b>':'🧳 เช็กเอาต์ <b>'+tpEsc(f.am.name)+'</b>'+(ct?' <small>'+tpEsc(ct)+'</small>':'')+(f.am.s?' <small>· '+tpEsc(f.am.s.name)+'</small>':'')))+'</li>');}
   var nsp=0;
   f.items.forEach(function(it){
-    if(it.k==='bk'){var b=it.b,k=TP_BOOK.find(function(q){return q[0]===b.type;})||TP_BOOK[6];rows.push('<li class="tp-fl bk"><button type="button" data-id="'+b.id+'" onclick="tpBookDlg(this.dataset.id)">'+(b.time?'<span class="tp-fl-k">'+tpEsc(b.time)+'</span>':'')+k[1]+' '+tpEsc(b.title||k[2])+(b.code?' · '+tpEsc(b.code):'')+'</button></li>');return;}
+    if(it.k==='bk'){var b=it.b,k=TP_BOOK.find(function(q){return q[0]===b.type;})||TP_BOOK[6];rows.push('<li class="tp-fl bk"><button type="button" data-id="'+b.id+'" onclick="tpBookDlg(this.dataset.id)">'+(b.time?'<span class="tp-fl-k">'+tpEsc(b.time)+'</span>':'')+k[1]+' '+tpEsc(b.title||k[2])+(tpBkArr(b)?' · ถึง '+tpEsc(tpBkArr(b)):'')+(b.code?' · '+tpEsc(b.code):'')+'</button></li>');return;}
     var o=it.o;if(last&&o.s.id!==last)rows.push('<li class="tp-fl mv"><span>➜ เดินทางไป <b>'+tpEsc(o.s.name)+'</b></span></li>');last=o.s.id;
     rows.push(tpFlowSpot(o,++nsp));
   });
@@ -6804,18 +6804,21 @@ function tpBookHtml(t){
   var bk=(t.book||[]).slice().sort(function(a,b){return ((a.date||'9')+(a.time||''))<((b.date||'9')+(b.time||''))?-1:1;});
   return '<section class="tp-card tp-book" aria-label="การจองและเอกสาร"><div class="tp-card-h">การจอง & เอกสาร<span class="tp-cnt">'+bk.length+'</span><button type="button" class="tp-btn-d tpa-btn" style="margin-left:auto" onclick="tpAiDlg()">📷 อ่านใบจอง</button><button type="button" class="tp-btn-l" onclick="tpBookDlg()">+ เพิ่ม</button></div>'
     +(bk.length?'<ul class="tp-bkl">'+bk.map(function(b){var k=TP_BOOK.find(function(q){return q[0]===b.type;})||TP_BOOK[6];
-      return '<li><button type="button" class="tp-bk-m" data-id="'+b.id+'" onclick="tpBookDlg(this.dataset.id)"><span class="tp-bk-ic" aria-hidden="true">'+k[1]+'</span><span class="tp-bk-t"><b>'+tpEsc(b.title||k[2])+'</b><small>'+(b.type==='hotel'&&tpBkEnd(t,b)?tpEsc(tpRangeLbl(b.date,tpBkEnd(t,b))):b.date?tpExpDayLabel(t,b.date):'ไม่ระบุวัน')+(b.time?' · '+tpEsc(b.time):'')+(b.note?' · '+tpEsc(b.note.slice(0,40)):'')+'</small></span></button>'+(function(){var ex=tpBkIsCo(b)?null:tpBkExp(t,b);return ex?'<button type="button" class="tp-bk-pr" data-id="'+ex.id+'" onclick="tpExpEdit(this.dataset.id)" title="เปิดค่าใช้จ่าย">'+tpMoney(ex.amt)+'</button>':'';})()
+      return '<li><button type="button" class="tp-bk-m" data-id="'+b.id+'" onclick="tpBookDlg(this.dataset.id)"><span class="tp-bk-ic" aria-hidden="true">'+k[1]+'</span><span class="tp-bk-t"><b>'+tpEsc(b.title||k[2])+'</b><small>'+(b.type==='hotel'&&tpBkEnd(t,b)?tpEsc(tpRangeLbl(b.date,tpBkEnd(t,b))):b.date?tpExpDayLabel(t,b.date):'ไม่ระบุวัน')+(tpBkTimes(b)?' · '+tpEsc(tpBkTimes(b)):'')+(b.note?' · '+tpEsc(b.note.slice(0,40)):'')+'</small></span></button>'+(function(){var ex=tpBkIsCo(b)?null:tpBkExp(t,b);return ex?'<button type="button" class="tp-bk-pr" data-id="'+ex.id+'" onclick="tpExpEdit(this.dataset.id)" title="เปิดค่าใช้จ่าย">'+tpMoney(ex.amt)+'</button>':'';})()
         +(b.code?'<button type="button" class="tp-bk-code" data-c="'+tpEsc(b.code)+'" onclick="tpCopy(this.dataset.c,\'คัดลอกรหัสแล้ว\')" title="คัดลอกรหัสจอง">'+tpEsc(b.code)+'</button>':'')
         +(b.link?'<a class="tp-bk-ln" href="'+tpEsc(b.link)+'" target="_blank" rel="noopener" aria-label="เปิดลิงก์ '+tpEsc(b.title||'')+'">↗</a>':'')+'</li>';}).join('')+'</ul>'
       :'<div class="tp-none">เก็บเที่ยวบิน ที่พัก รหัสจอง ลิงก์ใบจองไว้ที่นี่ — กด “📷 อ่านใบจอง” แล้วส่งรูปที่แคป Rudy จะกรอกให้</div>')+'</section>';
 }
+// เวลาถึง (เที่ยวบิน/รถไฟ/รถบัส ฯลฯ) — 5 Dec: b.arr (HH:MM) + b.arrD (ถ้าถึงคนละวัน) · ของเก่าดึงจากหมายเหตุ "ถึง … 10:20"
+function tpBkArr(b){if(!b||b.type==='hotel')return '';if(b.arr)return b.arr;var m=String(b.note||'').match(/ถึง[^·\n]*?(\d{1,2}:\d{2})/);return m?(m[1].length===4?'0'+m[1]:m[1]):'';}
+function tpBkTimes(b){var a=tpBkArr(b);return b.time?(b.time+(a?' → '+a:'')):(a?'ถึง '+a:'');}
 function tpBookDlg(id){
   var t=tpCur(tpLoad());if(!t)return;var b=id?(t.book||[]).find(function(x){return x.id===id;}):null,days=tpExpDays(t);
   var isH=b?b.type==='hotel':false,bex=b?tpBkExp(t,b):null;
   showModal('<div class="modal-title">'+(b?'แก้การจอง':'เพิ่มการจอง / เอกสาร')+' <button class="modal-x" onclick="closeModal()" aria-label="ปิด">×</button></div>'
     +'<div class="fld"><label>ประเภท</label><div class="tp-bk-types" role="group" aria-label="ประเภท">'+TP_BOOK.map(function(k,i){var on=b?b.type===k[0]:i===0;return '<button type="button" class="tp-bk-ty'+(on?' on':'')+'" aria-pressed="'+on+'" data-k="'+k[0]+'" onclick="document.querySelectorAll(\'.tp-bk-ty\').forEach(function(x){x.classList.remove(\'on\');x.setAttribute(\'aria-pressed\',\'false\')});this.classList.add(\'on\');this.setAttribute(\'aria-pressed\',\'true\');var hw=document.getElementById(\'tpb-hw\');if(hw)hw.hidden=this.dataset.k!==\'hotel\';var dw=document.getElementById(\'tpb-dw\');if(dw)dw.hidden=this.dataset.k===\'hotel\'">'+k[1]+' '+k[2]+'</button>';}).join('')+'</div></div>'
     +'<div class="fld"><label for="tpb-t">ชื่อ</label><input id="tpb-t" value="'+tpEsc(b?b.title:'')+'" placeholder="เช่น TG634 BKK→TPE, โรงแรมใกล้ MRT Ximen"></div>'
-    +'<div id="tpb-dw"'+(isH?' hidden':'')+'><div style="display:flex;gap:10px"><div class="fld" style="flex:1"><label for="tpb-d">วัน</label><input id="tpb-d" type="date" value="'+(b&&b.date||'')+'"'+(days.length?' min="'+addDays(days[0],-60)+'"':'')+'></div><div class="fld" style="width:120px"><label for="tpb-h">เวลา</label><input id="tpb-h" type="time" value="'+tpEsc(b&&b.time||'')+'"></div></div></div>'
+    +'<div id="tpb-dw"'+(isH?' hidden':'')+'><div style="display:flex;gap:10px;flex-wrap:wrap"><div class="fld" style="flex:1"><label for="tpb-d">วัน</label><input id="tpb-d" type="date" value="'+(b&&b.date||'')+'"'+(days.length?' min="'+addDays(days[0],-60)+'"':'')+'></div><div class="fld" style="width:110px"><label for="tpb-h">เวลาออก</label><input id="tpb-h" type="time" value="'+tpEsc(b&&b.time||'')+'"></div><div class="fld" style="width:110px"><label for="tpb-a">เวลาถึง</label><input id="tpb-a" type="time" value="'+tpEsc(tpBkArr(b))+'"></div></div></div>'
     +tpStayFields('tpb',b&&b.date,b?tpBkEnd(t,b):'',!isH)
     +(function(){var ex=b?tpBkExp(t,b):null,val=ex?(ex.oc?ex.oa:ex.amt):'';return '<div style="display:flex;gap:10px"><div class="fld" style="flex:1"><label for="tpb-p">ราคา (ใส่เองได้ — จะลงในค่าใช้จ่าย)</label><input id="tpb-p" type="number" inputmode="decimal" min="0" step="any" value="'+(val||'')+'" placeholder="เช่น ราคาห้องพักทั้งหมด"></div>'
       +(t.cur?'<div class="fld" style="width:100px"><label for="tpb-u">สกุล</label><select id="tpb-u"><option value="THB">บาท</option><option value="'+t.cur+'"'+(ex&&ex.oc?' selected':'')+'>'+t.cur+'</option></select></div>':'')+'</div>';})()
@@ -6868,10 +6871,11 @@ function tpBkPendSave(f){
   tpMut(function(t){var b=(t.book||[]).find(function(x){return x.id===id;});if(b)tpBkSetPrice(t,b,a,c);});showToast('✓ ลงค่าใช้จ่ายแล้ว');
 }
 function tpBkNoPrice(id){tpMut(function(t){var b=(t.book||[]).find(function(x){return x.id===id;});if(b)b.noPrice=true;});}
+function v_arr(){var e=document.getElementById('tpb-a');return e?e.value:'';}
 function tpBookSave(id){
   var ty=document.querySelector('.tp-bk-ty.on'),ln=document.getElementById('tpb-l').value.trim();
   if(ln&&!/^https?:\/\//i.test(ln))ln='https://'+ln;
-  var v={type:ty?ty.dataset.k:'other',title:document.getElementById('tpb-t').value.trim(),date:document.getElementById('tpb-d').value,time:document.getElementById('tpb-h').value,code:document.getElementById('tpb-c').value.trim(),link:ln,note:document.getElementById('tpb-n').value.trim()};
+  var v={type:ty?ty.dataset.k:'other',title:document.getElementById('tpb-t').value.trim(),date:document.getElementById('tpb-d').value,time:document.getElementById('tpb-h').value,arr:v_arr(),code:document.getElementById('tpb-c').value.trim(),link:ln,note:document.getElementById('tpb-n').value.trim()};
   if(v.type==='hotel'){var hi=document.getElementById('tpb-in').value,ho=document.getElementById('tpb-out').value;if(hi&&ho&&ho<=hi){showToast('เช็กเอาต์ต้องหลังวันเช็กอิน');return;}v.date=hi||v.date;v.end=ho||'';}
   if(!v.title&&!v.code){showToast('ใส่ชื่อหรือรหัสจองก่อน');return;}
   var pr=parseFloat((document.getElementById('tpb-p')||{}).value),pu=(document.getElementById('tpb-u')||{}).value||'THB';
@@ -6944,7 +6948,7 @@ function tpPrintPage(t,d,i,N){
   var row=function(tm,cls,body){return '<div class="tp-pr-r '+cls+'"><div class="tm">'+tm+'</div><div class="ln"><i></i></div><div class="bd">'+body+'</div></div>';};
   if(f.am){var b=f.am.b,co=b&&tpBkCoOf(t,b),ct=b?(b.endTime||(co&&co.time)||''):'';rows+=row(ct||'เช้า','am',(f.same?'🏨 ออกจากที่พัก ':'🧳 เช็กเอาต์ ')+'<b>'+tpEsc(f.am.name)+'</b>');if(f.am.lat!=null)pts.push({lat:f.am.lat,lng:f.am.lng,k:'ht'});}
   f.items.forEach(function(it){
-    if(it.k==='bk'){var b=it.b,bt=TP_BOOK.find(function(q){return q[0]===b.type;})||TP_BOOK[6];rows+=row(b.time?tpEsc(b.time):'','bk','<b>'+bt[1]+' '+tpEsc(b.title||bt[2])+'</b>'+(_tpPr.bk&&(b.code||b.note)?'<small>'+(b.code?'รหัส '+tpEsc(b.code):'')+(b.code&&b.note?' · ':'')+tpEsc(b.note||'')+'</small>':''));return;}
+    if(it.k==='bk'){var b=it.b,bt=TP_BOOK.find(function(q){return q[0]===b.type;})||TP_BOOK[6];rows+=row(b.time?tpEsc(b.time):'','bk','<b>'+bt[1]+' '+tpEsc(b.title||bt[2])+(tpBkArr(b)?' · ถึง '+tpEsc(tpBkArr(b)):'')+'</b>'+(_tpPr.bk&&(b.code||b.note)?'<small>'+(b.code?'รหัส '+tpEsc(b.code):'')+(b.code&&b.note?' · ':'')+tpEsc(b.note||'')+'</small>':''));return;}
     var o=it.o,x=o.x,c=TP_SOFT[(o.s.color==null?o.si:o.s.color)%TP_SOFT.length][1];
     if(last&&o.s.id!==last)rows+='<div class="tp-pr-mv">➜ เดินทางไป '+tpEsc(o.s.name)+'</div>';last=o.s.id;k++;
     if(x.lat!=null)pts.push({lat:x.lat,lng:x.lng,k:'sp',n:k,c:c});
@@ -6989,7 +6993,7 @@ function tpPrintBoot(){
 function tpPlanText(t){
   var L=['✈️ '+t.name];if(t.start)L.push('📅 '+tpDM(t.start).join(' ')+(t.end&&t.end!==t.start?' – '+tpDM(t.end).join(' '):''));
   var bk=(t.book||[]).slice().sort(function(a,b){return ((a.date||'9')+(a.time||''))<((b.date||'9')+(b.time||''))?-1:1;});
-  if(bk.length){L.push('','📌 การจอง');bk.forEach(function(b){var k=TP_BOOK.find(function(q){return q[0]===b.type;})||TP_BOOK[6];L.push('• '+k[1]+' '+(b.title||k[2])+(b.date?' · '+tpDM(b.date).join(' '):'')+(b.time?' '+b.time:'')+(b.code?' · รหัส '+b.code:''));});}
+  if(bk.length){L.push('','📌 การจอง');bk.forEach(function(b){var k=TP_BOOK.find(function(q){return q[0]===b.type;})||TP_BOOK[6];L.push('• '+k[1]+' '+(b.title||k[2])+(b.date?' · '+tpDM(b.date).join(' '):'')+(tpBkTimes(b)?' '+tpBkTimes(b):'')+(b.code?' · รหัส '+b.code:''));});}
   tpExpDays(t).forEach(function(d,i){
     var ds=tpDayStops(t,d),sp=tpDaySpots(t,d);if(!sp.length&&!tpHotelOf(t,d).length)return;
     L.push('','วันที่ '+(i+1)+' ('+tpDM(d).join(' ')+')'+(ds.length?' · '+ds.map(function(s){return s.name;}).join(' → '):''));
@@ -7349,7 +7353,7 @@ function tpAiSave(quiet){
       if(dup(x)){nB--;return;} // อ่านรูปเดิมซ้ำ → ไม่ลงซ้ำ
       var nt=[x.from&&x.to?x.from+' → '+x.to:'',x.endDate&&x.type!=='hotel'?'ถึง '+tpDM(x.endDate).join(' ')+(x.endTime?' '+x.endTime:''):'',x.type==='hotel'&&x.endDate?'เช็กเอาต์ '+tpDM(x.endDate).join(' ')+(x.endTime?' '+x.endTime:''):'',x.people?x.people+' คน':'',x.address,x.note].filter(String).join(' · ');
       var bid=tpUid(),nb={id:bid,type:x.type,title:x.title||(TP_BOOK.find(function(k){return k[0]===x.type;})||TP_BOOK[6])[2],date:x.date,time:x.time,code:x.code,link:imgUrl[x.img]||'',note:nt,ai:1};
-      if(x.type==='hotel'&&x.endDate&&x.endDate>(x.date||'')){nb.end=x.endDate;if(x.endTime)nb.endTime=x.endTime;}t.book.push(nb);nB++;
+      if(x.type==='hotel'&&x.endDate&&x.endDate>(x.date||'')){nb.end=x.endDate;if(x.endTime)nb.endTime=x.endTime;}if(x.type!=='hotel'&&x.endTime){nb.arr=x.endTime;if(x.endDate&&x.endDate!==x.date)nb.arrD=x.endDate;}t.book.push(nb);nB++;
       var thb=+x.thb||0;
       if(x.doExp&&thb>0){var o={id:tpUid(),bk:bid,cat:TP_AI_CAT[x.type]||'other',who:t.lastWho||'',amt:thb,note:x.title||'',at:Date.now(),date:t.start&&TODAY_STR<t.start?'pre':(tpExpDays(t).indexOf(TODAY_STR)>=0?TODAY_STR:'')};
         if(x.price&&x.cur&&x.cur!=='THB'){o.oa=x.price;o.oc=x.cur;}if(!o.date)delete o.date;t.exp.push(o);nE++;}
