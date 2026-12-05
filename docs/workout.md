@@ -108,3 +108,4 @@ Workout `wo*` and the separate GAS project "KHUMTONE Health" (`gas/health-sync.g
 - Needs ≥4 days in both groups; others go in a collapsed `<details>` "ยังเทียบไม่ได้" with counts. Sorted by relative effect, "≈" last.
 - Layout: grid rows; container query (`.woi-crs` ≤600px, i.e. the half-width card and mobile) stacks values under the name.
 - Grouped by condition (5 Dec): rows grouped under a header per "ถ้าวันนั้น…" (`.woi-crg`/`.woi-crgh` with ▲ ดีขึ้น n / ▼ แย่ลง n summary pills); rows show only the outcome. Group order = order of its strongest row.
+- Outcome rows carry a small metric icon (sleep/hrv/heart/steps/run by kind via `oi`).
