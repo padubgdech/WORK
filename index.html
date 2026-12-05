@@ -1827,7 +1827,7 @@ button.tp-sp-n{border:0;padding:0;cursor:pointer;font-family:inherit}button.tp-s
 .tp-mp-d{white-space:pre-line}
 @media(max-width:760px){.tp-poicats{left:6px;right:6px;top:auto;bottom:8px}}
 .tp-poi-st{flex:0 0 auto;align-self:center;font-size:11px;color:#3d4258;background:rgba(255,255,255,.92);border-radius:99px;padding:4px 10px;box-shadow:0 1px 4px rgba(0,0,0,.12)}
-.tp-stay[hidden],#tpb-dw[hidden],.tp-da-pk[hidden]{display:none}.tp-da-sl{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.tp-da-s{display:flex;flex-direction:column;align-items:center;border:1px solid #e6e3ef;background:#fff;border-radius:12px;padding:6px 10px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;color:inherit}.tp-da-s small{font-size:10px;color:#8a879a;font-weight:500}.tp-da-s.on{background:#1c1a2e;color:#fff;border-color:#1c1a2e}.tp-da-s.on small{color:#cfcbe0}.tp-da-tm{display:flex;align-items:center;gap:8px}.tp-da-tm input{flex:1}.tp-da-pk{margin-top:6px;font-size:12.5px;background:#f6f4fb;border-radius:10px;padding:6px 10px}.tp-da-pk small{color:#8a879a}.tp-da-hint{display:block;font-size:11px;color:#8a879a;margin-top:4px}.tp-stay-n{font-size:12.5px;color:#6d685e;margin:-4px 0 10px}
+.tp-wd.we{color:#d6364d}.on .tp-wd.we{color:#ffb3bf}.tp-stay[hidden],#tpb-dw[hidden],.tp-da-pk[hidden]{display:none}.tp-da-sl{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.tp-da-s{display:flex;flex-direction:column;align-items:center;border:1px solid #e6e3ef;background:#fff;border-radius:12px;padding:6px 10px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;color:inherit}.tp-da-s small{font-size:10px;color:#8a879a;font-weight:500}.tp-da-s.on{background:#1c1a2e;color:#fff;border-color:#1c1a2e}.tp-da-s.on small{color:#cfcbe0}.tp-da-tm{display:flex;align-items:center;gap:8px}.tp-da-tm input{flex:1}.tp-da-pk{margin-top:6px;font-size:12.5px;background:#f6f4fb;border-radius:10px;padding:6px 10px}.tp-da-pk small{color:#8a879a}.tp-da-hint{display:block;font-size:11px;color:#8a879a;margin-top:4px}.tp-stay-n{font-size:12.5px;color:#6d685e;margin:-4px 0 10px}
 .tp-links{display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 12px}
 .tp-lnk{border:1px solid #e3dfd6;background:#fff;border-radius:999px;min-height:36px;padding:0 13px;font:inherit;font-size:12.5px;cursor:pointer;color:#2b2925}
 .tp-lnk:hover{background:#f6f5f1}
@@ -6501,7 +6501,7 @@ function tpPanDays(){
   if(!s||!s.date){_tpPanDay='';box.innerHTML=s?'<small>เมืองนี้ยังไม่ได้ใส่วันที่ — ปักแบบไม่ระบุวัน</small>':'<small>จะสร้างเป็นเมืองใหม่ในทริป</small>';return;}
   var n=Math.max(1,+s.days||1),days=[];for(var i=0;i<Math.min(n,14);i++)days.push(addDays(s.date,i));
   if(days.indexOf(_tpPanDay)<0)_tpPanDay=days[0];
-  box.innerHTML=days.map(function(ds,i){var dm=tpDM(ds);return '<button type="button" class="'+(ds===_tpPanDay?'on':'')+'" aria-pressed="'+(ds===_tpPanDay)+'" data-d="'+ds+'" onclick="_tpPanDay=this.dataset.d;tpPanDays()"><b>'+dm[0]+' '+dm[1]+'</b><small>วันที่ '+(i+1)+'</small></button>';}).join('')
+  box.innerHTML=days.map(function(ds,i){var dm=tpDM(ds);return '<button type="button" class="'+(ds===_tpPanDay?'on':'')+'" aria-pressed="'+(ds===_tpPanDay)+'" data-d="'+ds+'" onclick="_tpPanDay=this.dataset.d;tpPanDays()"><b>'+dm[0]+' '+dm[1]+'</b><small>'+tpWd(ds)+' · วันที่ '+(i+1)+'</small></button>';}).join('')
     +'<button type="button" class="'+(_tpPanDay==='-'?'on':'')+'" aria-pressed="'+(_tpPanDay==='-')+'" data-d="-" onclick="_tpPanDay=this.dataset.d;tpPanDays()"><b>ไม่ระบุ</b><small>วัน</small></button>';
 }
 function tpPanSave(asHotel){
@@ -6655,12 +6655,14 @@ function tpFetchRate(){
 function tpDayStops(t,d){return tpStops(t).filter(function(s){return s.date&&d>=s.date&&d<=addDays(s.date,(+s.days||1)-1);});}
 function tpDaySpots(t,d){var o=[];tpStops(t).forEach(function(s,i){(s.spots||[]).forEach(function(x){if(d==='none'?!x.date:x.date===d)o.push({x:x,s:s,si:i});});});
   return o.sort(function(a,b){return (a.x.time||'99')<(b.x.time||'99')?-1:(a.x.time||'99')>(b.x.time||'99')?1:0;});}
+var TP_WD=['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสฯ','ศุกร์','เสาร์'];
+function tpWd(d){var g=new Date(d+'T00:00:00').getDay();return '<span class="tp-wd'+(g===0||g===6?' we':'')+'">'+TP_WD[g]+'</span>';}
 function tpDayHtml(t){
   var days=tpExpDays(t);if(!days.length)return '';
   var hasNone=tpStops(t).some(function(s){return (s.spots||[]).some(function(x){return !x.date;});});
   if(!_tpDay||(_tpDay!=='none'&&days.indexOf(_tpDay)<0))_tpDay=days.indexOf(TODAY_STR)>=0?TODAY_STR:days[0];
   var d=_tpDay,h='<section class="tp-card tp-day" aria-label="แผนรายวัน"><div class="tp-card-h">แผนรายวัน<button type="button" class="tp-btn-l tp-day-map" onclick="tpDayMap()">🗺 ดูวันนี้บนแผนที่</button></div>'
-    +'<div class="tp-day-tabs" role="tablist" aria-label="เลือกวัน">'+days.map(function(x,i){var dm=tpDM(x),n=tpDaySpots(t,x).length;return '<button type="button" role="tab" aria-selected="'+(x===d)+'" class="tp-dt'+(x===d?' on':'')+(x===TODAY_STR?' today':'')+'" data-d="'+x+'" onclick="tpDaySel(this.dataset.d)"><b>'+dm[0]+' '+dm[1]+'</b><small>วันที่ '+(i+1)+'</small>'+(n?'<i>'+n+'</i>':'')+'</button>';}).join('')
+    +'<div class="tp-day-tabs" role="tablist" aria-label="เลือกวัน">'+days.map(function(x,i){var dm=tpDM(x),n=tpDaySpots(t,x).length;return '<button type="button" role="tab" aria-selected="'+(x===d)+'" class="tp-dt'+(x===d?' on':'')+(x===TODAY_STR?' today':'')+'" data-d="'+x+'" onclick="tpDaySel(this.dataset.d)"><b>'+dm[0]+' '+dm[1]+'</b><small>'+tpWd(x)+' · วันที่ '+(i+1)+'</small>'+(n?'<i>'+n+'</i>':'')+'</button>';}).join('')
     +(hasNone?'<button type="button" role="tab" aria-selected="'+(d==='none')+'" class="tp-dt'+(d==='none'?' on':'')+'" data-d="none" onclick="tpDaySel(this.dataset.d)"><b>ไม่ระบุ</b><small>วัน</small></button>':'')+'</div>';
   var ds=d==='none'?[]:tpDayStops(t,d),am0=d==='none'?null:tpNightInfo(t,addDays(d,-1));if(am0&&am0.s&&ds.indexOf(am0.s)<0)ds=[am0.s].concat(ds);var sp=tpDaySpots(t,d),bk=d==='none'?[]:(t.book||[]).filter(function(b){return b.date===d;}),exs=d==='none'?0:(t.exp||[]).filter(function(x){return x.date===d;}).reduce(function(a,x){return a+(+x.amt||0);},0);
   h+='<div class="tp-day-hd"><div><b>'+(d==='none'?'ที่เที่ยวที่ยังไม่ระบุวัน':ds.length?ds.map(function(s){return tpEsc(s.name);}).join(' → '):sp.length?sp.map(function(o){return o.s;}).filter(function(x,i,a){return a.indexOf(x)===i;}).map(function(s){return tpEsc(s.name);}).join(' → '):'ยังไม่มีเมืองในวันนี้')+'</b>'+(d!=='none'&&exs?'<small>ใช้จ่ายวันนี้ '+tpMoney(exs)+'</small>':'')+'</div><span class="tp-wx" id="tp-wx" aria-live="polite"></span></div>';
@@ -6776,7 +6778,7 @@ function tpMapDaysHtml(t){
   if(_tpMapDay&&days.indexOf(_tpMapDay)<0)_tpMapDay='';
   return '<div class="tp-mdays" id="tp-mdays"><div class="tp-mdays-c" role="group" aria-label="กรองแผนที่ตามวัน">'
     +'<button type="button" class="'+(!_tpMapDay?'on':'')+'" aria-pressed="'+(!_tpMapDay)+'" data-d="" onclick="tpMapDaySel(this.dataset.d)"><b>ทุกวัน</b><small>ทั้งทริป</small></button>'
-    +days.map(function(x,i){var dm=tpDM(x),on=x===_tpMapDay;return '<button type="button" class="'+(on?'on':'')+(x===TODAY_STR?' today':'')+'" aria-pressed="'+on+'" data-d="'+x+'" onclick="tpMapDaySel(this.dataset.d)"><b>'+dm[0]+' '+dm[1]+'</b><small>วันที่ '+(i+1)+'</small></button>';}).join('')
+    +days.map(function(x,i){var dm=tpDM(x),on=x===_tpMapDay;return '<button type="button" class="'+(on?'on':'')+(x===TODAY_STR?' today':'')+'" aria-pressed="'+on+'" data-d="'+x+'" onclick="tpMapDaySel(this.dataset.d)"><b>'+dm[0]+' '+dm[1]+'</b><small>'+tpWd(x)+' · วันที่ '+(i+1)+'</small></button>';}).join('')
     +'</div>'+(_tpMapDay&&t?tpMapDayLine(t,_tpMapDay):'')+'</div>';
 }
 function tpMapDayLine(t,d){
@@ -6945,7 +6947,7 @@ function tpPrintDlg(){
   showModal('<div class="modal-title">🖨 พิมพ์ / บันทึก PDF <button class="modal-x" onclick="closeModal()" aria-label="ปิด">×</button></div>'
     +'<div class="tp-pr-sub">'+tpEsc(t.name||'ทริป')+' · 1 วันต่อ 1 หน้า (A4)</div>'
     +'<div class="fld"><label>เลือกวัน</label><div class="tp-pr-days" role="group" aria-label="เลือกวัน"><button type="button" class="'+(all?'on':'')+'" aria-pressed="'+all+'" onclick="tpPrDay(\'all\')">ทั้งหมด</button>'
-    +days.map(function(d,i){var dm=tpDM(d),on=_tpPr.days.indexOf(d)>=0;return '<button type="button" class="'+(on?'on':'')+'" aria-pressed="'+on+'" data-d="'+d+'" onclick="tpPrDay(this.dataset.d)"><b>'+dm[0]+' '+dm[1]+'</b><small>วันที่ '+(i+1)+'</small></button>';}).join('')+'</div></div>'
+    +days.map(function(d,i){var dm=tpDM(d),on=_tpPr.days.indexOf(d)>=0;return '<button type="button" class="'+(on?'on':'')+'" aria-pressed="'+on+'" data-d="'+d+'" onclick="tpPrDay(this.dataset.d)"><b>'+dm[0]+' '+dm[1]+'</b><small>'+tpWd(d)+' · วันที่ '+(i+1)+'</small></button>';}).join('')+'</div></div>'
     +'<div class="fld"><label>ใส่ในหน้า</label>'+ck('map','แผนที่เส้นทางของวัน')+ck('bk','การจอง + รหัส')+ck('ex','ค่าใช้จ่ายวันนี้')+ck('note','ช่องจดโน้ต')+'</div>'
     +(tpIsLine()?'<div class="tp-pr-line">แอป LINE สั่งพิมพ์ไม่ได้ — กดปุ่มนี้เพื่อเปิดใน Safari / Chrome แล้วจะขึ้นหน้าพิมพ์ให้เอง<a class="btn-submit" href="'+location.origin+location.pathname+'?openExternalBrowser=1&amp;tpprint=1" target="_blank" rel="noopener">↗ เปิดในเบราว์เซอร์</a></div>'
       :'<button class="btn-submit" id="tp-pr-go" onclick="tpPrintGo()">⬇ บันทึกเป็น PDF</button>')

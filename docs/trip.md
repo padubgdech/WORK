@@ -130,3 +130,4 @@ Trip tab `tp*`: map, stops/spots/hotels, expenses, bookings + AI reader, day flo
 ### Add place/activity straight from the day plan (5 Dec 2026)
 - Day plan (`tpDayHtml`) has "+ เพิ่มสถานที่ / กิจกรรมวันนี้" → `tpDayAddDlg(d)`: search (Nominatim, biased to the selected city) or plain name, time slot chips `TP_SLOTS` (เช้า/กลางวัน/บ่าย/เย็น/ค่ำ) or custom start–end, "จะทำอะไร" → `spot.note`, city select (default = city of that day / last city before it; picking a search result auto-selects the nearest city). Saves `{name,date:d,lat?,lng?,time?,end?,note?}` into that stop's `spots` (`tpDaSave`); creates a stop if the trip has none.
 - Old button became "แก้ที่เที่ยวใน <city>" (opens stop dialog). Spot rows show `note`; day header lists cities from that day's spots when no stop covers the day.
+- Day tabs (day plan, map day strip, print, panorama) show the Thai weekday: `tpWd(d)` → "ศุกร์ · วันที่ 1" (Sat/Sun red) — 5 Dec 2026.
