@@ -7722,8 +7722,9 @@ function tpStopDlg(id){
   showModal('<div class="modal-title">'+(s?'แก้สถานที่':'เพิ่มสถานที่')+' <button class="modal-x" onclick="closeModal()" aria-label="ปิด">×</button></div>'
     +'<div class="fld"><label for="tps-n">ชื่อเมือง / สถานที่</label><input id="tps-n" autocomplete="off" value="'+tpEsc(s?s.name:'')+'" placeholder="พิมพ์แล้วเลือกจากรายการ เช่น Taipei, เชียงใหม่" oninput="tpGeoSearch(this.value)"><div id="tps-res" class="tp-geo" role="listbox" aria-label="ผลค้นหาสถานที่"></div><small id="tps-pos" class="tp-pos">'+(_tpGeo?tpIco('📍',13,2)+' มีพิกัดแล้ว':'ยังไม่มีพิกัด — เลือกจากรายการเพื่อปักหมุดบนแผนที่')+'</small></div>'
     +'<div class="fld"><label for="tps-c">ประเทศ / จังหวัด</label><input id="tps-c" value="'+tpEsc(s?s.country:'')+'"></div>'
-    +'<div style="display:flex;gap:10px"><div class="fld" style="flex:1"><label for="tps-d">วันที่ถึง</label><input type="date" id="tps-d" value="'+(defDate||'')+'" onchange="tpSpotRender()"></div>'
-    +'<div class="fld" style="width:104px"><label for="tps-k">นอนกี่คืน</label><input type="number" min="1" id="tps-k" value="'+(s?(+s.days||1):1)+'" oninput="tpSpotRender()"></div>'
+    +'<div style="display:flex;gap:10px;flex-wrap:wrap"><div class="fld" style="flex:1;min-width:140px"><label for="tps-d">วันที่ถึง</label><input type="date" id="tps-d" value="'+(defDate||'')+'" onchange="tpStaySync(\'d\')"></div>'
+    +'<div class="fld" style="flex:1;min-width:140px"><label for="tps-e">อยู่ถึงวันที่ (คืนสุดท้าย)</label><input type="date" id="tps-e" value="'+(defDate?addDays(defDate,(s?(+s.days||1):1)-1):'')+'" onchange="tpStaySync(\'e\')"></div>'
+    +'<div class="fld" style="width:90px"><label for="tps-k">กี่คืน</label><input type="number" min="1" id="tps-k" value="'+(s?(+s.days||1):1)+'" oninput="tpStaySync(\'k\')"></div>'
     +'</div><div class="tp-nt" id="tps-nt" aria-live="polite"></div>'
     +tpHotelHtml(s)
     +'<div class="fld"><label for="tps-q">สถานที่เที่ยว · ปักหมุดรายวัน</label><div id="tps-sl" class="tp-spl"></div>'
@@ -7740,6 +7741,13 @@ function tpStopDlg(id){
 }
 // ---------- ที่เที่ยวย่อยในแต่ละเมือง (ปักหมุดรายวัน) ----------
 var _tpSpT=null;
+// วันที่ถึง ↔ อยู่ถึงวันที่ ↔ กี่คืน (5 Dec): แก้ช่องไหนก็คำนวณช่องอื่นให้
+function tpStayDiff(a,b){return Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/864e5);}
+function tpStaySync(w){var d=document.getElementById('tps-d'),e=document.getElementById('tps-e'),k=document.getElementById('tps-k');if(!d||!e||!k)return;
+  var n=Math.max(1,parseInt(k.value,10)||1);
+  if(w==='e'&&d.value&&e.value){var x=tpStayDiff(d.value,e.value)+1;if(x<1){e.value=d.value;x=1;}k.value=x;}
+  else if(d.value){e.value=addDays(d.value,n-1);}
+  e.min=d.value||'';tpSpotRender();}
 function tpSpotDays(){
   var d=(document.getElementById('tps-d')||{}).value||'',k=Math.max(1,parseInt((document.getElementById('tps-k')||{}).value,10)||1),out=[];
   if(!d)return out;for(var i=0;i<Math.min(k,60);i++)out.push(addDays(d,i));return out;
