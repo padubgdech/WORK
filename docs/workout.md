@@ -133,3 +133,8 @@ Workout `wo*` and the separate GAS project "KHUMTONE Health" (`gas/health-sync.g
 - A: summary (normal count + bar + doctor summary), "ต้องดูแล" rows, doctor advice checklist (`wo_ck_done`, local only), all groups (`WO_CKG`) with rows `woCkRow`: value, % vs previous year, range bar (`woCkBar`), status, and explanation ไว้ดู / สูงไป / ต่ำไป — plain labels, no arrows (side that applies is red). B: watch-style tiles `woCkTile` with per-year bars.
 - Spec `WO_CKS` [key, group, th, en, unit, kind(range|max|min|bp|neg|pos|ok|info), lo, hi, use, high, low]; status `woCkLv`, side `woCkSide`.
 - Data: localStorage `wo_chk_v1` + sync key `health__checkup` {years:[{d,y,place,doctor,v:{key:value},cbc,ua,summary[],advice[[icon,cat,text,why]]}],ts}. **Adding a year = Claude reads Dech's photos and runs `woCkMerge({...})` in the live dashboard tab** (same shape as 2568 record). 2568 (10 Nov 2025, Phyathai Phaholyothin) imported 5 Dec 2026.
+
+### Scale fat % calibrated to Evolt (5 Dec 2026)
+- `woFatOffset(B)`: pairs each Evolt scan with the nearest scale fat reading ≤10 days away; offset = median(Evolt − scale) (median resists outliers like 17 Aug +3.5). With 4 pairs on 5 Dec → +1.9%. Recomputed automatically when scans/readings change.
+- `woBodyCard`: fat series = scale + offset (toggle `_woFA`, localStorage `wo_fadj`); `woDualSvg(...,opt)` draws raw scale line faint dashed (`opt.raw`), Evolt diamonds (`opt.ev`), and a dashed least-squares trend of the visible fat series (`opt.trend`, `woLinFit`). Stats show adjusted fat with "ดิบ x" under it.
+- `woFatTrend`: 90-day regression of adjusted fat % and fat mass (kg/month) + ETA to Evolt fat-mass upper range (latest `rg.fm[1]`, 13.3 kg); link opens `woFadjInfo()` modal listing pairs + use adjusted/raw.
