@@ -32,3 +32,8 @@ Tab bar order/hide/rename.
   - To force-clear: bump `CACHE` / `RT` names in sw.js.
 - Main data cache: `loadMainData` saves the last `getMainData` reply to localStorage `khum_main_v1` ({date,ts,d}). On open, if it's today's and <12h old, `mdApply(d,true)` renders it immediately; the live reply then re-renders. (Notes sync only runs on the live reply.)
 - Google Fonts CSS loads non-blocking (`media="print" onload`), plus preconnect.
+
+## Layout test 8 Dec 2026 (Playwright, 390px + 1440px, all 10 tabs, mocked GAS)
+- No JS errors, no horizontal overflow on any tab.
+- Fixed: mobile `.page` padding-bottom 84px (R button no longer covers the last card), task-card buttons min 32px tall, Journal reminder checkboxes 26px.
+- Still small: the "วัน" date button on task cards (inline style, 21px), Health Insight chart toggles (30×20) and drag handles.

@@ -179,6 +179,10 @@ div.note-card{cursor:text}div.note-card:hover{transform:none}
   #tb-bd.open{display:block;position:fixed;inset:0;background:rgba(23,21,31,.28);z-index:298}
   #tb-sheet.open{display:block;position:fixed;left:0;right:0;bottom:calc(60px + env(safe-area-inset-bottom,0px));background:#fff;border-radius:20px 20px 0 0;box-shadow:0 -10px 30px rgba(23,21,31,.14);z-index:299;padding:10px 18px 16px;animation:tbup .18s ease-out}
   body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+  /* ทดสอบ layout 8 ธ.ค.: ปุ่ม R ไม่บังการ์ดท้ายหน้า + ปุ่มเล็กในการ์ดงานกดง่ายขึ้น (≥32px) */
+  .page{padding-bottom:84px!important}
+  .act,.btn-edit-note,.st-add-btn{min-height:32px}
+  .jr-rck{width:26px!important;height:26px!important}
   #pq-pill{bottom:calc(72px + env(safe-area-inset-bottom,0px))!important}
   .phdr{padding:14px max(16px,env(safe-area-inset-left,0px)) 0}
   .phdr-row{flex-wrap:wrap;gap:12px;align-items:flex-start}
