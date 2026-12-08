@@ -57,7 +57,7 @@ with sync_playwright() as p:
             if t=='workout' and pg.evaluate("!!document.querySelector('.woi-ovr svg')"):
                 dx=pg.evaluate("(()=>{var r=document.querySelector('.woi-ovr svg').getBoundingClientRect(),n=document.querySelector('.woi-ovr>div').getBoundingClientRect();return Math.abs((r.left+r.width/2)-(n.left+n.width/2))})()")
                 if dx>3:bad('%d: readiness number not centred in ring (%dpx off)'%(W,dx))
-            if t=='training' and not pg.evaluate("!!document.querySelector('.wr-hero')&&!!document.querySelector('.wr-today')&&document.querySelectorAll('.wp-day').length===7&&document.querySelectorAll('.wr-exc img').length>=31"):bad('%d: Workout coach / 7-day plan missing'%W)
+            if t=='training' and not pg.evaluate("!!document.querySelector('.wr-hero')&&!!document.querySelector('.wb-today')&&document.querySelectorAll('.wp-day').length===7&&document.querySelectorAll('.wr-exc img').length>=31"):bad('%d: Workout coach / 7-day plan missing'%W)
             if t=='training':
                 r=pg.evaluate("(()=>{var o=woLoad(),p=o.progs.filter(x=>x.name==='หลัง + อก')[0];if(!p)return 'no program';var P=wpLoad();if(!P.tpl||!P.tpl[3])return 'no template';wrSess(p.id);var n=document.querySelectorAll('.wrs-set').length;_wrS.ex[0].sets[0].w=40;_wrS.ex[0].sets[0].r=10;_wrS.ex[0].sets[0].dn=1;wrSessSave();var L=woLoad().lifts.length;wrExView(o.ex[0].id);var g=!!document.querySelector('.wrx-care');closeModal();return n>0&&L===1&&g?'ok':'n='+n+' L='+L+' guide='+g;})()")
                 if r!='ok':bad('%d: weekly template / weight log / exercise guide: %s'%(W,r))
