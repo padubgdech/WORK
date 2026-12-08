@@ -2113,6 +2113,8 @@ body.pg-training .avatar{background:#1f1012;color:#e8c9cb;border-color:#3a1f1f}
 .wf-rbar{height:6px;border-radius:3px;background:#ecebf2;overflow:hidden}.wf-rbar i{display:block;height:100%;width:0;background:#ff2d3a;transition:width .5s linear}
 .wf-sug{display:flex;gap:6px;align-items:center;font-size:13px;background:#eef8ee;color:#2f6b1f;border-radius:12px;padding:10px 12px}
 .wf-foot{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid #f1eff6}.wf-foot span{font-size:12px;color:#8a879a;margin-right:auto}@media(max-width:420px){.wf-foot{gap:4px}.wf-foot button{font-size:11.5px;padding:6px 8px}}.wf-foot button{border:1px solid #ecebf2;background:#fff;border-radius:999px;padding:7px 10px;white-space:nowrap;font:inherit;font-size:12.5px;cursor:pointer;display:inline-flex;align-items:center;gap:5px}.wf-foot .sv{background:#17151f;color:#fff;border-color:#17151f;font-weight:700}
+.wf-num{width:56px;min-width:0;flex:1 1 56px;border:0;background:transparent;font:inherit;font-size:30px;font-weight:800;text-align:center;letter-spacing:-1px;color:#17151f;padding:4px 0;border-radius:10px;-moz-appearance:textfield;appearance:textfield}.wf-num::-webkit-outer-spin-button,.wf-num::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}.wf-num:focus{outline:2px solid #ff2d3a;background:#fff4f5}.wf-num::placeholder{color:#17151f}
+.wf-row{gap:4px;width:100%;justify-content:center;padding:0 4px;box-sizing:border-box}.wf-row button{width:40px;height:44px;flex:none}@media(max-width:400px){.wf-row button{width:36px;height:42px}.wf-num{font-size:26px!important}}
 </style>
 </head>
 <body>
@@ -4952,6 +4954,7 @@ var WR_FEEL=[['ง่าย','เหลือแรง 3+'],['พอดี','เ
 function wrCurEx(){var S=_wrS;if(S.cur==null)S.cur=0;return S.ex[S.cur];}
 function wrCi(e){var k=e.sets.findIndex(function(st){return !st.dn;});return e.ci!=null?e.ci:(k<0?e.sets.length:k);}
 function wrAdj(f,d){var e=wrCurEx(),ci=wrCi(e),st=e.sets[ci];if(!st)return;var v=(+st[f]||0)+d;v=Math.max(0,Math.round(v*100)/100);st[f]=v;st.ed=1;wrSessKeep();wrSessRender();}
+function wrSetVal(f,v){var e=wrCurEx(),st=e.sets[wrCi(e)];if(!st)return;v=parseFloat(String(v).replace(',','.'));st[f]=isFinite(v)&&v>0?Math.round(v*100)/100:0;st.ed=1;wrSessKeep();wrSessRender();}
 function wrStep(){var e=wrCurEx(),a=[1,2.5,5],k=a.indexOf(e.step||2.5);e.step=a[(k+1)%a.length];wrSessKeep();wrSessRender();}
 function wrFeel(n){var e=wrCurEx(),st=e.sets[wrCi(e)];if(st){st.f=n;wrSessKeep();wrSessRender();}}
 function wrSetDone(){var o=woLoad(),S=_wrS,e=wrCurEx(),ci=wrCi(e),st=e.sets[ci];if(!st)return;st.dn=1;st.ed=1;if(!st.f)st.f=2;e.ci=null;
@@ -4981,7 +4984,7 @@ function wrSessRender(){var o=woLoad(),S=_wrS;if(!S)return;var pg=S.pid?o.progs.
     body='<div class="wf-rest"><div class="wf-rt">'+woI('clock',26)+'<div><b id="wrt-t">'+Math.floor(left/60)+':'+String(left%60).padStart(2,'0')+'</b><small>พักก่อนเซ็ต '+(ci+1)+' · '+S.rest.tot+' วิ</small></div><button type="button" onclick="wrRestAdd(30)">+30 วิ</button></div><div class="wf-rbar"><i id="wrt-b"></i></div>'
       +'<button type="button" class="wf-cta2" onclick="wrRestSkip()">ข้ามพัก → เซ็ตถัดไป'+(st?' · '+(tm?st.s+' วิ':(bw&&!+st.w?'':st.w+' กก. × ')+st.r+' ครั้ง'):'')+'</button></div>';}
   else if(st){var stp=e.step||2.5;
-    var box=function(lab,f,d,val,sub){return '<div class="wf-stp"><small>'+lab+'</small><div class="wf-row"><button type="button" onclick="wrAdj(\''+f+'\','+(-d)+')" aria-label="ลด '+lab+'">'+woI('minus',18)+'</button><b>'+val+'</b><button type="button" onclick="wrAdj(\''+f+'\','+d+')" aria-label="เพิ่ม '+lab+'">'+woI('plus',18)+'</button></div>'+(sub||'')+'</div>';};
+    var box=function(lab,f,d,val,sub){/* ตัวเลขเป็นช่องพิมพ์ได้ (แตะเพื่อพิมพ์) + ปุ่ม − / + */return '<div class="wf-stp"><small>'+lab+'</small><div class="wf-row"><button type="button" onclick="wrAdj(\''+f+'\','+(-d)+')" aria-label="ลด '+lab+'">'+woI('minus',18)+'</button><input class="wf-num" type="number" inputmode="decimal" min="0" step="any" value="'+(+st[f]||'')+'" placeholder="'+(f==='w'&&bw?'BW':'0')+'" aria-label="'+lab+'" onfocus="this.select()" onchange="wrSetVal(\''+f+'\',this.value)" onkeydown="if(event.key===\'Enter\')this.blur()"><button type="button" onclick="wrAdj(\''+f+'\','+d+')" aria-label="เพิ่ม '+lab+'">'+woI('plus',18)+'</button></div>'+(sub||'')+'</div>';};
     body='<div class="wf-big">'+(tm?box('วินาที','s',5,+st.s||0,'<small>±5</small>'):box(bw?'น้ำหนักเพิ่ม (กก.)':'น้ำหนัก (กก.)','w',stp,(+st.w||0)?(+st.w):(bw?'BW':'0'),'<button type="button" class="wf-step" onclick="wrStep()">ทีละ '+stp+' กก.</button>')+box('จำนวนครั้ง','r',1,+st.r||0,'<small>±1</small>'))+'</div>'
       +'<span class="wf-lab">รู้สึกยังไง</span><div class="wf-feel">'+WR_FEEL.map(function(f,k){return '<button type="button" class="'+((st.f||2)===k+1?'on':'')+'" onclick="wrFeel('+(k+1)+')"><b>'+f[0]+'</b><small>'+f[1]+'</small></button>';}).join('')+'</div>'
       +'<button type="button" class="wf-cta" onclick="wrSetDone()">'+woI('check',18)+'เสร็จเซ็ต '+(ci+1)+(e.sets.some(function(q,k){return k!==ci&&!q.dn;})?' → เริ่มพัก':'')+'</button>';}
