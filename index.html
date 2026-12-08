@@ -26,6 +26,12 @@ body{background:var(--bg);min-height:100vh;overflow-x:hidden}
 .tab{display:flex;align-items:center;gap:5px;padding:6px 14px;border-radius:14px;font-size:12px;font-weight:500;color:#888;cursor:pointer;white-space:nowrap;transition:all .15s;border:none;background:transparent}
 .tab:hover:not(.active){color:#555}
 .tab.active{background:#fff;color:#111;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.tab .tab-ml,.tab-more,#tb-sheet,#tb-bd{display:none}@keyframes tbup{from{transform:translateY(16px);opacity:.6}to{transform:none;opacity:1}}
+.tbm-h{display:flex;align-items:center;justify-content:space-between;margin:4px 0 12px}.tbm-h b{font-size:15px}.tbm-h button{border:0;background:none;color:#6A2BF0;font:600 12.5px inherit;font-family:inherit;cursor:pointer;padding:6px 0}
+.tbm-grab{width:40px;height:4px;border-radius:2px;background:#e3e1ea;margin:0 auto 6px}
+.tbm-g{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 8px}.tbm-g button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:6px;font:500 11.5px inherit;font-family:inherit;color:#3b3850;cursor:pointer;padding:0}
+.tbm-g i{width:54px;height:54px;border-radius:16px;background:#f4f1fd;color:#5b2bd6;display:flex;align-items:center;justify-content:center}.tbm-g button.on i{background:#5b2bd6;color:#fff}.tbm-g button.on{font-weight:700;color:#17151f}
+.tbm-tip{font-size:11px;color:#8a879a;margin:14px 0 0}body.tbm-open #rudy-fab{display:none!important}
 .tab svg{flex-shrink:0;transition:opacity .15s}
 .topbar-r{margin-left:auto;display:flex;align-items:center;gap:10px}
 .btn-add{padding:7px 18px;background:#111;color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:5px}
@@ -161,7 +167,17 @@ div.note-card{cursor:text}div.note-card:hover{transform:none}
   /* แท็บย้ายไปเป็นแถบล่าง กดด้วยนิ้วโป้งง่ายกว่า และไม่ล้นจอ */
   .tabs{position:fixed;top:auto;bottom:0;left:0;right:0;transform:none;border-radius:0;background:#fff;border-top:1px solid var(--border);padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px));justify-content:space-around;z-index:300;box-shadow:0 -4px 16px rgba(0,0,0,.05)}
   .tab{flex:1;flex-direction:column;gap:2px;padding:6px 2px;font-size:10px;border-radius:10px;min-width:0}
-  .tab.active{box-shadow:none;background:#f0eeea}
+  .tab.active{box-shadow:none;background:transparent}
+  /* แถบล่างแบบ A (8 ธ.ค.): 4 แท็บแรก + "เพิ่มเติม" · ไอคอนเส้น + ชื่อไทยสั้น (data-sh) */
+  .tab,.tab-more{font-size:0;gap:3px;padding:5px 2px 4px;color:#8a879a;-webkit-tap-highlight-color:transparent}
+  .tab::after,.tab-more::after{content:attr(data-sh);font-size:10.5px;line-height:1.25;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .tab>svg:not(.tab-ml){display:none}.tab .tab-ml,.tab-more svg{display:block;width:22px;height:22px;padding:4px 16px;border-radius:16px;box-sizing:content-box;transition:background .15s}
+  .tab.active,.tab-more.on{color:#5b2bd6;background:transparent}.tab.active::after,.tab-more.on::after{font-weight:700;color:#17151f}
+  .tab.active .tab-ml,.tab-more.on svg{background:#efe9ff}
+  .tab.mx{display:none!important}
+  .tab-more{display:flex;flex:1;flex-direction:column;align-items:center;border-radius:10px;min-width:0;cursor:pointer;border:0;background:transparent;font-family:inherit}
+  #tb-bd.open{display:block;position:fixed;inset:0;background:rgba(23,21,31,.28);z-index:298}
+  #tb-sheet.open{display:block;position:fixed;left:0;right:0;bottom:calc(60px + env(safe-area-inset-bottom,0px));background:#fff;border-radius:20px 20px 0 0;box-shadow:0 -10px 30px rgba(23,21,31,.14);z-index:299;padding:10px 18px 16px;animation:tbup .18s ease-out}
   body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
   #pq-pill{bottom:calc(72px + env(safe-area-inset-bottom,0px))!important}
   .phdr{padding:14px max(16px,env(safe-area-inset-left,0px)) 0}
@@ -3322,6 +3338,7 @@ function goTab(p,btn){
   document.body.classList.toggle('nx-full',p==='note');if(p==='note'&&typeof nxSyncSoon==='function')nxSyncSoon(300); // หน้า Note แบบเต็มจอ (ซ่อนหัวหน้า + ไม่มีขอบ)
   if(p==='main')renderPinned();if(p==='tasks')renderNDTasks();if(p==='history')renderHistory();if(p==='summary')renderSummary();if(p==='cal')renderCal();if(p==='trip')renderTrip();if(p==='note')renderNotes();if(p==='journal')renderJournal();if(p==='workout'||p==='training')woMount(p);
   try{localStorage.setItem('rudyLastTab',p);}catch(err){}
+  try{tabsMore(0);tabsMob();}catch(err){}
 }
 // ---------- JOURNAL (7 พ.ย. — จากภาพ Notion "Daily Journal" ที่ Dech ส่งมา) ----------
 // ======================= WORKOUT tab (4 Dec, canvas page "Workout · แท็บออกกำลังกาย" — ทุกแบบ A/B/C/D) =======================
@@ -9451,7 +9468,41 @@ function tabsApply(){
     if(tabMeta[k]&&k!=='main')tabMeta[k].title=nm||tabMeta[k]._t||(tabMeta[k]._t=tabMeta[k].title);
   });
   var act=bar.querySelector('.tab.active');if(act&&act.style.display==='none'){var m=by.main;if(m)goTab('main',m);}
+  tabsMobInit(bar,p);
 }
+/* แถบล่างมือถือแบบ A — 4 แท็บแรกที่แสดง + ปุ่ม "เพิ่มเติม" (แผ่นเมนูเลื่อนขึ้น) · เลือก 4 แท็บโดยเรียงลำดับใน ตั้งค่าแถบเมนู */
+var TAB_TH={main:'หน้าหลัก',cal:'ปฏิทิน',trip:'ทริป',tasks:'งาน',history:'ประวัติ',note:'โน้ต',journal:'บันทึก',workout:'สุขภาพ',training:'ออกกำลัง',summary:'สรุป'};
+var TAB_ML={main:'<path d="M4 11.5 12 5l8 6.5V20h-5v-5h-6v5H4z"/>',cal:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>',workout:'<path d="M12 20s-7.5-4.4-7.5-10A4.3 4.3 0 0 1 12 7.3 4.3 4.3 0 0 1 19.5 10c0 1-.2 1.9-.6 2.8"/><path d="M3 13h4l1.6-2.5 2.6 5 1.6-2.5H21"/>',training:'<path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/>',trip:'<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',note:'<rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M9 8h6M9 12h6M9 16h4"/>',tasks:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>',history:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',summary:'<path d="M5 20V11M10 20V5M15 20v-7M20 20v-4"/>',journal:'<path d="M6 4h11a2 2 0 0 1 2 2v14H8a2 2 0 0 1-2-2z"/><path d="M6 18a2 2 0 0 1 2-2h11"/>',more:'<circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/>'};
+function tabMl(k,sz,cls){return '<svg'+(cls?' class="'+cls+'"':'')+' width="'+sz+'" height="'+sz+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(TAB_ML[k]||TAB_ML.note)+'</svg>';}
+function tabsMobInit(bar,p){
+  Array.prototype.forEach.call(bar.querySelectorAll('.tab'),function(b){var k=b.dataset.tab;
+    if(!b.querySelector('.tab-ml'))b.insertAdjacentHTML('beforeend',tabMl(k,22,'tab-ml'));
+    var nm=(p.names&&p.names[k]||'').trim();b.dataset.sh=nm||TAB_TH[k]||b.dataset.label;});
+  var mo=bar.querySelector('.tab-more');
+  if(!mo){mo=document.createElement('button');mo.type='button';mo.className='tab-more';mo.dataset.sh='เพิ่มเติม';mo.setAttribute('aria-label','เมนูเพิ่มเติม');mo.innerHTML=tabMl('more',22);mo.onclick=function(){tabsMore();};}
+  bar.appendChild(mo);tabsMob();
+}
+function tabsMobList(){var bar=document.querySelector('.tabs');if(!bar)return [];return Array.prototype.filter.call(bar.querySelectorAll('.tab'),function(b){return b.style.display!=='none';});}
+function tabsMob(){
+  var vis=tabsMobList(),mo=document.querySelector('.tabs .tab-more');if(!mo)return;
+  var many=vis.length>5,act=false;
+  vis.forEach(function(b,i){var x=many&&i>=4;b.classList.toggle('mx',x);if(x&&b.classList.contains('active'))act=true;});
+  mo.style.visibility=many?'':'hidden';mo.style.display=many?'':'none';mo.classList.toggle('on',act||document.getElementById('tb-sheet').classList.contains('open'));
+  if(document.getElementById('tb-sheet').classList.contains('open'))tabsMoreFill();
+}
+function tabsMoreFill(){
+  var sh=document.getElementById('tb-sheet'),ex=tabsMobList().filter(function(b){return b.classList.contains('mx');});
+  sh.innerHTML='<div class="tbm-grab"></div><div class="tbm-h"><b>เมนูทั้งหมด</b><button type="button" onclick="tabsMore(0);tabsDlg()">จัดแถบล่าง</button></div>'
+    +'<div class="tbm-g">'+ex.map(function(b){var k=b.dataset.tab;return '<button type="button" class="'+(b.classList.contains('active')?'on':'')+'" onclick="tabsMoreGo(\''+k+'\')"><i>'+tabMl(k,24)+'</i>'+escH(b.dataset.sh||k)+'</button>';}).join('')+'</div>'
+    +'<p class="tbm-tip">แถบล่างแสดง 4 แท็บแรกตามลำดับ · กด “จัดแถบล่าง” แล้วเลื่อนแท็บที่ใช้บ่อยขึ้นไปไว้ 4 อันดับแรก</p>';
+}
+function tabsMore(on){
+  var sh=document.getElementById('tb-sheet'),bd=document.getElementById('tb-bd');if(!sh)return;
+  if(on===undefined)on=!sh.classList.contains('open');
+  if(on)tabsMoreFill();sh.classList.toggle('open',!!on);document.body.classList.toggle('tbm-open',!!on);bd.classList.toggle('open',!!on);
+  var mo=document.querySelector('.tabs .tab-more');if(mo){var act=!!document.querySelector('.tabs .tab.mx.active');mo.classList.toggle('on',!!on||act);}
+}
+function tabsMoreGo(k){var b=document.querySelector('.tabs .tab[data-tab="'+k+'"]');tabsMore(0);if(b)goTab(k,b);}
 function tabsSave(p,noSync){p.ts=Date.now();try{localStorage.setItem(TABS_KEY,JSON.stringify(p));}catch(e){}tabsApply();if(!noSync&&typeof nxPutKey==='function')try{nxPutKey('ui__tabs',JSON.stringify(p),p.ts,function(){});}catch(e){}}
 function tabsPull(){
   if(typeof nxGetKeys!=='function')return;
@@ -9470,7 +9521,7 @@ function tabsDlg(){
       +(k==='main'?'<span class="tbs-lock" title="หน้า Main ซ่อนไม่ได้">หลัก</span>':'<label class="tbs-sw"><input type="checkbox"'+(hid?'':' checked')+' data-k="'+k+'" onchange="tabsShow(this)" aria-label="แสดงแท็บ '+escH(b.dataset.label)+'"><span>แสดง</span></label>')+'</li>';
   }).join('');
   showModal('<div class="modal-title">ตั้งค่าแถบเมนู <button class="modal-x" onclick="closeModal()" aria-label="ปิด">×</button></div>'
-    +'<p class="tbs-hint">ลาก ⋮⋮ หรือกด ↑ ↓ เพื่อเรียงลำดับ · ปิด “แสดง” เพื่อซ่อน · พิมพ์ชื่อใหม่ได้ (ว่าง = ชื่อเดิม)</p>'
+    +'<p class="tbs-hint">ลาก ⋮⋮ หรือกด ↑ ↓ เพื่อเรียงลำดับ · ปิด “แสดง” เพื่อซ่อน · พิมพ์ชื่อใหม่ได้ (ว่าง = ชื่อเดิม) · มือถือ: 4 แท็บแรกอยู่แถบล่าง ที่เหลืออยู่ในปุ่ม “เพิ่มเติม”</p>'
     +'<ul class="tbs-list" id="tbs-list">'+rows+'</ul>'
     +'<div class="tbs-ft"><button type="button" class="tbs-reset" onclick="tabsReset()">คืนค่าเดิม</button><button type="button" class="btn-submit" style="flex:1" onclick="closeModal()">เสร็จ</button></div>');
 }
@@ -10013,5 +10064,6 @@ function init(){
 }
 authBoot(init);
 </script>
+<div id="tb-bd" onclick="tabsMore(0)"></div><div id="tb-sheet" role="dialog" aria-label="เมนูทั้งหมด"></div>
 </body>
 </html>
