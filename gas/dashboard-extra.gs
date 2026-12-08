@@ -5,6 +5,7 @@
 function handleDashboardExtra_(e) {
 var p = (e && e.parameter) || {};
 var a = p.action;
+if (a && !_dxInternal_ && DX_WRITE_.indexOf(a) >= 0) dxMainDirty_();
 if (a === 'getMainData') return jsonpResponse(e, getMainData_(p));
 if (a === 'setupRepeat') return jsonpResponse(e, setupRepeatProperty());
 if (a === 'setupPinned') return jsonpResponse(e, setupPinnedProperty());
@@ -26,6 +27,15 @@ try { return JSON.parse(out.getContent()); } catch (err) { return null; }
 }
 
 function getMainData_(p) {
+var date0 = p.date || Utilities.formatDate(new Date(), 'Asia/Bangkok', 'yyyy-MM-dd');
+if (String(p.fresh) !== '1') { var hit = dxMainGet_(date0); if (hit) { hit.d.cached = hit.ts; return hit.d; } }
+var out = getMainDataLive_(p);
+dxMainPut_(date0, out);
+return out;
+}
+
+function getMainDataLive_(p) {
+var t0 = Date.now();
 _dxSess_ = p._s || '';
 var date = p.date || Utilities.formatDate(new Date(), 'Asia/Bangkok', 'yyyy-MM-dd');
 var today = callAction_({ action: 'getTasks', date: date }) || {};
@@ -34,7 +44,50 @@ var events = callAction_({ action: 'getCalendarEvents', date: date }) || {};
 var tasks = today.tasks || [], od = overdue.tasks || [];
 var pinned = pinnedList_();
 var ids = tasks.concat(od).filter(function (t) { return !t.done; }).map(function (t) { return t.id; }).concat(pinned.map(function (x) { return x.id; }));
-return { mainData: true, tasks: tasks, overdue: od, events: events.events || [], pinned: pinned, subtasks: subtasksBatch_(ids) };
+var st = subtasksBatch_(ids);
+return { mainData: true, tasks: tasks, overdue: od, events: events.events || [], pinned: pinned, subtasks: st, ms: Date.now() - t0 };
+}
+
+// ---------- แคชหน้าแรก (8 ธ.ค. 2026) ----------
+// เก็บผล getMainData ไว้ใน CacheService (คีย์ md_<วันที่>) → เปิดแอปได้ในไม่ถึงวิ แทนที่จะรอ Notion 3–4 วิ
+// อายุใช้ได้ DX_MAX_MS (10 นาที) · trigger dxMainWarm ทุก 5 นาทีสร้างใหม่ให้เอง
+// ล้างทันทีเมื่อหน้าเว็บสั่งแก้งาน (DX_WRITE_) หรือมีข้อความ LINE เข้ามา (doPost → handleDashboardPost_)
+// ส่ง fresh=1 เพื่อข้ามแคช · ติดตั้ง trigger: รัน setupMainWarm() ครั้งเดียว
+var DX_WRITE_ = ['addTask', 'updateTask', 'editTask', 'deleteTask', 'moveTask', 'setTaskDate', 'saveNote', 'setPinned',
+'addSubtask', 'toggleSubtask', 'deleteSubtask', 'addCalendarEvent', 'deleteCalendarEvent', 'addAllDayEvent'];
+var DX_MAX_MS = 10 * 60 * 1000;
+var _dxInternal_ = false;
+function dxMainGet_(date) {
+try {
+var c = CacheService.getScriptCache(), v = c.get('md_' + date);
+if (!v) return null;
+var o = JSON.parse(v);
+if (!o || !o.ts || Date.now() - o.ts > DX_MAX_MS) return null;
+if (+(c.get('md_dirty') || 0) > o.ts) return null;
+return o;
+} catch (err) { return null; }
+}
+function dxMainPut_(date, d) {
+try {
+var s = JSON.stringify({ ts: Date.now(), d: d });
+if (s.length < 95000) CacheService.getScriptCache().put('md_' + date, s, 21600);
+} catch (err) { }
+}
+function dxMainDirty_() {
+try { CacheService.getScriptCache().put('md_dirty', String(Date.now()), 21600); } catch (err) { }
+}
+function dxMainWarm() {
+var date = Utilities.formatDate(new Date(), 'Asia/Bangkok', 'yyyy-MM-dd');
+var h = +Utilities.formatDate(new Date(), 'Asia/Bangkok', 'H');
+if (h < 5) return;
+_dxInternal_ = true;
+try { dxMainPut_(date, getMainDataLive_({ date: date })); } finally { _dxInternal_ = false; }
+}
+function setupMainWarm() {
+ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'dxMainWarm') ScriptApp.deleteTrigger(t); });
+ScriptApp.newTrigger('dxMainWarm').timeBased().everyMinutes(5).create();
+dxMainWarm();
+Logger.log('ตั้ง trigger dxMainWarm ทุก 5 นาทีแล้ว · แคช: ' + (dxMainGet_(Utilities.formatDate(new Date(), 'Asia/Bangkok', 'yyyy-MM-dd')) ? 'พร้อม' : 'ไม่มี'));
 }
 
 // ---------- งานปักหมุด ----------
