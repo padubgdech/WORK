@@ -57,7 +57,7 @@ with sync_playwright() as p:
             if t=='workout' and pg.evaluate("!!document.querySelector('.woi-ovr svg')"):
                 dx=pg.evaluate("(()=>{var r=document.querySelector('.woi-ovr svg').getBoundingClientRect(),n=document.querySelector('.woi-ovr>div').getBoundingClientRect();return Math.abs((r.left+r.width/2)-(n.left+n.width/2))})()")
                 if dx>3:bad('%d: readiness number not centred in ring (%dpx off)'%(W,dx))
-            if t=='training' and not pg.evaluate("!!document.querySelector('.wp-coach')&&document.querySelectorAll('.wp-day').length===7"):bad('%d: Workout coach / 7-day plan missing'%W)
+            if t=='training' and not pg.evaluate("!!document.querySelector('.wr-hero')&&!!document.querySelector('.wr-today')&&document.querySelectorAll('.wp-day').length===7&&document.querySelectorAll('.wr-exc img').length>=31"):bad('%d: Workout coach / 7-day plan missing'%W)
             pg.screenshot(path=str(OUT/('%d_%s.png'%(W,t))),full_page=True)
             print('  ✓',t)
         if W<760:
