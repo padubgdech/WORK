@@ -4411,9 +4411,10 @@ function woBase3(fn,ref,skip,n){var a=[];for(var i=skip;i<skip+(n||30);i++){var 
 function woAlerts(ref){var out=[],last=[0,1,2].map(function(i){return addDays(ref,-i);}),F=last.map(woFb),fx=function(v,d){return v==null?'—':(+v).toFixed(d);};
   var B=woBase3(function(x){return x.hr;},ref,3);if(B){var th=B.m+Math.max(3,B.sd),v=F.map(function(f){return f.hr;});if(v.every(function(x){return x!=null&&x>=th;}))out.push({k:'heart',c:'heart',t:'ชีพจรพักสูงกว่าปกติ 3 วันติด',v:v.slice().reverse().map(function(x){return fx(x,0);}).join(' → ')+' bpm',n:'ปกติ ~'+B.m.toFixed(0)+' bpm',w:2});}
   var H=woBase3(function(x){return x.hrv;},ref,3);if(H){var tl=H.m-Math.max(H.m*0.12,H.sd),hv=F.map(function(f){return f.hrv;});if(hv.every(function(x){return x!=null&&x<=tl;}))out.push({k:'hrv',c:'hrv',t:'HRV ต่ำต่อเนื่อง 3 วัน',v:hv.slice().reverse().map(function(x){return fx(x,0);}).join(' → ')+' ms',n:'ปกติ ~'+H.m.toFixed(0)+' ms',w:2});}
-  var t0=F[0].temp&&+F[0].temp.dv,t1=F[1].temp&&+F[1].temp.dv;if(isFinite(t0)&&(t0>=0.5||(t0>=0.3&&isFinite(t1)&&t1>=0.3)))out.push({k:'temp',c:'fire',t:'อุณหภูมิผิวสูงกว่าปกติ',v:(t0>0?'+':'')+t0.toFixed(2)+' °C',n:'ปกติใกล้ 0 · ≥ +0.5 = น่าสังเกต',w:t0>=0.5?2:1});
+  var tv=function(f){var v=f&&f.temp?+f.temp.dv:NaN;return isFinite(v)&&Math.abs(v)<5?v:null;},T=woBase3(tv,ref,3),t0=tv(F[0]),t1=tv(F[1]),tth=T?Math.max(0.5,T.m+Math.max(0.4,2*T.sd)):0.8;
+  if(t0!=null&&(t0>=tth||(t1!=null&&t0>=tth-0.2&&t1>=tth-0.2)))out.push({k:'temp',c:'fire',t:'อุณหภูมิผิวสูงกว่าปกติ',v:(t0>0?'+':'')+t0.toFixed(2)+' °C',n:'ปกติของคุณ ~'+(T?(T.m>0?'+':'')+T.m.toFixed(2):'0')+' °C',w:2});
   var R=woBase3(function(x){return x.br;},ref,3);if(R&&F[0].br!=null&&+F[0].br>=R.m+Math.max(1.5,2*R.sd))out.push({k:'wind',c:'o2',t:'หายใจเร็วกว่าปกติตอนหลับ',v:fx(F[0].br,1)+' ครั้ง/นาที',n:'ปกติ ~'+R.m.toFixed(1),w:1});
-  var o2=F[0].spo2&&+F[0].spo2.a;if(isFinite(o2)&&o2>0&&o2<94)out.push({k:'o2',c:'o2',t:'ออกซิเจนในเลือดต่ำตอนหลับ',v:o2.toFixed(1)+' %',n:'ปกติ 95–100%',w:1});
+  var o2=F[0].spo2&&+F[0].spo2.a,o2b=F[1].spo2&&+F[1].spo2.a;if(isFinite(o2)&&o2>0&&(o2<93||(o2<94&&isFinite(o2b)&&o2b>0&&o2b<94)))out.push({k:'o2',c:'o2',t:'ออกซิเจนในเลือดต่ำตอนหลับ',v:o2.toFixed(1)+' %',n:'ปกติ 95–100%',w:1});
   return out;}
 function woAlertHtml(ref){var L=woAlerts(ref);if(!L.length)return '';try{if(localStorage.getItem('wo_alert_hide')===ref+':'+L.map(function(x){return x.k;}).join(','))return '';}catch(e){}
   var sc=L.reduce(function(a,x){return a+x.w;},0),strong=sc>=3||L.length>=2;
