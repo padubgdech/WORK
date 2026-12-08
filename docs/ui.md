@@ -17,3 +17,10 @@ Tab bar order/hide/rename.
 - Choose the 4: reorder in tab settings ("จัดแถบล่าง" in the sheet opens `tabsDlg`).
 - Line icons `TAB_ML` + `tabMl(k,size,cls)` injected as `svg.tab-ml` (mobile only; desktop keeps the original icons). Short Thai labels `TAB_TH` → `data-sh`, rendered via `::after` (the text node gets font-size 0 on mobile); a custom tab name overrides it.
 - Functions: `tabsMobInit` (called at end of `tabsApply`), `tabsMob` (assign mx / more highlight; called at end of `goTab`), `tabsMore(on)`, `tabsMoreFill`, `tabsMoreGo(k)`. The "เพิ่มเติม" button turns purple when the active tab is inside the sheet. `body.tbm-open` hides `#rudy-fab`.
+
+## Minimal line icons across the whole site (8 Dec 2026)
+- `EM_SVG` (emoji → SVG path; `@x` = alias to another key, `@WO:key` = reuse `WO_IC`) + `EM_DOT` (🔴🟡🟢🔵 → coloured dot). Trip's `TP_SVG` keys are reused automatically.
+- `emStart` runs `emFix(document.body)` once, then a MutationObserver (`emQueue`, batched per animation frame) converts any emoji text node that code puts on the page into `<svg class="em-i">` (1.05em, currentColor). So new code can keep writing emoji in strings — they render as line icons. Emoji not in the table are left as-is.
+- Skipped (`EM_SKIP`): `#page-workout`, `#page-training`, `#wo` (Health Insight/Workout have their own icons), anything inside `[contenteditable="true"]` or `.note-view-body` (text Dech types), `input/textarea/select/option`, `.em-keep`.
+- Desktop top tab bar now uses the same line icons as the mobile bar (`.tab-ml`, 15px, `order:-1`); the old filled icons stay in the DOM (hidden) because tab settings copy them.
+- To add an icon: add `'emoji':'<path …/>'` to `EM_SVG`.
