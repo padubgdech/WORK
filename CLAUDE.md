@@ -48,5 +48,6 @@ Shared frontend core (all tabs): JSONP `api()` reads, `apiS()` write queue, `nxP
 - Easiest way to put a whole GAS file into the editor: push `gas/*.gs` to GitHub, then in the editor tab `await fetch('https://raw.githubusercontent.com/padubgdech/WORK/<commit>/gas/<file>')` and `pushEditOperations` it into the model (works, CORS ok).
 - Easiest way to put code into the editor: Claude in Chrome `javascript_tool` → `monaco.editor.getModels()` (uri `file_N.js`) → `model.pushEditOperations(...)`, then cmd+s. No typing/indent problems. Reading code back through the tool gets blocked ("Cookie/query string data") — return booleans/line numbers instead.
 - OAuth consent opens in a popup Claude can't control → ask Dech to click Allow.
+- **Before every push run `python3 tests/smoke.py`** (also enforced by `.githooks/pre-push` — run `git config core.hooksPath .githooks` in a fresh clone). Add checks there for new features.
 - Frontend tests: headless Playwright with a mocked GAS (`script.google.com` route returning JSONP). Check phone width 390px (single column + bottom tab bar below 760px).
 - Frontend architecture: JSONP `api()` for reads; `apiS()` = write queue with retry (localStorage `khum_pending_v1`); note sync; subtasks auto-load queue; `loadMainData()` (flag `USE_MAIN_DATA`).

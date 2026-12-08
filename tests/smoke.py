@@ -1,0 +1,76 @@
+"""KHUMTONE WORK — smoke test ก่อนขึ้นเว็บ (รันทุกครั้งก่อน push และใน GitHub Actions)
+python3 tests/smoke.py            → ทดสอบทุกแท็บที่ 390px (มือถือ) และ 1440px (เว็บ)
+ตรวจ: JS error · syntax ของ <script> · ล้นจอแนวนอน · ปุ่ม/แท็บล่าง/เมนูเพิ่มเติม · ปัดการ์ดงาน · ป้ายออฟไลน์
+ใช้ GAS จำลอง (ไม่แตะข้อมูลจริง) · ภาพหน้าจออยู่ที่ tests/out/  · exit code 1 = มีปัญหา"""
+import json,urllib.parse,datetime,random,sys,os,re,subprocess,pathlib
+from playwright.sync_api import sync_playwright
+ROOT=pathlib.Path(__file__).resolve().parent.parent;OUT=ROOT/'tests'/'out';OUT.mkdir(exist_ok=True)
+URL=(ROOT/'index.html').as_uri()
+T=(datetime.datetime.now(datetime.timezone.utc)+datetime.timedelta(hours=7)).date();D=lambda n:str(T-datetime.timedelta(days=n))
+random.seed(3)
+def day(n):
+    dp,rem,lt=random.randint(40,100),random.randint(60,130),random.randint(150,260)
+    return {"steps":random.randint(3000,12000),"km":3.2,"kcal":2300,"akcal":500,"floors":8,"sed":560,"am":{"l":150,"m":20,"v":10},"azm":{"t":40},"hr":random.randint(62,67),
+     "hrv":round(random.uniform(28,38),1),"spo2":{"a":95.6},"br":13.4,"temp":{"dv":0.3},"sleep":round((dp+rem+lt)/60,1),"sl":{"m":dp+rem+lt,"aw":20,"dp":dp,"rem":rem,"lt":lt,"fa":5,"st":"23:10","en":"07:40"}}
+FB={"src":"fitbit","ts":3000,"at":"2026-12-04T13:00:00Z","last":D(1),"days":{D(n):day(n) for n in range(1,41)},"err":[]}
+MAIN={"mainData":True,"tasks":[{"id":"a1","name":"TEST TASK","priority":"High","actionDate":D(0),"endDate":D(-5),"note":""}],
+      "overdue":[{"id":"a2","name":"OVERDUE TASK","priority":"Medium","actionDate":D(6),"endDate":D(1),"note":"<p>note</p>"}],
+      "events":[{"title":"นัดทดสอบ","start":"09:00","end":"10:00"}],"pinned":[],"subtasks":{"a2":[{"id":"s1","name":"sub","done":False}]}}
+def gas(route):
+    q=urllib.parse.parse_qs(urllib.parse.urlparse(route.request.url).query);a=q.get('action',[''])[0];cb=q.get('callback',['cb'])[0];d={"ok":True}
+    if a=='getMainData':d=MAIN
+    if a=='askRudy':d={"reply":"ทดสอบ"}
+    if a=='getNoteHtml':
+        ids=q.get('ids',[''])[0].split(',');d={"ok":True,"noteHtml":True,"notes":{"health__fitbit":{"html":json.dumps(FB),"ts":3000}} if 'health__fitbit' in ids else {}}
+    route.fulfill(status=200,content_type='application/javascript',body=cb+'('+json.dumps(d)+')')
+fails=[]
+def bad(m):fails.append(m);print('  ✗',m)
+# 1) syntax
+src=(ROOT/'index.html').read_text()
+for i,s in enumerate(re.findall(r'<script>([\s\S]*?)</script>',src)):
+    f=OUT/('_s%d.js'%i);f.write_text(s);r=subprocess.run(['node','--check',str(f)],capture_output=True,text=True)
+    if r.returncode:bad('syntax error in <script> #%d: %s'%(i,r.stderr.strip()[:300]))
+if (ROOT/'sw.js').exists():
+    r=subprocess.run(['node','--check',str(ROOT/'sw.js')],capture_output=True,text=True)
+    if r.returncode:bad('sw.js syntax: '+r.stderr[:200])
+TABS=['main','cal','trip','tasks','history','note','journal','workout','training','summary']
+OVER=r"""()=>{var W=innerWidth,o=[];(document.querySelector('.page.show')||document.body).querySelectorAll('*').forEach(function(e){var r=e.getBoundingClientRect();if(!r.width||r.right<=W+2)return;var p=e.parentElement;while(p){var ox=getComputedStyle(p).overflowX;if(ox!=='visible')return;p=p.parentElement;}o.push((typeof e.className==='string'?e.className:e.tagName).slice(0,40));});return {sw:document.documentElement.scrollWidth,o:o.slice(0,5)};}"""
+with sync_playwright() as p:
+    b=p.chromium.launch()
+    for W,H in ((390,844),(1440,900)):
+        print('== %dpx'%W)
+        c=b.new_context(viewport={"width":W,"height":H},has_touch=W<760,is_mobile=W<760);pg=c.new_page();errs=[]
+        pg.on('pageerror',lambda e:errs.append(str(e)[:200]))
+        pg.route('**/script.google.com/**',gas);pg.route('**/static.line-scdn.net/**',lambda r:r.abort());pg.route('**/unpkg.com/**',lambda r:r.abort())
+        pg.add_init_script("localStorage.setItem('khum_sess_v1',JSON.stringify({key:'x'.repeat(64),exp:Date.now()+9e8}))")
+        pg.goto(URL);pg.wait_for_timeout(2500)
+        if 'TEST TASK' not in pg.inner_text('body'):bad('%d: main tasks not rendered'%W)
+        for t in TABS:
+            pg.evaluate("t=>{var b=document.querySelector('.tab[data-tab='+t+']');goTab(t,b);scrollTo(0,0)}",t);pg.wait_for_timeout(1200)
+            r=pg.evaluate(OVER)
+            if r['sw']>W+1 or r['o']:bad('%d %s: horizontal overflow %s'%(W,t,r))
+            if not pg.evaluate("!!document.querySelector('#page-'+arguments[0]+'.show')".replace('arguments[0]',repr(t))):bad('%d %s: page not shown'%(W,t))
+            pg.screenshot(path=str(OUT/('%d_%s.png'%(W,t))),full_page=True)
+            print('  ✓',t)
+        if W<760:
+            pg.evaluate("goTab('main',document.querySelector('.tab[data-tab=main]'))");pg.wait_for_timeout(500)
+            vis=pg.evaluate("Array.from(document.querySelectorAll('.tabs .tab,.tabs .tab-more')).filter(b=>getComputedStyle(b).display!='none').length")
+            if vis!=5:bad('bottom bar shows %d items (expected 5)'%vis)
+            pg.click('.tab-more');pg.wait_for_timeout(300)
+            if not pg.evaluate("document.getElementById('tb-sheet').classList.contains('open')"):bad('more sheet did not open')
+            pg.evaluate("tabsMore(0)")
+            if pg.evaluate("getComputedStyle(document.querySelector('.rc-hdr')).display")=='none':bad('Rudy header button hidden on phone')
+            cdp=c.new_cdp_session(pg);bx=pg.evaluate("(()=>{var r=document.querySelector('#page-main .tc').getBoundingClientRect();return [r.left+60,r.top+30]})()")
+            cdp.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':bx[0],'y':bx[1]}]})
+            for i in range(1,11):cdp.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':bx[0]-20*i,'y':bx[1]+1}]});pg.wait_for_timeout(16)
+            pg.wait_for_timeout(100);cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]});pg.wait_for_timeout(500)
+            if not pg.evaluate("!!document.querySelector('.modal-title')"):bad('swipe left did not open move dialog')
+            pg.evaluate("closeModal()")
+            c.set_offline(True);pg.evaluate("dispatchEvent(new Event('offline'))");pg.wait_for_timeout(300)
+            if 'show' not in (pg.evaluate("(document.getElementById('net-bar')||{}).className")or''):bad('offline bar not shown')
+            c.set_offline(False);pg.evaluate("dispatchEvent(new Event('online'))")
+            print('  ✓ bottom bar / more / Rudy / swipe / offline')
+        for e in errs:bad('%d JS error: %s'%(W,e))
+        c.close()
+    b.close()
+print('\nFAILED (%d)'%len(fails) if fails else '\nALL OK');sys.exit(1 if fails else 0)

@@ -1,0 +1,3 @@
+#!/bin/sh
+# รัน smoke test ก่อน push — ถ้าไม่ผ่านจะไม่ push (ข้ามได้ด้วย git push --no-verify)
+python3 tests/smoke.py >/tmp/smoke.log 2>&1 || { tail -20 /tmp/smoke.log; echo "smoke test FAILED — not pushing"; exit 1; }

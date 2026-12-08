@@ -37,3 +37,11 @@ Tab bar order/hide/rename.
 - No JS errors, no horizontal overflow on any tab.
 - Fixed: mobile `.page` padding-bottom 84px (R button no longer covers the last card), task-card buttons min 32px tall, Journal reminder checkboxes 26px.
 - Still small: the "วัน" date button on task cards (inline style, 21px), Health Insight chart toggles (30×20) and drag handles.
+
+## 8 Dec 2026 — phone polish + automated test
+- **Rudy on phone:** floating `#rudy-fab` hidden below 760px; round black "R" button `.rc-hdr` in the top bar + "คุยกับ Rudy" item at the end of the "เพิ่มเติม" sheet. Desktop keeps the floating pill.
+- **Swipe task cards (Main, phone):** `swStart/swMove/swEnd` (document touch listeners, passive). Right >30% width → clicks the card's `.act-done`; left >30% → clicks `.act-move` (date dialog). Ignored inside inputs/contenteditable/subtasks. `.tc.sw-r/.sw-l/.sw-go` show the green "เสร็จ ✓" / amber "เลื่อนวัน" label. `#page-main .tc{touch-action:pan-y}`.
+- **Offline bar:** `netUpd()` → `#net-bar` pill at top "ออฟไลน์ · รอส่ง N รายการ — จะส่งเมื่อมีเน็ต" (N from `khum_pending_v1`); on `online` → toast + `pqFlush`. `#pq-pill` moved above the bottom bar on phone.
+- **Health Insight toolbar (phone):** `.wo-acts` grid — row 1: ↻ icon + 7/30/90 segment full width; row 2: two equal buttons "วิ่ง/เดิน/ปั่น" and "สุขภาพวันนี้" (`.wo-hx2` hides the word บันทึก on phone, `.wo-hx` hides "อัปเดต").
+- **Smoke test:** `python3 tests/smoke.py` (mock GAS) — script syntax, every tab at 390 + 1440px (JS errors, horizontal overflow, page shows), bottom bar/more sheet/Rudy button/swipe/offline. Screenshots in `tests/out/` (git-ignored).
+  - Runs automatically before every `git push` (`.githooks/pre-push`, enabled by `git config core.hooksPath .githooks` in the clone), and on GitHub Actions (`.github/workflows/smoke.yml`, screenshots uploaded as an artifact). GitHub Pages still deploys from the branch, so the Action reports but doesn't block.

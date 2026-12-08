@@ -31,7 +31,9 @@ body{background:var(--bg);min-height:100vh;overflow-x:hidden}
 .tbm-grab{width:40px;height:4px;border-radius:2px;background:#e3e1ea;margin:0 auto 6px}
 .tbm-g{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 8px}.tbm-g button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:6px;font:500 11.5px inherit;font-family:inherit;color:#3b3850;cursor:pointer;padding:0}
 .tbm-g i{width:54px;height:54px;border-radius:16px;background:#f4f1fd;color:#5b2bd6;display:flex;align-items:center;justify-content:center}.tbm-g button.on i{background:#5b2bd6;color:#fff}.tbm-g button.on{font-weight:700;color:#17151f}
-.tbm-tip{font-size:11px;color:#8a879a;margin:14px 0 0}body.tbm-open #rudy-fab{display:none!important}
+.tbm-tip{font-size:11px;color:#8a879a;margin:14px 0 0}
+#net-bar{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top,0px));transform:translate(-50%,-140%);z-index:9998;background:#3b3850;color:#fff;border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:600;display:flex;align-items:center;gap:7px;box-shadow:0 6px 20px rgba(0,0,0,.18);transition:transform .25s;white-space:nowrap;pointer-events:none}#net-bar.show{transform:translate(-50%,0)}
+.rc-hdr{display:none}body.tbm-open #rudy-fab{display:none!important}
 .tab svg{flex-shrink:0;transition:opacity .15s}
 .topbar-r{margin-left:auto;display:flex;align-items:center;gap:10px}
 .btn-add{padding:7px 18px;background:#111;color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:5px}
@@ -183,6 +185,11 @@ div.note-card{cursor:text}div.note-card:hover{transform:none}
   .page{padding-bottom:84px!important}
   .act,.btn-edit-note,.st-add-btn{min-height:32px}
   .jr-rck{width:26px!important;height:26px!important}
+  #page-main .tc{touch-action:pan-y;position:relative}
+  .tc.sw-on::before{position:absolute;top:40px;font-size:12px;font-weight:700;padding:6px 12px;border-radius:999px;z-index:2;pointer-events:none}
+  .tc.sw-r{box-shadow:inset 6px 0 0 #2f9e5b}.tc.sw-r::before{content:'เสร็จ ✓';left:12px;background:#e7f6ec;color:#1d7a43}
+  .tc.sw-l{box-shadow:inset -6px 0 0 #e8a317}.tc.sw-l::before{content:'เลื่อนวัน';right:12px;background:#fdf2dc;color:#8a5a00}
+  .tc.sw-go.sw-r::before{background:#2f9e5b;color:#fff}.tc.sw-go.sw-l::before{background:#e8a317;color:#fff}
   #pq-pill{bottom:calc(72px + env(safe-area-inset-bottom,0px))!important}
   .phdr{padding:14px max(16px,env(safe-area-inset-left,0px)) 0}
   .phdr-row{flex-wrap:wrap;gap:12px;align-items:flex-start}
@@ -630,7 +637,7 @@ div.note-card{cursor:text}div.note-card:hover{transform:none}
 .wo-nav .wo-navi{display:flex}.wo-nav button b{font-weight:500;white-space:nowrap}.wo-nav button:hover{color:#fff}
 .wo-nav button.on{background:#fff;color:#17151f}.wo-nav button.on b{font-weight:600}.wo-nav button.on .wo-navi{color:var(--wp)}
 .wo-nav button:focus-visible{outline:2px solid #c4adff;outline-offset:2px}
-.wo-acts{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:flex-end}.wo-acts .wo-seg{margin-right:4px}.wo-acts .wo-seg button{white-space:nowrap}.wo-sync span{display:inline-block}.wo-spin{animation:wospin 1s linear infinite}@keyframes wospin{to{transform:rotate(360deg)}}#page-workout .wo,#page-training .wo{margin-top:-14px}@media(max-width:760px){#page-workout .wo,#page-training .wo{margin-top:-8px}.wo-acts{justify-content:space-between}}
+.wo-acts{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:flex-end}.wo-acts .wo-seg{margin-right:4px}.wo-hx,.wo-hx2{font-style:normal}.wo-acts .wo-seg button{white-space:nowrap}.wo-sync span{display:inline-block}.wo-spin{animation:wospin 1s linear infinite}@keyframes wospin{to{transform:rotate(360deg)}}#page-workout .wo,#page-training .wo{margin-top:-14px}@media(max-width:760px){#page-workout .wo,#page-training .wo{margin-top:-8px}.wo-acts{justify-content:space-between}}
 .wo-btn{border:0;background:var(--wp);color:#fff;border-radius:999px;padding:8px 16px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;min-height:36px;display:inline-flex;align-items:center;justify-content:center;gap:5px}
 .wo-btn.dark{background:#121117}.wo-btn.ghost{background:#fff;color:#2b2840;border:1px solid #e6e3ef}.wo-btn.ghost:hover{background:#f4f1ff}
 .wo-btn.icon{background:rgba(255,255,255,.7);color:#2b2840;width:36px;padding:0}.wo-btn.danger{background:#fff;color:#c0392b;border:1px solid #f1c9c4}
@@ -885,6 +892,14 @@ body.wo-playing{overflow:hidden}
 @media(max-width:900px){.wo-grid,.wo-grid.two,.wo-grid.two.lib{grid-template-columns:minmax(0,1fr)}.wo-r{display:flex}.wop-side{display:none}}
 @media(max-width:760px){
   .wo{padding-bottom:84px}.wo-acts{width:100%}.wo-acts .wo-btn{flex:1;font-size:12px;padding:8px 10px}
+  /* แถบบน Health Insight บนมือถือ (8 ธ.ค.): แถว 1 = ↻ + 7/30/90 วัน · แถว 2 = 2 ปุ่มบันทึกเท่ากัน ไม่ตัดบรรทัด */
+  .wo-acts{display:grid;grid-template-columns:44px 1fr 1fr;gap:6px}
+  .wo-acts .woi-stale{grid-column:1/-1;justify-self:start}
+  .wo-acts .wo-sync{grid-column:1;padding:0;min-width:44px}.wo-acts .wo-sync .wo-hx{display:none}
+  .wo-acts .wo-seg{grid-column:2/4;margin:0;display:flex}.wo-acts .wo-seg button{flex:1}
+  .wo-acts>.wo-btn.ghost:not(.wo-sync){white-space:nowrap;min-width:0}
+  .wo-acts>.wo-btn.ghost:not(.wo-sync):nth-last-child(2){grid-column:1/3}
+  .wo-hx2{display:none}
   .wo-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:310;box-shadow:0 10px 30px rgba(0,0,0,.25)}
   .wo-nav button:not(.on) b{display:none}.wo-nav button{height:44px;min-width:44px;justify-content:center;padding:0 12px}.wo-nav button.on{padding:0 16px}
   #wo-play{padding:14px;gap:0}.wop-timer b{font-size:30px}
@@ -1095,6 +1110,10 @@ body.wo-playing{overflow:hidden}
 @media(max-width:760px){
   #rudy-fab{right:14px;bottom:calc(70px + env(safe-area-inset-bottom,0px));padding:0 6px;height:52px}
   #rudy-fab .lbl{display:none}
+  /* มือถือ (8 ธ.ค.): ปุ่ม Rudy ย้ายไปหัวจอ (.rc-hdr) + ในเมนู "เพิ่มเติม" — ไม่มีปุ่มลอยบังเนื้อหา */
+  #rudy-fab{display:none!important}
+  .rc-hdr{display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;border:0;background:#111;color:#fff;font:800 14px inherit;font-family:inherit;cursor:pointer;flex:none}
+  #pq-pill{bottom:calc(72px + env(safe-area-inset-bottom,0px))!important}
   #rudy-chat{right:0;left:0;bottom:0;width:100%;max-width:100%;height:82vh;border-radius:22px 22px 0 0;z-index:500}
   .rc-chip{padding:8px 12px}.rc-ok,.rc-ed{padding:11px}
 }
@@ -2006,6 +2025,7 @@ button.tp-bk-pr{border:0;font:inherit;cursor:pointer}
   </div>
   <div class="topbar-r">
     <button type="button" class="tabset-btn" onclick="tabsDlg()" aria-label="ตั้งค่าแถบเมนู" title="ตั้งค่าแถบเมนู"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg></button>
+    <button type="button" class="rc-hdr" onclick="rcOpen()" aria-label="คุยกับ Rudy" title="คุยกับ Rudy">R</button>
     <button class="btn-add" onclick="openAdd()">+ เพิ่มงาน</button>
     <div class="avatar">👤</div>
   </div>
@@ -2360,6 +2380,7 @@ function pqFlush(){
 }
 // ป้ายเล็กมุมจอ บอกว่ามีของค้างส่ง — แตะเพื่อส่งใหม่ทันที
 function pqPill(n){
+  try{netUpd();}catch(e){}
   var el=document.getElementById('pq-pill');
   if(!el){
     if(!n)return;
@@ -2381,7 +2402,18 @@ function pqApply(arr,dropMoved,dropDone){
   });
   return arr;
 }
-window.addEventListener('online',function(){pqFlush();});
+window.addEventListener('online',function(){pqFlush();netUpd();});
+/* ป้ายออฟไลน์ (8 ธ.ค.) — แสดงด้านบนเมื่อไม่มีเน็ต + จำนวนรายการที่รอส่ง (khum_pending_v1); กลับมาออนไลน์ → ส่งอัตโนมัติ */
+window.addEventListener('offline',function(){netUpd();});
+function netUpd(){
+  var off=navigator.onLine===false,el=document.getElementById('net-bar');
+  if(!off){if(el){el.classList.remove('show');if(el._was){el._was=false;showToast('กลับมาออนไลน์แล้ว · กำลังส่งข้อมูลที่ค้าง');}}return;}
+  if(!el){el=document.createElement('div');el.id='net-bar';el.setAttribute('role','status');document.body.appendChild(el);}
+  var n=0;try{n=(JSON.parse(localStorage.getItem('khum_pending_v1')||'[]')||[]).length;}catch(e){}
+  el.innerHTML='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8.5a15 15 0 0 1 4.5-2.8M10 5.1a15 15 0 0 1 12 3.4M5 12a10 10 0 0 1 3.5-2M14.5 9.7A10 10 0 0 1 19 12M8.5 15.5a5 5 0 0 1 5.5-1M12 19.5h.01M3 3l18 18"/></svg>ออฟไลน์ · '+(n?'รอส่ง '+n+' รายการ — ':'')+'จะส่งเมื่อมีเน็ต';
+  el.classList.add('show');el._was=true;
+}
+setTimeout(netUpd,500);
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')pqFlush();});
 // POST สำหรับข้อมูลยาว (note)
 function apiPost(p,cb){
@@ -3230,6 +3262,34 @@ function doDel(id){
   updateStats();renderMonthUpcoming();
   showToast('🗑 ลบแล้ว');apiS({action:'deleteTask',id:id});closeModal();
 }
+/* ปัดการ์ดงานบนมือถือ (8 ธ.ค.) — หน้า Main (.tc): ปัดขวา = เสร็จ (กด "ยกเลิก" ในการ์ดได้), ปัดซ้าย = เลื่อนวัน
+   เริ่มนับเมื่อแนวนอนชัดเจน (dx>14 และ |dx|>1.6|dy|) · ต้องลากเกิน 30% ของการ์ด · ไม่เริ่มในช่องพิมพ์/โน้ต/งานย่อย */
+var _sw=null;
+function swStart(e){
+  if(innerWidth>=760||e.touches.length!==1)return;
+  var c=e.target.closest('#page-main .tc');if(!c||c.classList.contains('tc-done'))return;
+  if(e.target.closest('input,textarea,select,[contenteditable="true"],.st-wrap,.st-list,.note-edit,.nimg'))return;
+  _sw={c:c,x:e.touches[0].clientX,y:e.touches[0].clientY,dx:0,on:false,dead:false};
+}
+function swMove(e){
+  if(!_sw||_sw.dead)return;var t=e.touches[0],dx=t.clientX-_sw.x,dy=t.clientY-_sw.y;
+  if(!_sw.on){if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){_sw.dead=true;return;}if(Math.abs(dx)>14&&Math.abs(dx)>Math.abs(dy)*1.6){_sw.on=true;_sw.c.classList.add('sw-on');}else return;}
+  _sw.dx=dx;var w=_sw.c.offsetWidth,go=Math.abs(dx)>w*.3;
+  _sw.c.style.transform='translateX('+dx+'px)';
+  _sw.c.classList.toggle('sw-r',dx>0);_sw.c.classList.toggle('sw-l',dx<0);_sw.c.classList.toggle('sw-go',go);
+}
+function swEnd(){
+  if(!_sw)return;var s=_sw;_sw=null;if(!s.on)return;
+  var c=s.c,w=c.offsetWidth,go=Math.abs(s.dx)>w*.3,id=c.id.replace(/^tc-/,'');
+  c.style.transition='transform .2s';
+  if(go&&s.dx>0){c.style.transform='translateX('+w+'px)';try{navigator.vibrate&&navigator.vibrate(12);}catch(e){}setTimeout(function(){var db=c.querySelector('.act-done');if(db)db.click();else doDone(id);},180);return;}
+  c.style.transform='';setTimeout(function(){c.style.transition='';c.classList.remove('sw-on','sw-r','sw-l','sw-go');},220);
+  if(go&&s.dx<0){var mb=c.querySelector('.act-move');if(mb)mb.click();}
+}
+document.addEventListener('touchstart',swStart,{passive:true});
+document.addEventListener('touchmove',swMove,{passive:true});
+document.addEventListener('touchend',swEnd,{passive:true});
+document.addEventListener('touchcancel',function(){if(_sw&&_sw.on){_sw.c.style.transform='';_sw.c.classList.remove('sw-on','sw-r','sw-l','sw-go');}_sw=null;},{passive:true});
 function openMove(id,name){
   showModal('<div class="modal-title">เลื่อน "'+name+'" <button class="modal-x" onclick="closeModal()">×</button></div>'
     +'<div style="display:flex;gap:8px;margin-bottom:14px">'
@@ -3492,7 +3552,7 @@ function woSyncNow(){if(_woSyncing)return;_woSyncing=true;renderWorkout();
 function renderWorkout(){
   var el=document.getElementById('wo');if(!el)return;woPull();var o=woLoad();
   _woTopX='';var body=_woView==='lib'?woLibHtml(o):woInsightHtml(o);
-  var hd='<div class="wo-top"><div class="wo-acts">'+_woTopX+('<button type="button" class="wo-btn ghost" onclick="woLogDlg()">'+woI('plus',15)+' บันทึกวิ่ง/เดิน/ปั่น</button><button type="button" class="wo-btn ghost" onclick="woHealthDlg()">'+woI('heart',15)+' บันทึกสุขภาพวันนี้</button>')+'</div></div>';
+  var hd='<div class="wo-top"><div class="wo-acts">'+_woTopX+('<button type="button" class="wo-btn ghost" onclick="woLogDlg()">'+woI('plus',15)+'<i class="wo-hx2"> บันทึก</i>วิ่ง/เดิน/ปั่น</button><button type="button" class="wo-btn ghost" onclick="woHealthDlg()">'+woI('heart',15)+'<i class="wo-hx2"> บันทึก</i>สุขภาพวันนี้</button>')+'</div></div>';
   el.innerHTML=hd+body;
 }
 // ---------- A · ภาพรวม ----------
@@ -4516,7 +4576,7 @@ function woFreshHtml(){var L=woFresh();try{if(localStorage.getItem('wo_fresh_hid
   return '<div class="woi-fresh'+(hard?' hard':'')+'" role="status">'+L.map(function(x){return '<div class="woi-fr">'+woSrcI(x.k==='xm'?'sc':x.k==='ev'?'ev':'fb')+'<div><b>'+x.n+' — '+(x.k==='ev'?'สแกนล่าสุด '+x.a+' วันก่อน':'ข้อมูลค้าง '+x.a+' วัน')+'</b><small>ล่าสุด '+fmtShort(x.d)+' · '+x.fix+'</small></div>'+(x.btn||'')+'</div>';}).join('')
     +(L.some(function(x){return x.soft;})?'<button type="button" class="woe-lnk woi-frx" onclick="try{localStorage.setItem(\'wo_fresh_hide\',TODAY_STR)}catch(e){};renderWorkout()">ซ่อนวันนี้</button>':'')+'</div>';}
 function woInsightHtml(o){_woLC=o;var end=woRefDay(o),n=_woHN,days=woDays(end,n),prev=woDays(addDays(end,-n),n),stale=end<addDays(TODAY_STR,-1),x=woExt().fitbit||{};
-  _woTopX=(stale?'<span class="woi-stale">'+woI('watch',14)+'ข้อมูลถึง '+fmtShort(end)+'</span>':'')+'<button type="button" class="wo-btn ghost wo-sync" onclick="woSyncNow()"'+(_woSyncing?' disabled aria-busy="true"':'')+' title="ดึงข้อมูลล่าสุดจาก Google Health (Fitbit)"><span class="'+(_woSyncing?'wo-spin':'')+'">↻</span> '+(_woSyncing?'กำลังอัปเดต…':'อัปเดต')+'</button>'+'<span class="wo-seg light" role="group" aria-label="ช่วงเวลา">'+[7,30,90].map(function(k){return '<button type="button" class="'+(n===k?'on':'')+'" aria-pressed="'+(n===k)+'" onclick="woSetHN('+k+')">'+k+' วัน</button>';}).join('')+'</span>';
+  _woTopX=(stale?'<span class="woi-stale">'+woI('watch',14)+'ข้อมูลถึง '+fmtShort(end)+'</span>':'')+'<button type="button" class="wo-btn ghost wo-sync" onclick="woSyncNow()"'+(_woSyncing?' disabled aria-busy="true"':'')+' title="ดึงข้อมูลล่าสุดจาก Google Health (Fitbit)"><span class="'+(_woSyncing?'wo-spin':'')+'">↻</span><i class="wo-hx"> '+(_woSyncing?'กำลังอัปเดต…':'อัปเดต')+'</i></button>'+'<span class="wo-seg light" role="group" aria-label="ช่วงเวลา">'+[7,30,90].map(function(k){return '<button type="button" class="'+(n===k?'on':'')+'" aria-pressed="'+(n===k)+'" onclick="woSetHN('+k+')">'+k+' วัน</button>';}).join('')+'</span>';
   var all=o.logs.slice().sort(function(a,b){return (b.date+(b.at||''))>(a.date+(a.at||''))?1:-1;}).slice(0,30);
   var dh=woDays(TODAY_STR,n);
   var wc=woWatchCard(woDays(end,n),n,1);
@@ -9528,7 +9588,7 @@ function tabsMob(){
 function tabsMoreFill(){
   var sh=document.getElementById('tb-sheet'),ex=tabsMobList().filter(function(b){return b.classList.contains('mx');});
   sh.innerHTML='<div class="tbm-grab"></div><div class="tbm-h"><b>เมนูทั้งหมด</b><button type="button" onclick="tabsMore(0);tabsDlg()">จัดแถบล่าง</button></div>'
-    +'<div class="tbm-g">'+ex.map(function(b){var k=b.dataset.tab;return '<button type="button" class="'+(b.classList.contains('active')?'on':'')+'" onclick="tabsMoreGo(\''+k+'\')"><i>'+tabMl(k,24)+'</i>'+escH(b.dataset.sh||k)+'</button>';}).join('')+'</div>'
+    +'<div class="tbm-g">'+ex.map(function(b){var k=b.dataset.tab;return '<button type="button" class="'+(b.classList.contains('active')?'on':'')+'" onclick="tabsMoreGo(\''+k+'\')"><i>'+tabMl(k,24)+'</i>'+escH(b.dataset.sh||k)+'</button>';}).join('')+'<button type="button" onclick="tabsMore(0);rcOpen()"><i style="background:#17151f;color:#fff;font:800 18px inherit;font-family:inherit">R</i>คุยกับ Rudy</button></div>'
     +'<p class="tbm-tip">แถบล่างแสดง 4 แท็บแรกตามลำดับ · กด “จัดแถบล่าง” แล้วเลื่อนแท็บที่ใช้บ่อยขึ้นไปไว้ 4 อันดับแรก</p>';
 }
 function tabsMore(on){
