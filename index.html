@@ -26,7 +26,7 @@ body{background:var(--bg);min-height:100vh;overflow-x:hidden}
 .tab{display:flex;align-items:center;gap:5px;padding:6px 14px;border-radius:14px;font-size:12px;font-weight:500;color:#888;cursor:pointer;white-space:nowrap;transition:all .15s;border:none;background:transparent}
 .tab:hover:not(.active){color:#555}
 .tab.active{background:#fff;color:#111;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.1)}
-.tab .tab-ml,.tab-more,#tb-sheet,#tb-bd{display:none}@keyframes tbup{from{transform:translateY(16px);opacity:.6}to{transform:none;opacity:1}}
+.tab .tab-ml,.tab-more,#tb-sheet,#tb-bd{display:none}.mn-i{display:inline-block;vertical-align:-2px;flex:none}button .mn-i,.sec .mn-i,.note-lbl-txt .mn-i{margin-right:4px}.tc-ren-ic .mn-i,.nd-c-ren .mn-i,.pin-td-dbtn .mn-i,.pin-qn-ic .mn-i{margin:0}@keyframes tbup{from{transform:translateY(16px);opacity:.6}to{transform:none;opacity:1}}
 .tbm-h{display:flex;align-items:center;justify-content:space-between;margin:4px 0 12px}.tbm-h b{font-size:15px}.tbm-h button{border:0;background:none;color:#6A2BF0;font:600 12.5px inherit;font-family:inherit;cursor:pointer;padding:6px 0}
 .tbm-grab{width:40px;height:4px;border-radius:2px;background:#e3e1ea;margin:0 auto 6px}
 .tbm-g{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 8px}.tbm-g button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:6px;font:500 11.5px inherit;font-family:inherit;color:#3b3850;cursor:pointer;padding:0}
@@ -2039,7 +2039,7 @@ button.tp-bk-pr{border:0;font:inherit;cursor:pointer}
       <div class="sec" style="margin-top:18px"><span>RUDY บอก</span></div>
       <div id="main-rudy" style="background:#111;border-radius:12px;padding:16px">
         <div style="font-size:10px;color:rgba(255,255,255,.4);font-weight:700;letter-spacing:.8px;text-transform:uppercase;margin-bottom:6px">วิเคราะห์วันนี้</div>
-        <div id="main-rudy-text" style="font-size:13px;color:rgba(255,255,255,.75);line-height:1.75">⏳ กำลังโหลด...</div>
+        <div id="main-rudy-text" style="font-size:13px;color:rgba(255,255,255,.75);line-height:1.75">กำลังโหลด...</div>
       </div>
     </div>
   </div>
@@ -2453,7 +2453,7 @@ function rangeBar(t){
   var passed=Math.min(diffD(st,TODAY_STR),total);
   var pct=Math.max(0,Math.min(100,Math.round(passed/total*100)));
   var dSt=new Date(st+'T00:00:00+07:00'),dEn=new Date(en+'T00:00:00+07:00');
-  var midLabel=status==='overdue'?'▲ วันนี้ · เลย '+diffD(t.endDate,TODAY_STR)+' วัน':status==='ongoing'?passed+'/'+total+' วัน':status==='upcoming'?'ยังไม่เริ่ม · '+total+' วัน':'';
+  var midLabel=status==='overdue'?mnI('alert',10)+' วันนี้ · เลย '+diffD(t.endDate,TODAY_STR)+' วัน':status==='ongoing'?passed+'/'+total+' วัน':status==='upcoming'?'ยังไม่เริ่ม · '+total+' วัน':'';
   return '<div class="rng"><div class="rng-row">'
     +'<div class="rdate" style="background:'+stBg+';color:'+stCol+'"><span class="d">'+dSt.getDate()+'</span><span class="m">'+mNames[dSt.getMonth()]+'</span></div>'
     +'<div class="rbar-wrap"><div class="rbar-label"><span>เริ่ม</span><span class="mid" style="color:'+col+'">'+midLabel+'</span><span>สิ้นสุด</span></div>'
@@ -2467,10 +2467,10 @@ function subtaskBlock(t){
   var tid=t.id;
   // undefined = ยังไม่โหลด → แสดง spinner (queue จะ fetch ให้อัตโนมัติ)
   if (t._subtasks === undefined) {
-    return '<div class="st-wrap"><div class="st-body" style="padding:14px;text-align:center;color:#7FAE8E;font-size:11px">⏳ กำลังโหลดงานย่อย...</div></div>';
+    return '<div class="st-wrap"><div class="st-body" style="padding:14px;text-align:center;color:#7FAE8E;font-size:11px">กำลังโหลดงานย่อย...</div></div>';
   }
   if (t._subtasks === null) {
-    return '<div class="st-wrap"><div class="st-body" style="padding:14px;text-align:center;color:#7FAE8E;font-size:11px">⏳ กำลังโหลดงานย่อย...</div></div>';
+    return '<div class="st-wrap"><div class="st-body" style="padding:14px;text-align:center;color:#7FAE8E;font-size:11px">กำลังโหลดงานย่อย...</div></div>';
   }
   var subs=t._subtasks||[];
   var done=subs.filter(function(s){return s.done;}).length;
@@ -2504,7 +2504,7 @@ function subtaskBlock(t){
       h+='<div class="st-name '+nameCls+'">'+s.name+'</div>';
       if(isDone)h+='<span class="st-badge" style="background:#0f7b55;color:#fff">เสร็จ</span>';
       else if(isActive)h+='<span class="st-badge" style="background:#6FBF85;color:#fff">กำลังทำ</span>';
-      h+='<button class="st-toggle-btn" data-tid="'+tid+'" data-bid="'+s.id+'" data-done="'+isDone+'" onclick="toggleSubtask(this.dataset.tid,this.dataset.bid,this.dataset.done)">'+( isDone?'↩ ยกเลิก':'✓ เสร็จ' )+'</button>';
+      h+='<button class="st-toggle-btn" data-tid="'+tid+'" data-bid="'+s.id+'" data-done="'+isDone+'" onclick="toggleSubtask(this.dataset.tid,this.dataset.bid,this.dataset.done)">'+( isDone?mnI('undo',11)+'ยกเลิก':mnI('check',11)+'เสร็จ' )+'</button>';
       h+='<button class="st-del" data-tid="'+tid+'" data-bid="'+s.id+'" onclick="delSubtask(this.dataset.tid,this.dataset.bid)">ลบ</button>';
       h+='</div>';
     });
@@ -2644,15 +2644,15 @@ function noteBlock(t){
   // VIEW
   h+='<div id="nv-'+tid+'" class="note-section">';
   h+='<div class="note-lbl-row">';
-  h+='<div class="note-lbl-txt">&#128221; Note &middot; '+dateLbl+savedBadge+'</div>';
-  h+='<button class="btn-edit-note" data-nid="'+tid+'" onclick="openNoteInline(this.dataset.nid)">&#9999; แก้ไข</button>';
+  h+='<div class="note-lbl-txt">'+mnI('note',11)+'Note &middot; '+dateLbl+savedBadge+'</div>';
+  h+='<button class="btn-edit-note" data-nid="'+tid+'" onclick="openNoteInline(this.dataset.nid)">'+mnI('pen',11)+'แก้ไข</button>';
   h+='</div>';
   h+='<div class="note-view-body" id="nvb-'+tid+'">'+(note||'<span style="color:#ccc;font-style:italic">ยังไม่มี note</span>')+'</div>';
 
   h+='</div>';
   // EDIT
   h+='<div id="ne-'+tid+'" class="note-section" style="display:none">';
-  h+='<div class="note-lbl-row"><div class="note-lbl-txt">&#128221; แก้ไข Note</div></div>';
+  h+='<div class="note-lbl-row"><div class="note-lbl-txt">'+mnI('pen',11)+'แก้ไข Note</div></div>';
   h+='<div class="note-toolbar">';
   h+='<button class="tool-btn" data-nid="'+tid+'" data-cmd="bold" onclick="nc(this.dataset.cmd,this.dataset.nid)"><b>B</b></button>';
   h+='<button class="tool-btn" data-nid="'+tid+'" data-cmd="italic" onclick="nc(this.dataset.cmd,this.dataset.nid)"><i style="font-style:italic">I</i></button>';
@@ -2675,7 +2675,7 @@ function noteBlock(t){
   h+='<div></div>';
   h+='<div style="display:flex;gap:5px">';
   h+='<button class="btn-cancel-note" data-nid="'+tid+'" onclick="closeNoteInline(this.dataset.nid)">ยกเลิก</button>';
-  h+='<button class="btn-save-note" data-nid="'+tid+'" onclick="saveNoteInline(this.dataset.nid)">&#128190; บันทึก</button>';
+  h+='<button class="btn-save-note" data-nid="'+tid+'" onclick="saveNoteInline(this.dataset.nid)">'+mnI('save',12)+'บันทึก</button>';
   h+='</div></div></div>';
   // SUBTASK (Notion to-do block sync)
   h+=subtaskBlock(t);
@@ -2820,7 +2820,7 @@ function saveNoteInline(tid){
   var viewBody=document.getElementById('nvb-'+tid);
   var lbl=document.getElementById('nv-'+tid).querySelector('.note-lbl-txt');
   viewBody.innerHTML=noteHtml||'<span style="color:#ccc;font-style:italic">ยังไม่มี note</span>';
-  lbl.innerHTML='&#128221; Note <span class="note-saved-badge">&#10003; บันทึกแล้ว</span>';
+  lbl.innerHTML=mnI('note',11)+'Note <span class="note-saved-badge">&#10003; บันทึกแล้ว</span>';
   document.getElementById('ne-'+tid).style.display='none';
   document.getElementById('nv-'+tid).style.display='block';
   noteCommit(tid,noteHtml,noteTxt);
@@ -2983,24 +2983,24 @@ function tcCard(t,opts){
   var hasDates=t.actionDate||t.endDate;
   var editBtn=(!isDone&&hasDates)?
     ' <button onclick="editDates(\''+t.id+'\',\''+sn+'\',\''+(t.actionDate||'')+'\',\''+(t.endDate||'')+'\')" '
-    +'style="background:transparent;color:#aaa;font-size:9.5px;font-weight:600;padding:2px 7px;border-radius:5px;border:1px solid #e5e3de;cursor:pointer;white-space:nowrap">✏️ วัน</button>':'';
+    +'style="background:transparent;color:#aaa;font-size:9.5px;font-weight:600;padding:2px 7px;border-radius:5px;border:1px solid #e5e3de;cursor:pointer;white-space:nowrap">'+mnI('cal',10)+'วัน</button>':'';
   var h='<div class="tc" id="tc-'+t.id+'" style="border-left-color:'+col+(isDone?';opacity:.7':'')+'">'+
-    '<div class="tc-hdr"><div class="tc-name'+(isDone?' done-name':' tc-ren')+'"'+(isDone?'':' role="button" tabindex="0" title="แตะเพื่อแก้ชื่องาน" data-renid="'+t.id+'"')+'>'+t.name+(isDone?'':'<span class="tc-ren-ic" aria-hidden="true">✏️</span>')+'</div>'+
+    '<div class="tc-hdr"><div class="tc-name'+(isDone?' done-name':' tc-ren')+'"'+(isDone?'':' role="button" tabindex="0" title="แตะเพื่อแก้ชื่องาน" data-renid="'+t.id+'"')+'>'+t.name+(isDone?'':'<span class="tc-ren-ic" aria-hidden="true">'+mnI('pen',11)+'</span>')+'</div>'+
     '<div class="tc-acts" style="gap:5px">'+editBtn+statusBadge(st,t)+' <span class="'+priCls(t.priority)+'">'+t.priority.toUpperCase()+'</span></div></div>'+((t._pinBox&&!t.actionDate&&!t.endDate)?pinDateBox(t):rangeBar(t));
   if(!isDone){
     h+=noteBlock(t);
   } else if(t.note){
     h+='<div style="background:#f8f8fc;border:.5px solid #e9e7e2;border-radius:8px;padding:10px 14px;margin-bottom:8px">';
-    h+='<div style="font-size:10px;font-weight:700;color:#aaa;text-transform:uppercase;letter-spacing:.6px;margin-bottom:5px">&#128221; Note</div>';
+    h+='<div style="font-size:10px;font-weight:700;color:#aaa;text-transform:uppercase;letter-spacing:.6px;margin-bottom:5px;display:flex;align-items:center;gap:4px">'+mnI('note',11)+'Note</div>';
     h+='<div style="font-size:12px;color:#888;line-height:1.75">'+t.note+'</div></div>';
   }
   h+='<div class="tc-acts" style="margin-top:8px">';
   if(!isDone){
-    h+='<button class="act act-done" data-doneid="'+t.id+'">✓ Done</button>';
+    h+='<button class="act act-done" data-doneid="'+t.id+'">'+mnI('check',12)+'Done</button>';
     if(opts.move!==false)h+='<button class="act act-move" data-moveid="'+t.id+'" data-movename="'+sn+'">เลื่อน</button>';
     h+='<button class="act act-del" data-delid="'+t.id+'" data-delname="'+sn+'">ลบ</button>';
   }else{
-    h+='<button class="act act-undo" data-undoid="'+t.id+'">↩ ยกเลิก</button>';
+    h+='<button class="act act-undo" data-undoid="'+t.id+'">'+mnI('undo',12)+'ยกเลิก</button>';
   }
   h+='</div></div>';
   return h;
@@ -3009,11 +3009,11 @@ function tcCard2(t){
   var st=getStatus(t),col=priCol(t.priority);
   var sn=(t.name||'').replace(/'/g,"'");
   var h='<div class="tc" id="tc-'+t.id+'" style="border-left-color:'+col+'">';
-  h+='<div class="tc-hdr"><div class="tc-name tc-ren" role="button" tabindex="0" title="แตะเพื่อแก้ชื่องาน" data-renid="'+t.id+'">'+t.name+'<span class="tc-ren-ic" aria-hidden="true">✏️</span></div>';
+  h+='<div class="tc-hdr"><div class="tc-name tc-ren" role="button" tabindex="0" title="แตะเพื่อแก้ชื่องาน" data-renid="'+t.id+'">'+t.name+'<span class="tc-ren-ic" aria-hidden="true">'+mnI('pen',11)+'</span></div>';
   h+='<div class="tc-acts">'+statusBadge(st,t)+' <span class="'+priCls(t.priority)+'">'+t.priority.toUpperCase()+'</span></div></div>';
   h+=rangeBar(t)+noteBlock(t);
   h+='<div class="tc-acts" style="margin-top:8px">';
-  h+='<button class="act act-done" data-doneid="'+t.id+'">✓ Done</button>';
+  h+='<button class="act act-done" data-doneid="'+t.id+'">'+mnI('check',12)+'Done</button>';
   h+='<button class="act act-move" data-moveid="'+t.id+'" data-movename="'+sn+'">เลื่อน</button>';
   h+='<button class="act act-del" data-delid="'+t.id+'" data-delname="'+sn+'">ลบ</button>';
   h+='</div></div>';
@@ -3031,7 +3031,7 @@ function renderMain(){
   var odEl=document.getElementById('main-od');
   var odCombined=od.concat(todayOnly); // รวมงานค้าง+วันนี้ ให้อยู่กริดเดียวกันต่อแถวกันเลย ไม่เสียพื้นที่
   if(odCombined.length){
-    var h='<div class="sec" style="color:#e03e3e;border-bottom-color:#FFCDD2"><span>⚠️ งานค้าง '+od.length+' · 📅 วันนี้ '+todayOnly.length+'</span></div>';
+    var h='<div class="sec" style="color:#e03e3e;border-bottom-color:#FFCDD2"><span>'+mnI('alert',11)+'งานค้าง '+od.length+' · '+mnI('cal',11)+'วันนี้ '+todayOnly.length+'</span></div>';
     h+='<div class="tc-grid3">';
     odCombined.forEach(function(t){h+=tcCard(t,{move:true});});
     h+='</div>';
@@ -3043,7 +3043,7 @@ function renderMain(){
   var done=todayTasks.filter(function(t){return t.done;});
   var h2='';
   if(ongoing.length){
-    h2+='<div class="sec" style="color:#0f7b55;border-bottom-color:#EAF3DE"><span>📋 กำลังดำเนินการ · '+ongoing.length+' งาน</span></div>';
+    h2+='<div class="sec" style="color:#0f7b55;border-bottom-color:#EAF3DE"><span>'+mnI('list',11)+'กำลังดำเนินการ · '+ongoing.length+' งาน</span></div>';
     h2+='<div class="tc-grid3">';
     ongoing.forEach(function(t){h2+=tcCard(t,{move:true});});
     h2+='</div>';
@@ -3051,7 +3051,7 @@ function renderMain(){
   document.getElementById('main-ongoing').innerHTML=h2;
   var h3='';
   if(upcoming.length){
-    h3+='<div class="sec" style="color:#3949AB;border-bottom-color:#E8EAF6"><span>📅 กำลังจะถึง · '+upcoming.length+' งาน</span></div>';
+    h3+='<div class="sec" style="color:#3949AB;border-bottom-color:#E8EAF6"><span>'+mnI('cal',11)+'กำลังจะถึง · '+upcoming.length+' งาน</span></div>';
     h3+='<div class="tc-grid3">';
     upcoming.forEach(function(t){h3+=tcCard(t,{move:true});});
     h3+='</div>';
@@ -3117,7 +3117,7 @@ function renderEvents(){
   var el=document.getElementById('main-events');
   if(!todayEvents.length){el.innerHTML='<div style="color:#bbb;font-size:12px;padding:6px 0">ไม่มีนัดหมาย</div>';return;}
   var h='';
-  todayEvents.forEach(function(e){h+='<div class="ev-card"><div style="font-size:13px;font-weight:500;color:#111">'+e.title+'</div><div style="font-size:11px;color:#2383e2;margin-top:3px">🕐 '+e.start+' – '+e.end+'</div></div>';});
+  todayEvents.forEach(function(e){h+='<div class="ev-card"><div style="font-size:13px;font-weight:500;color:#111">'+e.title+'</div><div style="font-size:11px;color:#2383e2;margin-top:3px;display:flex;align-items:center;gap:4px">'+mnI('clock',11)+e.start+' – '+e.end+'</div></div>';});
   el.innerHTML=h;
 }
 /* === งานกำลังจะเริ่มในเดือนนี้ === */
@@ -3151,7 +3151,7 @@ function renderMonthUpcoming(){
   var priCls={High:'t-high',Medium:'t-med',Low:'t-low'};
   var priLabel={High:'High',Medium:'Medium',Low:'Low'};
   var h='<div class="timed-section">';
-  h+='<div class="sec" style="color:#7c3aed;border-bottom-color:#ede9fe"><span>📅 งานกำลังจะเริ่มเดือนนี้ · '+upcoming.length+' งาน</span></div>';
+  h+='<div class="sec" style="color:#7c3aed;border-bottom-color:#ede9fe"><span>'+mnI('cal',11)+'งานกำลังจะเริ่มเดือนนี้ · '+upcoming.length+' งาน</span></div>';
   h+='<div class="timed-grid">';
   upcoming.forEach(function(t){
     var daysLeft=diffD(TODAY_STR,t.actionDate);
@@ -3167,7 +3167,7 @@ function renderMonthUpcoming(){
     h+='<div class="timed-title">'+t.name+'</div>';
     h+='<div class="timed-footer"><span style="font-size:11px">📅</span><span class="timed-date-txt">เริ่ม '+fmtThai(t.actionDate)+(t.endDate?' → '+fmtShort(t.endDate):'')+'</span></div>';
     h+='<div class="timed-acts">';
-    h+='<button class="act act-done" data-doneid="'+t.id+'">✓ Done</button>';
+    h+='<button class="act act-done" data-doneid="'+t.id+'">'+mnI('check',12)+'Done</button>';
     h+='<button class="act act-move" data-moveid="'+t.id+'" data-movename="'+sn+'">เลื่อน</button>';
     h+='<button class="act act-del" data-delid="'+t.id+'" data-delname="'+sn+'">ลบ</button>';
     h+='</div>';
@@ -3259,7 +3259,7 @@ function openAdd(pri,pin){
   });
   h+='</div></div>';
   h+='<div class="fld"><label>ช่วงเวลา</label>';
-  h+='<button type="button" id="add-pin" class="add-pin-tg'+(_addPin?' on':'')+'" onclick="toggleAddPin()"><span class="box">'+(_addPin?'✓':'')+'</span>📌 ปักหมุดไว้หน้า Main — ยังไม่กำหนดวัน</button>';
+  h+='<button type="button" id="add-pin" class="add-pin-tg'+(_addPin?' on':'')+'" onclick="toggleAddPin()"><span class="box">'+(_addPin?'✓':'')+'</span>'+mnI('pin',12)+' ปักหมุดไว้หน้า Main — ยังไม่กำหนดวัน</button>';
   h+='<div class="date-flex add-dates'+(_addPin?' off':'')+'" id="add-dates">';
   h+='<div><label style="font-size:10px;color:#aaa;font-weight:400;margin-bottom:3px;display:block">วันเริ่ม</label><input type="date" id="add-sd" value="'+TODAY_STR+'"></div>';
   h+='<div class="date-arrow">→</div>';
@@ -3331,6 +3331,9 @@ function submitAdd(){
 function showModal(html){var ov=document.getElementById('overlay');ov.innerHTML='<div class="modal" onclick="event.stopPropagation()"><div id="modal-body">'+html+'</div></div>';ov.classList.add('open');}
 function closeModal(){var ov=document.getElementById('overlay');ov.classList.remove('open');ov.innerHTML='';}
 var tabMeta={main:{title:'งานวันนี้',stats:true},cal:{title:'Calendar',stats:false},trip:{title:'Trip',stats:false},tasks:{title:'Tasks',stats:false},history:{title:'ประวัติงาน',stats:false},note:{title:'Note',stats:false},journal:{title:'Journal',stats:false},workout:{title:'Health Insight',stats:false},training:{title:'Workout',stats:false},summary:{title:'Summary',stats:false}};
+/* ไอคอนเส้นมินิมอล หน้า Main (8 ธ.ค.) — mnI(ชื่อ,ขนาด) */
+var MN_IC={expand:'<path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/>',shrink:'<path d="M4 14h6v6M20 10h-6V4M10 14l-7 7M14 10l7-7"/>',pen:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',cal:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>',clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',alert:'<path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4M12 17h.01"/>',note:'<rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M9 8h6M9 12h6M9 16h4"/>',pin:'<path d="M9 4h6l-1 5 3 3H7l3-3z"/><path d="M12 12v8"/>',list:'<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>',todo:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>',save:'<path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/>',trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'};
+function mnI(k,sz){sz=sz||12;return '<svg class="mn-i" width="'+sz+'" height="'+sz+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(MN_IC[k]||'')+'</svg>';}
 function goTab(p,btn){
   document.querySelectorAll('.tab').forEach(function(b){b.className='tab';});btn.className='tab active';
   document.querySelectorAll('.page').forEach(function(el){el.classList.remove('show');});document.getElementById('page-'+p).classList.add('show');
@@ -8814,7 +8817,7 @@ function ndCardHtml(t,col){
   var h='<div class="nd-c-item" id="nd-row-'+t.id+'" data-ndid="'+t.id+'" data-ndpri="'+t.priority+'">';
   h+='<div class="nd-c-top">';
   h+='<span class="nd-c-handle" title="ลากเพื่อเปลี่ยน priority">⠿</span>';
-  h+='<div class="nd-c-name">'+t.name+'</div><button type="button" class="nd-c-ren" data-renbtn="'+t.id+'" aria-label="แก้ชื่องาน" title="แก้ชื่องาน">✏️</button>';
+  h+='<div class="nd-c-name">'+t.name+'</div><button type="button" class="nd-c-ren" data-renbtn="'+t.id+'" aria-label="แก้ชื่องาน" title="แก้ชื่องาน">'+mnI('pen',13)+'</button>';
   h+='</div>';
   if(notePreview)h+='<div class="nd-c-note">'+notePreview+'</div>';
   var total=0,done2=0;
@@ -8831,10 +8834,10 @@ function ndCardHtml(t,col){
   h+='<div class="nd-c-bottom">';
   h+='<div class="nd-c-chips">'+(chips||'')+'</div>';
   h+='<div class="nd-c-acts">';
-  h+='<button class="nd-c-btn-done" data-doneid="'+t.id+'" data-donename="'+sn+'" onclick="doDoneND(this.dataset.doneid,this.dataset.donename)">✓ Done</button>';
-  {var pOn=isPinned(t.id);h+='<button class="nd-c-btn-pin'+(pOn?' on':'')+'" data-pid="'+t.id+'" onclick="togglePin(this.dataset.pid)" title="'+(pOn?'ถอดหมุดออกจากหน้า Main':'ปักหมุดไว้หน้า Main')+'">📌'+(pOn?' ถอด':' ปัก')+'</button>';}
-  h+='<button class="nd-c-btn-date" data-nid="'+t.id+'" data-nname="'+sn+'" onclick="assignDate(this.dataset.nid,this.dataset.nname)">📅 +วัน</button>';
-  h+='<button class="nd-c-btn-del" data-delid="'+t.id+'" onclick="delNDFast(this.dataset.delid)">🗑</button>';
+  h+='<button class="nd-c-btn-done" data-doneid="'+t.id+'" data-donename="'+sn+'" onclick="doDoneND(this.dataset.doneid,this.dataset.donename)">'+mnI('check',12)+'Done</button>';
+  {var pOn=isPinned(t.id);h+='<button class="nd-c-btn-pin'+(pOn?' on':'')+'" data-pid="'+t.id+'" onclick="togglePin(this.dataset.pid)" title="'+(pOn?'ถอดหมุดออกจากหน้า Main':'ปักหมุดไว้หน้า Main')+'">'+mnI('pin',12)+(pOn?'ถอด':'ปัก')+'</button>';}
+  h+='<button class="nd-c-btn-date" data-nid="'+t.id+'" data-nname="'+sn+'" onclick="assignDate(this.dataset.nid,this.dataset.nname)">'+mnI('cal',12)+'+วัน</button>';
+  h+='<button class="nd-c-btn-del" data-delid="'+t.id+'" onclick="delNDFast(this.dataset.delid)">'+mnI('trash',13)+'</button>';
   h+='</div></div>';
   h+='</div>';
   return h;
@@ -9640,7 +9643,7 @@ function pinTdBody(n,items){
     h+='<div class="pin-td-row'+(x.done?' dn':'')+'" role="listitem" data-nid="'+n.id+'" data-iid="'+x.id+'">'
       +'<button type="button" class="pin-td-ck" aria-pressed="'+!!x.done+'" aria-label="'+(x.done?'ยกเลิกติ๊ก':'ติ๊กว่าเสร็จ')+': '+escH(x.t)+'" data-act="ck">'+(x.done?'<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>':'')+'</button>'
       +'<span class="pin-td-tw"><span class="pin-td-t" data-act="edit" title="แตะเพื่อแก้">'+pinTdEsc(x.t)+'</span>'+(x.due&&!x.done?' <button type="button" class="pin-td-dchip" data-act="due" aria-label="วันกำหนด แตะเพื่อเปลี่ยน">'+pinTdDue(x.due)+'</button>':'')+(x.task?' <span class="pin-td-sent" title="ส่งเป็นงานใน Tasks แล้ว">✓ งาน</span>':'')+'</span>'
-      +'<span class="pin-td-acts">'+(x.done?'':'<button type="button" class="pin-td-dbtn" data-act="due" aria-label="ตั้งวันกำหนด" title="ตั้งวันกำหนด">📅</button>')
+      +'<span class="pin-td-acts">'+(x.done?'':'<button type="button" class="pin-td-dbtn" data-act="due" aria-label="ตั้งวันกำหนด" title="ตั้งวันกำหนด">'+mnI('cal',12)+'</button>')
       +(x.task||x.done?'':'<button type="button" class="pin-td-send" data-act="send" title="ส่งเป็นงานใน Tasks / Notion" aria-label="ส่งเป็นงานใน Tasks">→<span class="pin-td-slb"> Tasks</span></button>')
       +'<button type="button" class="pin-td-x" data-act="del" aria-label="ลบรายการ" title="ลบรายการ">×</button></span></div>';
   });
@@ -9775,13 +9778,13 @@ function renderPinned(){
     h='';
     var qc=PIN_QN_COLS.indexOf(n.bar)>=0?n.bar:PIN_QN_COLS[0];
     var _td=!!n.todo,_ti=_td?pinTdItems(n):null,_tk=_td?_ti.filter(function(x){return x.done;}).length:0;
-    h+='<div class="pin-qn'+(_td?' td':'')+(n.pinH===-1?' full':'')+'" data-qn="'+n.id+'" data-pk="n:'+n.id+'" style="--qc:'+qc+pinRszStyle(n)+'"><div class="pin-qn-hd"><span class="pin-qn-grip pin-grip" title="ลากเพื่อเรียงลำดับ" aria-hidden="true">⋮⋮</span>'+(_td?pinTdRing(_tk,_ti.length):'<span class="pin-qn-ic" aria-hidden="true">'+(n.icon?escH(n.icon):'📝')+'</span>')+(_td?'<div class="pin-td-hw">':'')
+    h+='<div class="pin-qn'+(_td?' td':'')+(n.pinH===-1?' full':'')+'" data-qn="'+n.id+'" data-pk="n:'+n.id+'" style="--qc:'+qc+pinRszStyle(n)+'"><div class="pin-qn-hd"><span class="pin-qn-grip pin-grip" title="ลากเพื่อเรียงลำดับ" aria-hidden="true">⋮⋮</span>'+(_td?pinTdRing(_tk,_ti.length):'<span class="pin-qn-ic" aria-hidden="true">'+(n.icon?escH(n.icon):mnI('note',14))+'</span>')+(_td?'<div class="pin-td-hw">':'')
       +'<input class="pin-qn-ttl" id="pqt-'+n.id+'" data-id="'+n.id+'" value="'+escH(n.title||'')+'" placeholder="ชื่อ note…" aria-label="ชื่อ note" maxlength="120" oninput="pinQnTitle(this)" onblur="pinQnTitleSave(this.dataset.id)" onkeydown="if(event.key===\'Enter\'){event.preventDefault();var b=document.getElementById(\'pqn-\'+this.dataset.id);if(b){b.focus();pinCaretEnd(b);}}if(event.key===\'Escape\')this.blur()">'
       +(_td?'<span class="pin-td-sub">'+(_ti.length?'เหลือ '+(_ti.length-_tk)+' จาก '+_ti.length+' รายการ':'ยังไม่มีรายการ')+'</span></div>':'')
       +'<span class="pin-nst" id="pqs-'+n.id+'"></span>';
     h+='<button type="button" class="pin-qn-del" aria-label="ลบ note" title="ลบ note" data-id="'+n.id+'" onmousedown="event.preventDefault()" onclick="pinQnDel(this)">'+trSvg+'</button></div>'+(_td?pinTdBody(n,_ti):pinToolbar()
       +'<div class="pin-nedit pin-rsz-area"'+pinRszArea(n)+' contenteditable="true" role="textbox" aria-multiline="true" aria-label="note" data-ph="จด note…" data-id="'+n.id+'" id="pqn-'+n.id+'" oninput="pinQnInput(this)" onblur="pinQnFlush(this.dataset.id)" onpaste="pinNotePaste(event)" onkeydown="if(event.key===\'Escape\')this.blur()">'+(n.html||String(n.body||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\n/g,'<br>'))+'</div>')
-      +'<div class="pin-qn-ft">'+'<button type="button" class="pin-full-btn" data-id="'+n.id+'" onmousedown="event.preventDefault()" onclick="pinRszFull(this.dataset.id)" aria-pressed="'+(n.pinH===-1)+'" title="'+(n.pinH===-1?'ย่อกลับ':'แสดงทั้งหมด')+'" aria-label="'+(n.pinH===-1?'ย่อกลับ':'แสดงทั้งหมด')+'">'+(n.pinH===-1?'⤡':'⤢')+'</button>'+(_td&&_tk?'<button type="button" class="pin-td-clr" data-nid="'+n.id+'" onmousedown="event.preventDefault()" onclick="pinTdClear(this.dataset.nid)" title="ลบรายการที่ติ๊กแล้วออก">ล้างที่เสร็จ '+_tk+'</button>':'')+'<button type="button" class="pin-td-mode" data-id="'+n.id+'" onmousedown="event.preventDefault()" onclick="pinTdToggle(this.dataset.id)" title="'+(_td?'กลับเป็นข้อความธรรมดา':'เปลี่ยนเป็น To-do list มีช่องติ๊ก')+'">'+(_td?'📝':'☑ To-do')+'</button>'+'<span class="pin-qn-cols" role="group" aria-label="สีแถบบน">'
+      +'<div class="pin-qn-ft">'+'<button type="button" class="pin-full-btn" data-id="'+n.id+'" onmousedown="event.preventDefault()" onclick="pinRszFull(this.dataset.id)" aria-pressed="'+(n.pinH===-1)+'" title="'+(n.pinH===-1?'ย่อกลับ':'แสดงทั้งหมด')+'" aria-label="'+(n.pinH===-1?'ย่อกลับ':'แสดงทั้งหมด')+'">'+(n.pinH===-1?mnI('shrink',12):mnI('expand',12))+'</button>'+(_td&&_tk?'<button type="button" class="pin-td-clr" data-nid="'+n.id+'" onmousedown="event.preventDefault()" onclick="pinTdClear(this.dataset.nid)" title="ลบรายการที่ติ๊กแล้วออก">ล้างที่เสร็จ '+_tk+'</button>':'')+'<button type="button" class="pin-td-mode" data-id="'+n.id+'" onmousedown="event.preventDefault()" onclick="pinTdToggle(this.dataset.id)" title="'+(_td?'กลับเป็นข้อความธรรมดา':'เปลี่ยนเป็น To-do list มีช่องติ๊ก')+'">'+(_td?mnI('note',12):mnI('todo',12)+'To-do')+'</button>'+'<span class="pin-qn-cols" role="group" aria-label="สีแถบบน">'
       +PIN_QN_COLS.map(function(c){return '<button type="button" class="pin-qn-col'+(c===qc?' on':'')+'" style="background:'+c+'" aria-label="สีแถบ" aria-pressed="'+(c===qc)+'" data-id="'+n.id+'" data-c="'+c+'" onmousedown="event.preventDefault()" onclick="pinQnColor(this)"></button>';}).join('')
       +'</span>'
       +'<span class="pin-qn-mvs"><button type="button" class="pin-qn-mv" data-d="-1" aria-label="เลื่อนไปซ้าย" title="เลื่อนไปซ้าย" data-id="'+n.id+'" onmousedown="event.preventDefault()" onclick="pinQnMove(this.dataset.id,-1)">‹</button><button type="button" class="pin-qn-mv" data-d="1" aria-label="เลื่อนไปขวา" title="เลื่อนไปขวา" data-id="'+n.id+'" onmousedown="event.preventDefault()" onclick="pinQnMove(this.dataset.id,1)">›</button></span>'
@@ -9891,7 +9894,7 @@ function pinToday(id){doAssign(id,TODAY_STR,'');}
 function pinDateBox(t){
   var nmq=String(t.name||'').replace(/"/g,'&quot;');
   return '<div style="border:1px dashed #D7AE64;background:#FDF8EE;border-radius:8px;padding:10px 12px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">'
-    +'<span style="font-size:12px;color:#6E4D12;font-weight:600">📅 ยังไม่กำหนดวัน</span><span style="display:flex;gap:6px">'
+    +'<span style="font-size:12px;color:#6E4D12;font-weight:600;display:inline-flex;align-items:center;gap:4px">'+mnI('cal',12)+'ยังไม่กำหนดวัน</span><span style="display:flex;gap:6px">'
     +'<button type="button" class="pin-btn" style="padding:7px 12px;font-size:12px" data-id="'+t.id+'" onclick="pinToday(this.dataset.id)">เริ่มวันนี้</button>'
     +'<button type="button" class="act act-move" style="padding:7px 12px" data-id="'+t.id+'" data-name="'+nmq+'" onclick="assignDate(this.dataset.id,this.dataset.name)">เลือกวัน</button></span></div>';
 }
@@ -9971,7 +9974,7 @@ function openPinDetail(id){
   var h='<div class="modal-title">รายละเอียดงาน <button class="modal-x" onclick="closeModal()">×</button></div>';
   t._pinBox=true; // tcCard จะแสดงกล่อง "ยังไม่กำหนดวัน" แทนแถบวันที่ (คงไว้แม้การ์ด re-render ตอนโหลดงานย่อย)
   h+=tcCard(t,{move:true});
-  h+='<div class="pin-detail-ft"><span>📌 ปักหมุดไว้'+(age?' '+age+' วัน':'วันนี้')+'</span><button type="button" data-id="'+t.id+'" onclick="togglePin(this.dataset.id);closeModal()">ถอดหมุด</button></div>';
+  h+='<div class="pin-detail-ft"><span>'+mnI('pin',12)+' ปักหมุดไว้'+(age?' '+age+' วัน':'วันนี้')+'</span><button type="button" data-id="'+t.id+'" onclick="togglePin(this.dataset.id);closeModal()">ถอดหมุด</button></div>';
   showModal(h);
   var mb=document.getElementById('modal-body');
   if(mb)mb.addEventListener('click',function(e){
@@ -10052,7 +10055,7 @@ function init(){
   setTimeout(function(){
     api({action:'getCompletedTasks',days:7},function(data){
       var tasks=data?data.tasks||[]:[]; 
-      if(!tasks.length){document.getElementById('main-rudy-text').textContent='ยังไม่มีงานเสร็จในสัปดาห์นี้ ไปลุยเลยครับ 💪';return;}
+      if(!tasks.length){document.getElementById('main-rudy-text').textContent='ยังไม่มีงานเสร็จในสัปดาห์นี้ ไปลุยเลยครับ';return;}
       var tl=tasks.map(function(t,i){return(i+1)+'. ['+t.priority+'] '+t.name;}).join('\n');
       api({action:'askRudy',prompt:encodeURIComponent('วิเคราะห์งานที่คุณเดชทำเสร็จในสัปดาห์นี้:\n\n'+tl+'\n\nตอบ 2-3 ประโยค ภาษาไทย สั้นกระชับ:')},function(d){var el=document.getElementById('main-rudy-text');if(el&&d&&d.reply)el.textContent=d.reply;});
     });

@@ -41,3 +41,8 @@ Pinned tasks band, inline task notes, quick notes (text / to-do), drag order, re
 - Quick-note order on the pinned band (5 Nov, "เลื่อนจัดอันดับ note ได้"): `n.qord` (pinQuickNotes sorts by it; new notes get min-1 = first);
   drag the ⋮⋮ grip `.pin-qn-grip` (desktop HTML5 DnD, `pinQnDragStart/Over/Drop`, left/right drop indicator) or ‹ › `.pin-qn-mv` in the footer
   (`pinQnMove`; always visible on touch). `pinQnOrder` bumps updatedAt so the order syncs with the notes.
+
+## Minimal line icons (8 Dec 2026)
+- Emoji/symbol icons on the Main tab replaced with stroke SVGs: `MN_IC` + `mnI(name,size)` (defined just above `goTab`). Names: pen, check, undo, cal, clock, alert, note, pin, list, todo, save, trash, expand, shrink.
+- Covered: section headers (งานค้าง/วันนี้/กำลังดำเนินการ/กำลังจะถึง), task card (วัน, rename pen, Done, ยกเลิก, range "วันนี้ · เลย"), note block (Note · date, แก้ไข, บันทึก), subtasks (เสร็จ/ยกเลิก), events clock, pinned band (default quick-note icon, To-do toggle, ⤢/⤡ expand, due-date button, ปักหมุด footer), Tasks-board card buttons (📅 +วัน, ✏️, 🗑, 📌 ปัก/ถอด).
+- A note's own custom icon (`n.icon`, user-chosen emoji) is kept as is.
