@@ -2084,6 +2084,19 @@ body.pg-training .tabset-btn{background:#1f1012;border-color:#3a1f1f;color:#e8c9
 body.pg-training .rc-hdr{background:#ff2d3a;color:#fff}
 body.pg-training .avatar{background:#1f1012;color:#e8c9cb;border-color:#3a1f1f}
 @media(min-width:761px){body.pg-training .topbar .tabs{background:#1a0d0f;border-color:#2e1a1c}body.pg-training .topbar .tab{color:#b99a9d}body.pg-training .topbar .tab.active{background:#2e1a1c;color:#fff;box-shadow:none}}
+
+/* Workout บนจอใหญ่ (8 ธ.ค.): จำกัดความกว้าง 1320px กึ่งกลาง · คอลัมน์ 1.6:1 · การ์ดข้างกระชับ ให้สัดส่วนสมดุล */
+@media(min-width:761px){
+  #wo.wo-red{max-width:1320px;margin:0 auto}
+  .wb-r1,.wb-r2{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+  .wb-r1{align-items:stretch}.wb-r1 .wr-hero{min-height:300px}.wb-r1 .wr-hero h2{font-size:32px}.wr-hin{max-width:58%}
+  #wo.wo-red .wr-stats{display:flex;flex-direction:column}#wo.wo-red .wr-stats .wr-sg{flex:1;align-content:space-evenly}
+  #wo.wo-red .wr-stats .wr-sg{gap:18px 12px}#wo.wo-red .wr-sb>b{font-size:22px}#wo.wo-red .wr-sb>span{font-size:11px}#wo.wo-red .wr-sb small{font-size:10.5px}
+  .wr-seg button{padding:5px 10px;font-size:11.5px}
+  #wo.wo-red .wr-bg{gap:8px}.wr-b1{padding:10px 6px;gap:3px}.wr-b1 i{width:36px;height:36px}.wr-b1 i svg{width:17px;height:17px}.wr-b1 b{font-size:11.5px}.wr-b1 small{font-size:10px}
+  .wb-ex img,.wb-fig{width:42px;height:52px}.wb-ex{padding:8px 0}
+  .wr-exg{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+}
 </style>
 </head>
 <body>
