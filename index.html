@@ -2069,6 +2069,12 @@ body.pg-training{background:#0e0607}body.pg-training #phdr{display:none}body.pg-
 #wo.wo-red .wr-bg{grid-template-columns:repeat(3,minmax(0,1fr))}.wr-b1 i{background:none!important;border:1.5px solid #ff2d3a;color:#ff2d3a!important;box-shadow:none!important}.wr-b1.lk i{border-color:#3a2426;color:#5a3e40!important}
 #wo.wo-red .wr-pl{grid-template-columns:minmax(0,1fr)}
 @media(max-width:760px){.wb-r1,.wb-r2{grid-template-columns:minmax(0,1fr)}.wb-r1 .wr-hero{min-height:280px}#wo.wo-red .wr-stats .wr-sg{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px}#wo.wo-red .wr-sb>b{font-size:20px}#wo.wo-red .wr-bg{display:grid;overflow:visible}.wb-meta{font-size:11.5px}}
+
+.wrq-h{display:flex;gap:14px;align-items:flex-start}.wrq-h>img,.wrq-fig{width:96px;height:120px;border-radius:14px;object-fit:cover;flex:none;background:#1a0d0f;display:flex;align-items:center;justify-content:center}.wrq-h>div{flex:1;min-width:0}
+.wrq-k{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}.wrq-k div{background:#f7f6fb;border-radius:12px;padding:8px 10px;display:flex;flex-direction:column}.wrq-k small{font-size:11px;color:#8a879a}.wrq-k b{font-size:15px}
+.wrx-gd{margin-top:14px;border:1px solid #ecebf2;border-radius:14px;padding:0 12px}.wrx-gd summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:12px 0;font-weight:700;font-size:14px}.wrx-gd summary::-webkit-details-marker{display:none}
+@media(max-width:760px){.wrx-gd summary span{display:none}.wrx-gd summary:after{margin-left:auto}}.wrx-gd summary span{margin-left:auto;font-weight:500;font-size:11.5px;color:#8a879a}.wrx-gd summary:after{content:'ดูเพิ่ม';font-size:12px;color:#d23b3b;font-weight:600}.wrx-gd[open] summary:after{content:'ย่อ'}
+.wrx-gd ol{margin:0 0 10px;padding-left:20px;font-size:13.5px;line-height:1.6}.wrx-gd .wrx-care{margin-bottom:12px}.wrq-h .wrx-gd{margin-top:0}
 </style>
 </head>
 <body>
@@ -4913,6 +4919,15 @@ function wrSessRender(){var o=woLoad(),S=_wrS,pg=S.pid?o.progs.filter(function(p
       +'<button type="button" class="woe-lnk" onclick="wrExView(\''+x.id+'\',1)">วิธีเล่น</button></div>'+sets
       +'<div class="wrs-act"><button type="button" class="woe-lnk" onclick="var s=_wrS.ex['+i+'].sets,l=s[s.length-1]||{};s.push({w:l.w||\'\',r:l.r||\'\',s:l.s||\'\',dn:0});wrSessKeep();wrSessRender()">+ เพิ่มเซ็ต</button>'+(e.sets.length>1?'<button type="button" class="woe-lnk" onclick="_wrS.ex['+i+'].sets.pop();wrSessKeep();wrSessRender()">− ลบเซ็ต</button>':'')+'</div></div>';}).join('');
   var min=Math.max(1,Math.round((Date.now()-S.t0)/60000));
+  if(!pg&&S.one){var x1=wrExObj(o,S.one);if(x1){var u1=woExImgU(x1),cat1=(WO_CATS.filter(function(c){return c[0]===(x1.cat||'bw');})[0]||['','บอดี้เวท'])[1],g1=WO_GUIDE[x1.name],L1=wrLifts(o,x1.id),la1=L1[L1.length-1];
+    var blk=rows.replace(/<div class="wrs-h">[\s\S]*?<\/button><\/div>/,'');
+    showModal('<div class="modal-title">'+woE(x1.name)+' <button class="modal-x" onclick="closeModal()" aria-label="ปิด">×</button></div>'
+      +'<div class="wrq-h">'+(u1?'<img src="'+u1+'" alt="">':'<span class="wrq-fig">'+woFig(x1.pic||'jack',48)+'</span>')+'<div><div class="wrx-tags"><span>'+woE(cat1)+'</span>'+(g1?'<span>'+woE(g1.m)+'</span>':'')+'</div>'
+      +'<div class="wrq-k"><div><small>ครั้งก่อน</small><b>'+(la1?wrBestTxt(x1,la1):'—')+'</b></div><div><small>ดีที่สุด</small><b>'+(L1.length?wrBestTxt(x1,L1.reduce(function(m,l){return wrBest(x1,l)>wrBest(x1,m)?l:m;})):'—')+'</b></div></div></div></div>'
+      +'<b class="wrx-h" style="display:block;margin:12px 0 2px">บันทึกวันนี้</b><div class="wrs">'+blk+'</div>'
+      +'<div class="wrs-ft"><button type="button" class="wo-btn dark" onclick="wrSessSave()">'+woI('check',14)+' บันทึก</button><button type="button" class="wo-btn ghost" onclick="localStorage.removeItem(WR_SESS);_wrS=null;closeModal()">ยกเลิก</button><button type="button" class="wo-btn ghost" onclick="woExDlg(\''+x1.id+'\')">แก้ไขท่า</button></div>'
+      +'<b class="wrx-h" style="display:block;margin-top:16px">ความก้าวหน้า</b>'+wrExProgHtml(o,x1)+wrExGuideHtml(x1,false));
+    var m1=document.querySelector('#overlay .modal');if(m1)m1.classList.add('wrs-modal');return;}}
   showModal('<div class="modal-title">'+woE(pg?pg.name:'บันทึกเซ็ต')+' <button class="modal-x" onclick="closeModal()" aria-label="ปิด">×</button></div>'
     +'<div class="wrs-top"><span>'+done+'/'+tot+' เซ็ต</span>'+(pg?'<button type="button" class="wo-btn ghost" onclick="closeModal();woPlay(\''+pg.id+'\')">'+woI('clock',14)+' โหมดจับเวลา</button>':'')+'</div>'
     +'<div class="wrs">'+rows+'</div>'
@@ -4931,20 +4946,25 @@ function wrSessSave(){var o=woLoad(),S=_wrS;if(!S)return;if(!Array.isArray(o.lif
 function wrSpark(vals,w,h,col){if(vals.length<2)return '';var mn=Math.min.apply(null,vals),mx=Math.max.apply(null,vals),r=mx-mn||1;
   var pts=vals.map(function(v,i){return (i*(w-4)/(vals.length-1)+2).toFixed(1)+','+(h-2-(v-mn)/r*(h-4)).toFixed(1);});
   return '<svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" aria-hidden="true"><polyline points="'+pts.join(' ')+'" fill="none" stroke="'+(col||'#ff2d3a')+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';}
-function wrExView(id,stack){var o=woLoad(),x=wrExObj(o,id);if(!x)return;var g=WO_GUIDE[x.name]||null,L=wrLifts(o,id),u=woExImgU(x),vals=L.map(function(l){return wrBest(x,l);}),cat=(WO_CATS.filter(function(c){return c[0]===(x.cat||'bw');})[0]||['','บอดี้เวท'])[1];
-  var prog='';if(L.length){var f=vals[0],la=vals[vals.length-1],ch=f?Math.round((la-f)/f*100):0,un=wrUnit(x,L);
-    prog='<div class="wrx-pg"><div class="wrx-k"><div><span>ล่าสุด</span><b>'+wrBestTxt(x,L[L.length-1])+'</b></div><div><span>ดีที่สุด</span><b>'+wrBestTxt(x,L[vals.indexOf(Math.max.apply(null,vals))])+'</b></div><div><span>เทียบครั้งแรก</span><b class="'+(ch>=0?'up':'dn')+'">'+(ch>=0?'+':'')+ch+'%</b></div></div>'
-      +(L.length>1?'<div class="wrx-ch">'+wrSpark(vals.slice(-20),300,70)+'<small>'+woE(un)+' · '+L.length+' ครั้ง</small></div>':'')
-      +'<div class="wrx-hist">'+L.slice(-6).reverse().map(function(l){return '<div><span>'+fmtShort(l.date)+'</span><b>'+l.sets.map(function(q){return x.type==='time'?q.s+' วิ':(+q.w>0?q.w+'×'+q.r:q.r+' ครั้ง');}).join(' · ')+'</b></div>';}).join('')+'</div></div>';}
-  else prog='<p class="wp-mut">ยังไม่มีบันทึก — กด “บันทึกเซ็ต” หรือเริ่มโปรแกรมที่มีท่านี้</p>';
-  var html='<div class="modal-title">'+woE(x.name)+' <button class="modal-x" onclick="closeModal()" aria-label="ปิด">×</button></div>'
-    +'<div class="wrx">'+(u?'<img class="wrx-img" src="'+u+'" alt="">':'<div class="wrx-img wrx-fig">'+woFig(x.pic||'jack',90)+'</div>')
-    +'<div class="wrx-b"><div class="wrx-tags"><span>'+woE(cat)+'</span>'+(g?'<span>'+woE(g.m)+'</span>':'')+'<span>'+woExVal(x)+'</span></div>'
-    +'<b class="wrx-h">วิธีเล่น</b>'+(g?'<ol>'+g.s.map(function(t){return '<li>'+woE(t)+'</li>';}).join('')+'</ol>':'<p>'+woE(x.desc||'—')+'</p>')
-    +(g?'<div class="wrx-care"><b>'+woI('alert',14)+' ข้อควรระวัง</b><ul>'+g.c.map(function(t){return '<li>'+woE(t)+'</li>';}).join('')+'</ul></div>':'')+'</div></div>'
-    +'<b class="wrx-h" style="display:block;margin-top:14px">ความก้าวหน้า</b>'+prog
-    +'<div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">'+(stack?'<button type="button" class="wo-btn dark" onclick="wrSessRender()">← กลับไปบันทึก</button>':'<button type="button" class="wo-btn dark" onclick="wrSess(null,\''+x.id+'\')">+ บันทึกเซ็ต</button>')+'<button type="button" class="wo-btn ghost" onclick="woExDlg(\''+x.id+'\')">แก้ไขท่า</button></div>';
-  showModal(html);var m=document.querySelector('#overlay .modal');if(m)m.classList.add('wrs-modal');}
+function wrExProgHtml(o,x){var L=wrLifts(o,x.id),vals=L.map(function(l){return wrBest(x,l);});
+  if(!L.length)return '<p class="wp-mut">ยังไม่มีบันทึก — กรอกเซ็ตด้านบนแล้วกดบันทึก กราฟจะขึ้นที่นี่</p>';
+  var f=vals[0],la=vals[vals.length-1],ch=f?Math.round((la-f)/f*100):0,un=wrUnit(x,L);
+  return '<div class="wrx-pg"><div class="wrx-k"><div><span>ล่าสุด</span><b>'+wrBestTxt(x,L[L.length-1])+'</b></div><div><span>ดีที่สุด</span><b>'+wrBestTxt(x,L[vals.indexOf(Math.max.apply(null,vals))])+'</b></div><div><span>เทียบครั้งแรก</span><b class="'+(ch>=0?'up':'dn')+'">'+(L.length>1?(ch>=0?'+':'')+ch+'%':'—')+'</b></div></div>'
+    +(L.length>1?'<div class="wrx-ch">'+wrSpark(vals.slice(-20),300,70)+'<small>'+woE(un)+' · '+L.length+' ครั้ง</small></div>':'')
+    +'<div class="wrx-hist">'+L.slice(-6).reverse().map(function(l){return '<div><span>'+fmtShort(l.date)+'</span><b>'+l.sets.map(function(q){return x.type==='time'?q.s+' วิ':(+q.w>0?q.w+'×'+q.r:q.r+' ครั้ง');}).join(' · ')+'</b></div>';}).join('')+'</div></div>';}
+function wrExGuideHtml(x,open){var g=WO_GUIDE[x.name]||null;
+  return '<details class="wrx-gd"'+(open?' open':'')+'><summary>'+woI('info',15)+'วิธีเล่น & ข้อควรระวัง<span>'+(g?woE(g.m):'')+'</span></summary>'
+    +(g?'<ol>'+g.s.map(function(t){return '<li>'+woE(t)+'</li>';}).join('')+'</ol><div class="wrx-care"><b>'+woI('alert',14)+' ข้อควรระวัง</b><ul>'+g.c.map(function(t){return '<li>'+woE(t)+'</li>';}).join('')+'</ul></div>':'<p>'+woE(x.desc||'—')+'</p>')+'</details>';}
+/* แตะท่า = บันทึกเซ็ตได้เลย (ด้านบน) + ความก้าวหน้า + วิธีเล่น/ข้อควรระวังแบบกดดูเพิ่ม (8 ธ.ค.) · stack=1 = เปิดจากหน้าบันทึกโปรแกรม (ดูวิธีเล่นอย่างเดียว) */
+function wrExView(id,stack){var o=woLoad(),x=wrExObj(o,id);if(!x)return;
+  if(!stack){wrSess(null,id);return;}
+  var u=woExImgU(x);
+  showModal('<div class="modal-title">'+woE(x.name)+' <button class="modal-x" onclick="closeModal()" aria-label="ปิด">×</button></div>'
+    +'<div class="wrq-h">'+(u?'<img src="'+u+'" alt="">':'<span class="wrq-fig">'+woFig(x.pic||'jack',48)+'</span>')+'<div>'+wrExGuideHtml(x,true)+'</div></div>'
+    +'<b class="wrx-h" style="display:block;margin-top:12px">ความก้าวหน้า</b>'+wrExProgHtml(o,x)
+    +'<div style="display:flex;gap:8px;margin-top:14px"><button type="button" class="wo-btn dark" onclick="wrSessRender()">← กลับไปบันทึก</button></div>');
+  var m=document.querySelector('#overlay .modal');if(m)m.classList.add('wrs-modal');}
+
 function wrProg(o){var L=(o.lifts||[]),cut=addDays(TODAY_STR,-90),by={};L.forEach(function(l){if(l.date>=cut)(by[l.ex]=by[l.ex]||[]).push(l);});
   var rows=Object.keys(by).map(function(id){var x=wrExObj(o,id);if(!x)return null;var a=by[id].sort(function(p,q){return p.date<q.date?-1:1;}),v=a.map(function(l){return wrBest(x,l);}),ch=v[0]?Math.round((v[v.length-1]-v[0])/v[0]*100):0;return {x:x,a:a,v:v,ch:ch,last:a[a.length-1].date};}).filter(Boolean).sort(function(p,q){return p.last<q.last?1:-1;}).slice(0,8);
   return '<div class="woe-card wr-prog"><div class="wr-ch">'+woTile('trend','heart',30,16)+'<b>ความก้าวหน้า (90 วัน)</b><span class="wr-mut">น้ำหนักที่ยกรายท่า</span></div>'
