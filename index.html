@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="KHUMTONE">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Sarabun:wght@400;600;700&family=Noto+Serif+Thai:wght@400;600;700&family=Mitr:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Sarabun:wght@400;600;700&family=Noto+Serif+Thai:wght@400;600;700&family=Mitr:wght@400;500&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Sarabun:wght@400;600;700&family=Noto+Serif+Thai:wght@400;600;700&family=Mitr:wght@400;500&display=swap"></noscript>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:'IBM Plex Sans Thai',sans-serif}
 html{overflow-x:hidden;width:100%}
@@ -10036,9 +10036,21 @@ function loadMainData(){
   var t0=Date.now(),settled=false;
   // ถ้ารอเกิน 6 วิ (เช่น GAS เวอร์ชันเก่าไม่ตอบ action นี้) → ไปวิธีเดิมเลย ไม่ต้องรอ 25 วิ
   var fb=setTimeout(function(){if(!settled){settled=true;loadMainDataLegacy();}},6000);
+  // แคชข้อมูลหน้าแรกล่าสุด (khum_main_v1) → เปิดแอปแล้วเห็นงานทันที แล้วค่อยอัปเดตจาก server
+  try{var mc=JSON.parse(localStorage.getItem('khum_main_v1')||'null');if(mc&&mc.date===TODAY_STR&&Date.now()-mc.ts<12*3600e3&&mc.d&&mc.d.mainData){mdApply(mc.d,true);}}catch(e){}
   api({action:'getMainData',date:TODAY_STR},function(d){
     if(settled)return;settled=true;clearTimeout(fb);
     if(d&&d.mainData){
+      try{localStorage.setItem('khum_main_v1',JSON.stringify({date:TODAY_STR,ts:Date.now(),d:d}));}catch(e){}
+      mdApply(d,false);
+      try{console.log('[mainData] '+(Date.now()-t0)+'ms');}catch(e){}
+      return;
+    }
+    loadMainDataLegacy();
+  });
+}
+function mdApply(d,fromCache){
+  {
       var st=d.subtasks||{};
       todayTasks=pqApply(d.tasks||[],true,false);
       overdueTasks=pqApply(d.overdue||[],true,true);
@@ -10047,12 +10059,8 @@ function loadMainData(){
       todayEvents=d.events||[];calCache.e[TODAY_STR]=todayEvents;
       if(d.pinned)setPinnedData(d.pinned,st);
       updateStats();renderMain();renderEvents();
-      setTimeout(syncNotesFromServer,300);
-      try{console.log('[mainData] '+(Date.now()-t0)+'ms');}catch(e){}
-      return;
-    }
-    loadMainDataLegacy();
-  });
+      if(!fromCache)setTimeout(syncNotesFromServer,300);
+  }
 }
 function loadMainDataLegacy(){
   loadPinned();
@@ -10096,5 +10104,15 @@ function init(){
 authBoot(init);
 </script>
 <div id="tb-bd" onclick="tabsMore(0)"></div><div id="tb-sheet" role="dialog" aria-label="เมนูทั้งหมด"></div>
+<script>
+/* service worker: เปิดเร็ว (ใช้หน้าที่เก็บไว้ก่อน) + แจ้งเมื่อมีเวอร์ชันใหม่ — ดู sw.js */
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
+  window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});
+  navigator.serviceWorker.addEventListener('message',function(e){if(e.data!=='sw-updated'||document.getElementById('sw-upd'))return;
+    var b=document.createElement('button');b.id='sw-upd';b.type='button';b.textContent='มีเวอร์ชันใหม่ · แตะเพื่อโหลด';
+    b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));z-index:9999;border:0;border-radius:999px;background:#17151f;color:#fff;font:600 13px inherit;font-family:inherit;padding:9px 16px;box-shadow:0 6px 20px rgba(0,0,0,.2);cursor:pointer';
+    b.onclick=function(){location.reload();};document.body.appendChild(b);});
+}
+</script>
 </body>
 </html>

@@ -24,3 +24,11 @@ Tab bar order/hide/rename.
 - Skipped (`EM_SKIP`): `#page-workout`, `#page-training`, `#wo` (Health Insight/Workout have their own icons), anything inside `[contenteditable="true"]` or `.note-view-body` (text Dech types), `input/textarea/select/option`, `.em-keep`.
 - Desktop top tab bar now uses the same line icons as the mobile bar (`.tab-ml`, 15px, `order:-1`); the old filled icons stay in the DOM (hidden) because tab settings copy them.
 - To add an icon: add `'emoji':'<path …/>'` to `EM_SVG`.
+
+## Fast phone start (8 Dec 2026)
+- `sw.js` (service worker, registered at the end of index.html on https/localhost):
+  - index.html is served **from cache instantly**, and the newest copy is fetched in the background. If it differs, the page gets `sw-updated` → black pill "มีเวอร์ชันใหม่ · แตะเพื่อโหลด" (`#sw-upd`) at the top. So after a push, the first open shows the old version plus that pill.
+  - Same-origin images/json and Google Fonts are cache-first (`khum-rt-v1`). GAS/Notion/LINE requests are not touched.
+  - To force-clear: bump `CACHE` / `RT` names in sw.js.
+- Main data cache: `loadMainData` saves the last `getMainData` reply to localStorage `khum_main_v1` ({date,ts,d}). On open, if it's today's and <12h old, `mdApply(d,true)` renders it immediately; the live reply then re-renders. (Notes sync only runs on the live reply.)
+- Google Fonts CSS loads non-blocking (`media="print" onload`), plus preconnect.
