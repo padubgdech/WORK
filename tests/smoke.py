@@ -37,7 +37,7 @@ TABS=['main','cal','trip','tasks','history','note','journal','workout','training
 OVER=r"""()=>{var W=innerWidth,o=[];(document.querySelector('.page.show')||document.body).querySelectorAll('*').forEach(function(e){var r=e.getBoundingClientRect();if(!r.width||r.right<=W+2)return;var p=e.parentElement;while(p){var ox=getComputedStyle(p).overflowX;if(ox!=='visible')return;p=p.parentElement;}o.push((typeof e.className==='string'?e.className:e.tagName).slice(0,40));});return {sw:document.documentElement.scrollWidth,o:o.slice(0,5)};}"""
 with sync_playwright() as p:
     b=p.chromium.launch()
-    for W,H in ((390,844),(1440,900)):
+    for W,H in ((390,844),(430,932),(1440,900)):
         print('== %dpx'%W)
         c=b.new_context(viewport={"width":W,"height":H},has_touch=W<760,is_mobile=W<760);pg=c.new_page();errs=[]
         pg.on('pageerror',lambda e:errs.append(str(e)[:200]))
@@ -45,11 +45,18 @@ with sync_playwright() as p:
         pg.add_init_script("localStorage.setItem('khum_sess_v1',JSON.stringify({key:'x'.repeat(64),exp:Date.now()+9e8}))")
         pg.goto(URL);pg.wait_for_timeout(2500)
         if 'TEST TASK' not in pg.inner_text('body'):bad('%d: main tasks not rendered'%W)
+        pg.wait_for_timeout(2500)  # calPrefetch runs ~2.5 s after main data
+        pg.evaluate("goTab('cal',document.querySelector('.tab[data-tab=cal]'))");pg.wait_for_timeout(150)
+        if pg.evaluate("!!document.querySelector('#cv-body .ld')"):bad('%d: calendar not prefetched (shows loading)'%W)
+        if not pg.evaluate("!!localStorage.getItem('cal_ev_v1')"):bad('%d: calendar events not cached'%W)
         for t in TABS:
             pg.evaluate("t=>{var b=document.querySelector('.tab[data-tab='+t+']');goTab(t,b);scrollTo(0,0)}",t);pg.wait_for_timeout(1200)
             r=pg.evaluate(OVER)
             if r['sw']>W+1 or r['o']:bad('%d %s: horizontal overflow %s'%(W,t,r))
             if not pg.evaluate("!!document.querySelector('#page-'+arguments[0]+'.show')".replace('arguments[0]',repr(t))):bad('%d %s: page not shown'%(W,t))
+            if t=='workout' and pg.evaluate("!!document.querySelector('.woi-ovr svg')"):
+                dx=pg.evaluate("(()=>{var r=document.querySelector('.woi-ovr svg').getBoundingClientRect(),n=document.querySelector('.woi-ovr>div').getBoundingClientRect();return Math.abs((r.left+r.width/2)-(n.left+n.width/2))})()")
+                if dx>3:bad('%d: readiness number not centred in ring (%dpx off)'%(W,dx))
             pg.screenshot(path=str(OUT/('%d_%s.png'%(W,t))),full_page=True)
             print('  ✓',t)
         if W<760:

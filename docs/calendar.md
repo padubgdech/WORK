@@ -10,3 +10,7 @@ Calendar views month/agenda/timeline.
   Agenda: mini calendar + "ช่วงยาวเดือนนี้" progress + list (multi-day all-day events = block with inner timed events).
   Timeline: rows งาน / ทริป / นัดหมาย, today line, 3 summary cards. Clicks: bar → task popup (tcCard) / event popup (cancel);
   day → day popup (+ งาน / + นัดหมาย → Rudy chat in event mode). Old per-day functions (loadCalDay, cellChips…) are now unused.
+- **Fast open (8 Dec 2026):** events per grid range are kept in localStorage `cal_ev_v1` (8 newest ranges) and all active tasks in `cal_tasks_v1`.
+  `renderCal` draws from memory/localStorage at once and refreshes in the background (`calFetch`, one live fetch per range per session — `_calLive`;
+  concurrent callers queue on `_calBusy[key]`); re-renders only if the data changed. `calPrefetch()` runs 2.5 s after live main data: fetches this
+  month + next month. After a live fetch the neighbouring months are prefetched. `calInvalidate()` also clears `_calLive`.
