@@ -1835,6 +1835,18 @@ button.tp-sp-n{border:0;padding:0;cursor:pointer;font-family:inherit}button.tp-s
 .tp-ico{vertical-align:-2px;flex:none}.tp-st-d.rg b{font-size:15px;white-space:nowrap}.tp-st-d i{font-style:normal;font-size:10px;color:#8a879a;margin:2px 0}.tp-st-ic .tp-ico{color:#fff}.tp-icb .tp-ico{color:#3d3a4f}.tp-icb.on .tp-ico{color:#fff}.tp-sp-pin{flex:0 0 auto;border:1px dashed #b9b2f5;background:#fff;color:#4a3fd1;border-radius:8px;padding:3px 8px;font-size:11.5px;cursor:pointer;font-family:inherit}
 .tp-ht-row{display:flex;gap:6px;align-items:center}.tp-ht-row input{flex:1;min-width:0}
 .tp-mk.ht span{width:30px;height:30px;font-size:16px;background:#fff;border:3px solid #1d2033;box-shadow:0 3px 10px rgba(0,0,0,.3)}
+.tp-st-x{-webkit-line-clamp:1!important}
+.tp-stl-w{display:flex;flex-direction:column;margin:6px 0 2px}.tp-stl{display:flex;flex-direction:column}
+.tp-stl-day{font-size:11px;font-weight:700;color:#4b5168;margin:4px 0 2px 58px}
+.tp-stl-r{display:grid;grid-template-columns:40px 18px minmax(0,1fr);align-items:start;font-size:12.5px;color:#1f2433;min-height:24px}
+.tp-stl-t{font-size:11.5px;font-weight:700;color:var(--tc);padding-top:1px}
+.tp-stl-l{position:relative;align-self:stretch}.tp-stl-l:before{content:'';position:absolute;left:8px;top:0;bottom:0;width:2px;background:var(--tc);opacity:.3}
+.tp-stl-r:first-child .tp-stl-l:before{top:7px}.tp-stl-r.last .tp-stl-l:before{bottom:calc(100% - 9px)}
+.tp-stl-l i{position:absolute;left:3.5px;top:4px;width:11px;height:11px;border-radius:50%;background:#fff;border:2.5px solid var(--tc);box-sizing:border-box}
+.tp-stl-r.hl .tp-stl-l i{background:#ff8a3d;border-color:#ff8a3d}.tp-stl-r.dn .tp-stl-l i{background:var(--tc)}.tp-stl-r.dn b{opacity:.6}
+.tp-stl-x{display:flex;gap:8px;align-items:baseline;padding:0 0 6px}.tp-stl-x b{flex:1;min-width:0;font-weight:500}.tp-stl-r.hl b{font-weight:600;color:#c25a12}
+.tp-stl-x a{flex:none;font-size:10.5px;font-weight:600;color:var(--tc);text-decoration:none;opacity:.85}.tp-stl-x a:hover{text-decoration:underline}
+.tp-stl-more{font-size:12px;font-weight:700;color:var(--tc);padding:0 0 2px 58px;cursor:pointer;align-self:flex-start}
 .tp-st-ht{display:block;font-size:11.5px;color:#3d4258;margin-top:3px}
 .tp-day-ht{list-style:none;margin:0 0 8px;padding:0;display:flex;flex-direction:column;gap:4px}.tp-day-ht li{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#f1f6ff;border-radius:10px;padding:6px 6px 6px 10px;font-size:12.5px}.tp-day-ht small{color:#6b7189}
 .tpa-modal{width:980px}
@@ -6978,6 +6990,17 @@ function tpPackHtml(t){
     +'<form class="tp-pkf" onsubmit="event.preventDefault();tpPackAdd(this)"><input name="t" placeholder="เช่น พาสปอร์ต, ปลั๊กแปลง, ซิมเน็ต" aria-label="เพิ่มของที่ต้องเตรียม"><button type="submit" class="tp-btn-l">+ เพิ่ม</button></form>'
     +'<div class="tp-pk-acts"><button type="button" class="tp-btn-l" onclick="tpPackBasic()">＋ ชุดพื้นฐาน</button>'+(done?'<button type="button" class="tp-btn-l" onclick="tpPackClearDone()">ล้างที่เตรียมแล้ว ('+done+')</button>':'')+'</div></section>';
 }
+/* การ์ดจุดแวะ: สถานที่เป็นไทม์ไลน์แนวตั้ง (9 ธ.ค., แบบ E) — เรียงวัน+เวลา · ไม่มีเวลาไว้ท้าย · จุดส้ม = ไฮไลต์ · ไปแล้ว = จุดทึบ · เกิน 5 = ดูทั้งวัน */
+var _tpStExp={};
+function tpStExp(ev,id){ev.stopPropagation();_tpStExp[id]=!_tpStExp[id];var li=document.querySelector('.tp-st[data-id="'+id+'"]'),t=tpCur(tpLoad());if(li&&t){var s=(t.stops||[]).filter(function(x){return x.id===id;})[0];var el=li.querySelector('.tp-stl-w');if(s&&el)el.outerHTML=tpStTlHtml(s);}else renderTrip();}
+function tpStTlHtml(s){var sp=(s.spots||[]).slice();if(!sp.length)return '';
+  sp.sort(function(a,b){var da=a.date||'9999',db=b.date||'9999';if(da!==db)return da<db?-1:1;var ta=a.time||'99:99',tb=b.time||'99:99';return ta<tb?-1:ta>tb?1:0;});
+  var multi=+s.days>1&&sp.some(function(x){return x.date&&x.date!==s.date;}),exp=!!_tpStExp[s.id],N=5,L=exp?sp:sp.slice(0,N),lastD='';
+  var rows=L.map(function(x,k){var hd='';if(multi&&x.date&&x.date!==lastD){lastD=x.date;var dm=tpDM(x.date);hd='<span class="tp-stl-day">'+dm[0]+' '+dm[1]+'</span>';}
+    var hl=/พระอาทิตย์ตก|sunset|ไฮไลต์|จุดชมวิว/i.test(x.name),q=x.lat!=null?x.lat+','+x.lng:x.name+(s.country?' '+s.country:'');
+    return hd+'<span class="tp-stl-r'+(hl?' hl':'')+(x.done?' dn':'')+(k===L.length-1&&(exp||sp.length<=N)?' last':'')+'"><span class="tp-stl-t">'+(x.time?tpEsc(x.time):'—')+'</span><span class="tp-stl-l"><i></i></span><span class="tp-stl-x"><b>'+tpEsc(x.name)+'</b><a href="https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(q)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">นำทาง</a></span></span>';}).join('');
+  var more=sp.length>N?'<span class="tp-stl-more" role="button" tabindex="0" onclick="tpStExp(event,\''+s.id+'\')">'+(exp?'ย่อ ▴':'+ อีก '+(sp.length-N)+' ที่ · ดูทั้งวัน ▾')+'</span>':'';
+  return '<span class="tp-stl-w"><span class="tp-stl">'+rows+'</span>'+more+'</span>';}
 function tpTimelineHtml(t){
   var st=tpStops(t),left=st.filter(function(s){return !s.date||(s.date>=TODAY_STR)||(s.days&&addDays(s.date,(+s.days||1)-1)>=TODAY_STR);}).length;
   var h='<div class="tp-tl-h"><h2>คุณมีอีก <b>'+left+'</b> ที่ที่จะไป</h2><button type="button" class="tp-btn-d" onclick="tpStopDlg()">+ เพิ่มสถานที่</button></div>';
@@ -6989,14 +7012,14 @@ function tpTimelineHtml(t){
     h+='<li class="tp-st'+(_tpHi===s.id?' hi':'')+'" data-id="'+s.id+'" onmouseenter="tpHi(this.dataset.id)" onmouseleave="tpHi(null)">'
       +(function(){if(!s.date)return '<div class="tp-st-d" aria-hidden="true"><b>–</b></div>';var de=end?tpDM(end):null;
         return '<div class="tp-st-d'+(de?' rg':'')+'" aria-hidden="true">'+(!de?'<b>'+dm[0]+'</b><span>'+dm[1]+'</span>':de[1]===dm[1]?'<b>'+dm[0]+'–'+de[0]+'</b><span>'+dm[1]+'</span>':'<b>'+dm[0]+'</b><span>'+dm[1]+'</span><i>ถึง</i><b>'+de[0]+'</b><span>'+de[1]+'</span>')+'</div>';})()
-      +'<button type="button" class="tp-st-c" style="background:'+c[0]+'" data-id="'+s.id+'" onclick="tpStopDlg(this.dataset.id)" aria-label="แก้ '+tpEsc(s.name)+'">'
+      +'<div class="tp-st-c" role="button" tabindex="0" style="background:'+c[0]+';--tc:'+c[1]+'" data-id="'+s.id+'" onclick="tpStopDlg(this.dataset.id)" onkeydown="if(event.key===\'Enter\')tpStopDlg(this.dataset.id)" aria-label="แก้ '+tpEsc(s.name)+'">'
       +'<span class="tp-st-ic" style="background:'+c[1]+'">'+tpIco(s.icon||TP_ICONS[i%TP_ICONS.length],34,1.7)+'</span>'
       +'<span class="tp-st-b"><span class="tp-st-r"><b>'+(i+1)+'. '+tpEsc(s.name)+'</b></span>'
       +'<span class="tp-st-cn" style="color:'+c[1]+'">'+tpEsc(s.country||'')+'</span>'
       +(s.desc?'<span class="tp-st-x">'+tpEsc(s.desc)+'</span>':'')
-      +((s.spots&&s.spots.length)?'<span class="tp-st-sp">'+s.spots.slice(0,4).map(function(x){return '<span>'+(x.lat!=null?tpIco('📍',11,2)+' ':'')+tpEsc(x.name)+'</span>';}).join('')+(s.spots.length>4?'<span>+'+(s.spots.length-4)+'</span>':'')+'</span>':'')
+      +tpStTlHtml(s)
       +(s.hotel&&s.hotel.name?'<span class="tp-st-ht">'+tpIco('🏨',13,2)+' '+tpEsc(s.hotel.name)+'</span>':'')
-      +'<span class="tp-st-f"><span>'+tpIco('📍',12,2)+' '+tpSpotCount(s)+' สถานที่</span><span>'+tpIco('🗓',12,2)+' '+(+s.days||1)+' คืน</span>'+(s.lat==null?'<span class="tp-warn">ยังไม่มีพิกัด</span>':'')+'</span></span></button></li>';
+      +'<span class="tp-st-f"><span>'+tpIco('📍',12,2)+' '+tpSpotCount(s)+' สถานที่</span><span>'+tpIco('🗓',12,2)+' '+(+s.days||1)+' คืน</span>'+(s.lat==null?'<span class="tp-warn">ยังไม่มีพิกัด</span>':'')+'</span></span></div></li>';
   });
   return h+'</ol>';
 }

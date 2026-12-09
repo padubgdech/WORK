@@ -77,6 +77,15 @@ with sync_playwright() as p:
                 if r!='ok':bad('%d: start/end model images: %s'%(W,r))
                 r=pg.evaluate("(()=>{var el=document.getElementById('wmm');if(!el)return 'no muscle map';var g=el.querySelectorAll('.wmm-m[data-m=lats]');if(g.length<1)return 'lats paths='+g.length;wmmPick('lats');var on=el.querySelectorAll('.wmm-m.on').length,n=el.querySelectorAll('.wmm-ex').length,t=el.querySelector('.wmm-hd b').textContent;return on===1&&n>=3&&/ปีก/.test(t)?'ok':'on='+on+' ex='+n+' t='+t;})()")
                 if r!='ok':bad('%d: muscle map: %s'%(W,r))
+                r=pg.evaluate("""(()=>{var d=tpLoad(),sp=[];for(var k=0;k<7;k++)sp.push({id:'p'+k,name:k==3?'ดูพระอาทิตย์ตก':'ที่ '+k,date:'2027-01-01',time:k==6?'':('1'+k+':00'),lat:7,lng:100});
+                  d.trips=[{id:'tt1',name:'T',start:'2027-01-01',end:'2027-01-02',stops:[{id:'s1',name:'A',date:'2027-01-01',days:1,lat:7,lng:100,spots:sp}],exp:[],pack:[],book:[]}];d.cur='tt1';tpStore(d,true);
+                  var b=document.querySelector('.tab[data-tab=trip]');goTab('trip',b);var n=document.querySelectorAll('.tp-st .tp-stl-r').length,hl=document.querySelectorAll('.tp-stl-r.hl').length;
+                  document.querySelector('.tp-stl-more').click();var n2=document.querySelectorAll('.tp-st .tp-stl-r').length,last=document.querySelectorAll('.tp-stl-r')[6].querySelector('.tp-stl-t').textContent;
+                  var ok=n===5&&hl===1&&n2===7&&last==='—';return ok?'ok':'n='+n+' hl='+hl+' n2='+n2+' last='+last;})()""")
+                if r!='ok':bad('%d: trip stop timeline: %s'%(W,r))
+                if W in(390,1440):
+                    pg.wait_for_timeout(300);el=pg.query_selector('.tp-st');el.screenshot(path=str(OUT/('%d_trip_stop.png'%W)))
+                pg.evaluate("(()=>{localStorage.removeItem('rudy_trips_v1');goTab('training',document.querySelector('.tab[data-tab=training]'));})()")
                 if W<760:
                     r=pg.evaluate("(()=>{renderWorkout();var w=document.querySelector('.wp-days'),td=w&&w.querySelector('.wp-day.td');if(!td)return 'ok';var dx=td.getBoundingClientRect().left-w.getBoundingClientRect().left;return Math.abs(dx)<12?'ok':'today offset '+Math.round(dx);})()")
                     if r!='ok':bad('%d: week plan today first: %s'%(W,r))
