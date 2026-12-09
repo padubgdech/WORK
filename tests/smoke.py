@@ -57,6 +57,16 @@ with sync_playwright() as p:
             if t=='workout' and pg.evaluate("!!document.querySelector('.woi-ovr svg')"):
                 dx=pg.evaluate("(()=>{var r=document.querySelector('.woi-ovr svg').getBoundingClientRect(),n=document.querySelector('.woi-ovr>div').getBoundingClientRect();return Math.abs((r.left+r.width/2)-(n.left+n.width/2))})()")
                 if dx>3:bad('%d: readiness number not centred in ring (%dpx off)'%(W,dx))
+            if t=='workout':
+                # ผลตรวจตา: ใช้ข้อมูลสมมติ (ห้ามใส่ข้อมูลจริงในไฟล์ทดสอบ)
+                r=pg.evaluate("""(()=>{var e={ucva:'20/40',ph:'20/25',bcva:'20/20',rx:{man:[-1,-0.5,90]},k:[42,43,90],pachy:550,iop:14,cd:0.3,topo:'WTR'};
+                  var bk=localStorage.getItem('wo_eye_v1');window.nxPutKey0=window.nxPutKey;window.nxPutKey=function(){};
+                  woEyeMerge({d:'2026-01-01',place:'TEST',dx:'TEST DX',plan:'TEST PLAN',eyes:{R:e,L:e},find:[['check','steps','a','b']],advice:[['target','o2','x','y']]});renderWorkout();
+                  var c=document.querySelector('.woey'),n=c?c.querySelectorAll('.woey-eye').length:0;woEyeMore();var det=!!document.querySelector('.woey-det table');
+                  var ok=n===2&&det;return ok?'ok':'eyes='+n+' det='+det;})()""")
+                if r!='ok':bad('%d: eye exam card: %s'%(W,r))
+                if W in(390,1440):pg.query_selector('.woey').screenshot(path=str(OUT/('%d_eye.png'%W)))
+                pg.evaluate("(()=>{localStorage.removeItem('wo_eye_v1');_woEyX=false;window.nxPutKey=window.nxPutKey0;renderWorkout();})()")
             if t=='training' and not pg.evaluate("!!document.querySelector('.wr-hero')&&!!document.querySelector('.wb-today')&&document.querySelectorAll('.wp-day').length===7&&document.querySelectorAll('.wr-exc img').length>=31"):bad('%d: Workout coach / 7-day plan missing'%W)
             if t=='training':
                 r=pg.evaluate("(()=>{var o=woLoad(),p=o.progs.filter(x=>x.name==='หลัง + อก')[0];if(!p)return 'no program';var P=wpLoad();if(!P.tpl||!P.tpl[3])return 'no template';wrSess(p.id);var n=document.querySelectorAll('.wf-stp').length;_wrS.ex[0].sets[0].w=40;_wrS.ex[0].sets[0].r=10;_wrS.ex[0].sets[0].dn=1;wrSessSave();var L=woLoad().lifts.length;wrExView(o.ex[0].id);var g=!!document.querySelector('.wrx-care');closeModal();return n>0&&L===1&&g?'ok':'n='+n+' L='+L+' guide='+g;})()")

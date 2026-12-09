@@ -201,3 +201,7 @@ Workout `wo*` and the separate GAS project "KHUMTONE Health" (`gas/health-sync.g
 - แผนสัปดาห์บนมือถือ: ทุกครั้งที่ render หน้า Workout จะเลื่อนแนวนอนให้วันนี้อยู่ช่องแรก (`wpScrollToday`).
 - ท่าเริ่ม/ท่าสุด แสดงเป็นภาพเคลื่อนไหว (`.wst-an`: ซ้อน 2 รูป crossfade 2.6 วิ วนซ้ำ) ทั้งในวิธีเล่นและรูปเล็กหัวหน้าบันทึก · แตะ = สลับเป็นภาพแยก · prefers-reduced-motion = ภาพแยก.
 - รูปคนจริงท่า bodyweight เดิม: `WO_PACK3` (ชื่อท่า→img/ex/<slug>.jpg) ใส่ให้เฉพาะท่าที่ยังไม่มีรูป. มีแล้ว: Jumping Jack, Lunges · รอ: High Knees.
+
+## Health Insight — ผลตรวจตา `woEyeCard()` (9 ธ.ค. 2026)
+- อยู่ต่อจาก `woCkCard()`. ตาขวา/ตาซ้าย: ค่าสายตา (manifest → cyc → auto), SE, แถบสายตาไม่ใส่แว่น/ใส่แว่น (20/x → %), ความหนากระจกตา, ความดันตา, K, C:D · สรุปแพทย์ (dx, plan, find[]) · สิ่งที่ต้องทำ (ติ๊กได้, `wo_eye_done` local) · "ดูค่าละเอียดทั้งหมด" = ตารางทุกค่า. หลายครั้งตรวจ = ปุ่มเลือกวันที่ + เทียบ SE ครั้งก่อน.
+- Data: localStorage `wo_eye_v1` + sync key `health__eye` {exams:[...],ts} (pull ใน `woPull`). **เพิ่มผล = Claude อ่านรูปแล้วรัน `woEyeMerge({...})` ในแท็บแดชบอร์ดจริง** — ห้ามใส่ข้อมูลสุขภาพจริงในโค้ด/ไฟล์ทดสอบ (repo สาธารณะ). 9 ธ.ค. 2026 (รามาธิบดี, ก่อนทำเลสิก) นำเข้าแล้ว.
