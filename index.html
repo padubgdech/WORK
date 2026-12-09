@@ -2070,6 +2070,7 @@ body.pg-training{background:#0e0607}body.pg-training #phdr{display:none}body.pg-
 #wo.wo-red .wr-pl{grid-template-columns:minmax(0,1fr)}
 @media(max-width:760px){.wb-r1,.wb-r2{grid-template-columns:minmax(0,1fr)}.wb-r1 .wr-hero{min-height:280px}#wo.wo-red .wr-stats .wr-sg{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px}#wo.wo-red .wr-sb>b{font-size:20px}#wo.wo-red .wr-bg{display:grid;overflow:visible}.wb-meta{font-size:11.5px}}
 
+.wst{display:flex;align-items:center;gap:6px;margin:0 0 12px}.wst figure{flex:1;margin:0;position:relative;border-radius:12px;overflow:hidden;background:#140708;aspect-ratio:3/4}.wst img{width:100%;height:100%;object-fit:cover;display:block}.wst figcaption{position:absolute;left:8px;top:8px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px}.wst-ar{flex:none;color:#d23b3b;display:flex}.wf-pair{display:flex;gap:3px;padding:0;border:0;background:none;cursor:pointer;flex:none}.wf-hd .wf-pair img{width:44px;height:58px;border-radius:9px;background:#140708}
 .wrq-h{display:flex;gap:14px;align-items:flex-start}.wrq-h>img,.wrq-fig{width:96px;height:120px;border-radius:14px;object-fit:cover;flex:none;background:#1a0d0f;display:flex;align-items:center;justify-content:center}.wrq-h>div{flex:1;min-width:0}
 .wrq-k{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}.wrq-k div{background:#f7f6fb;border-radius:12px;padding:8px 10px;display:flex;flex-direction:column}.wrq-k small{font-size:11px;color:#8a879a}.wrq-k b{font-size:15px}
 .wrx-gd{margin-top:14px;border:1px solid #ecebf2;border-radius:14px;padding:0 12px}.wrx-gd summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:12px 0;font-weight:700;font-size:14px}.wrx-gd summary::-webkit-details-marker{display:none}
@@ -3736,6 +3737,7 @@ function woStepsTip(h){var a=[];if(h.fb&&h.fb.steps!=null)a.push('⌚ Fitbit '+w
 function woMetric(lb,v,u,ic,act,tip){return '<button type="button" class="wo-met" onclick="'+(act||'woHealthDlg()')+'"'+(tip?' title="'+tip+'"':'')+'><span class="wo-met-l">'+lb+'</span><span class="wo-ic" aria-hidden="true">'+ic+'</span><span class="wo-met-v">'+v+'<small>'+u+'</small></span></button>';}
 // ---------- ภาพรวมใหม่ (แบบ E = B ความพร้อม + C ไทม์ไลน์ + D bento) + ⓘ คำอธิบายทุกค่า (4 Dec) ----------
 var WO_IC={
+  next:'<path d="M5 12h14M13 6l6 6-6 6"/>',
   minus:'<path d="M5 12h14"/>',
   week:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>',
 doc:'<rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M9 8h6M9 12h6M9 16h4"/>',
@@ -4978,7 +4980,7 @@ function wrSessRender(){var o=woLoad(),S=_wrS;if(!S)return;var pg=S.pid?o.progs.
   var totS=0,dnS=0;S.ex.forEach(function(q){totS+=q.sets.length;dnS+=q.sets.filter(function(z){return z.dn;}).length;});
   var strip=pg&&S.ex.length>1?'<div class="wf-strip">'+S.ex.map(function(q,k){var xx=wrExObj(o,q.id),uu=xx&&woExImgU(xx),all=q.sets.length&&q.sets.every(function(z){return z.dn;});return '<button type="button" class="'+(k===S.cur?'on':'')+(all?' ok':'')+'" onclick="wrGoEx('+k+')" aria-label="'+woE(xx?xx.name:'')+'">'+(uu?'<img src="'+uu+'" alt="">':'<span>'+(k+1)+'</span>')+(all?'<i>'+woI('check',10)+'</i>':'')+'</button>';}).join('')+'</div>':'';
   var dots='<div class="wf-dots"><span>'+(st?'เซ็ต '+(ci+1)+'/'+e.sets.length:'ครบ '+e.sets.length+' เซ็ต')+'</span>'+e.sets.map(function(q,k){return '<i class="'+(q.dn?'d':k===ci?'c':'')+'"></i>';}).join('')+'</div>';
-  var hd='<div class="wf-hd">'+(u?'<img src="'+u+'" alt="">':'<span class="wf-fig">'+woFig(x.pic||'jack',34)+'</span>')+'<div><b>'+woE(x.name)+'</b><small>'+(pg?'ท่า '+(S.cur+1)+'/'+S.ex.length+' · ':'')+(last?'ครั้งก่อน '+last.sets.map(function(q){return tm?q.s+'วิ':(+q.w>0?q.w+'×'+q.r:q.r);}).join(', '):'ยังไม่เคยบันทึก — ตั้งค่าเริ่มต้นได้เลย')+'</small></div><button type="button" class="wf-info" onclick="wrExView(\''+x.id+'\',1)" aria-label="วิธีเล่นและข้อควรระวัง">'+woI('info',18)+'</button></div>';
+  var sg=wrStepSlug(x);var hd='<div class="wf-hd">'+(sg?'<button type="button" class="wf-pair" onclick="wrExView(\''+x.id+'\',1)" aria-label="ดูท่าเริ่มและท่าสุด"><img src="img/ex/steps/'+sg+'-1.jpg" alt=""><img src="img/ex/steps/'+sg+'-2.jpg" alt=""></button>':u?'<img src="'+u+'" alt="">':'<span class="wf-fig">'+woFig(x.pic||'jack',34)+'</span>')+'<div><b>'+woE(x.name)+'</b><small>'+(pg?'ท่า '+(S.cur+1)+'/'+S.ex.length+' · ':'')+(last?'ครั้งก่อน '+last.sets.map(function(q){return tm?q.s+'วิ':(+q.w>0?q.w+'×'+q.r:q.r);}).join(', '):'ยังไม่เคยบันทึก — ตั้งค่าเริ่มต้นได้เลย')+'</small></div><button type="button" class="wf-info" onclick="wrExView(\''+x.id+'\',1)" aria-label="วิธีเล่นและข้อควรระวัง">'+woI('info',18)+'</button></div>';
   var body='';
   if(S.rest){var left=Math.max(0,Math.round((S.rest.end-Date.now())/1000));
     body='<div class="wf-rest"><div class="wf-rt">'+woI('clock',26)+'<div><b id="wrt-t">'+Math.floor(left/60)+':'+String(left%60).padStart(2,'0')+'</b><small>พักก่อนเซ็ต '+(ci+1)+' · '+S.rest.tot+' วิ</small></div><button type="button" onclick="wrRestAdd(30)">+30 วิ</button></div><div class="wf-rbar"><i id="wrt-b"></i></div>'
@@ -5015,15 +5017,20 @@ function wrExProgHtml(o,x){var L=wrLifts(o,x.id),vals=L.map(function(l){return w
   return '<div class="wrx-pg"><div class="wrx-k"><div><span>ล่าสุด</span><b>'+wrBestTxt(x,L[L.length-1])+'</b></div><div><span>ดีที่สุด</span><b>'+wrBestTxt(x,L[vals.indexOf(Math.max.apply(null,vals))])+'</b></div><div><span>เทียบครั้งแรก</span><b class="'+(ch>=0?'up':'dn')+'">'+(L.length>1?(ch>=0?'+':'')+ch+'%':'—')+'</b></div></div>'
     +(L.length>1?'<div class="wrx-ch">'+wrSpark(vals.slice(-20),300,70)+'<small>'+woE(un)+' · '+L.length+' ครั้ง</small></div>':'')
     +'<div class="wrx-hist">'+L.slice(-6).reverse().map(function(l){return '<div><span>'+fmtShort(l.date)+'</span><b>'+l.sets.map(function(q){return x.type==='time'?q.s+' วิ':(+q.w>0?q.w+'×'+q.r:q.r+' ครั้ง');}).join(' · ')+'</b></div>';}).join('')+'</div></div>';}
+/* รูปหุ่นจำลองกล้ามเนื้อ ท่าเริ่ม→ท่าสุด (img/ex/steps/<slug>-1/-2.jpg, 9 ธ.ค.) */
+var WO_STEPS=' back-extension barbell-bench-press bulgarian-split-squat concentration-curl deadlift dumbbell-biceps-curl dumbbell-preacher-curl dumbbell-sumo-squat dumbbell-walking-lunge ez-bar-preacher-curl face-pull front-raise goblet-squat hammer-curl high-knees high-to-low-cable-fly jumping-jack lat-pulldown lateral-raise leg-extension leg-press lunges machine-chest-press overhead-triceps-extension pec-deck-fly plank pull-up push-up rear-delt-fly seated-cable-row seated-leg-curl sit-up smith-machine-squat squat ';
+function wrStepSlug(x){var n=(x&&x.name||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');return n&&WO_STEPS.indexOf(' '+n+' ')>=0?n:'';}
+function wrStepsHtml(x){var g=wrStepSlug(x);if(!g)return '';var f=function(k,t){return '<figure><img src="img/ex/steps/'+g+'-'+k+'.jpg" alt="'+t+'" loading="lazy"><figcaption>'+t+'</figcaption></figure>';};
+  return '<div class="wst">'+f(1,'ท่าเริ่ม')+'<span class="wst-ar">'+woI('next',16,2.4)+'</span>'+f(2,'ท่าสุด')+'</div>';}
 function wrExGuideHtml(x,open){var g=WO_GUIDE[x.name]||null;
-  return '<details class="wrx-gd"'+(open?' open':'')+'><summary>'+woI('info',15)+'วิธีเล่น & ข้อควรระวัง<span>'+(g?woE(g.m):'')+'</span></summary>'
+  return '<details class="wrx-gd"'+(open?' open':'')+'><summary>'+woI('info',15)+'วิธีเล่น & ข้อควรระวัง<span>'+(g?woE(g.m):'')+'</span></summary>'+wrStepsHtml(x)
     +(g?'<ol>'+g.s.map(function(t){return '<li>'+woE(t)+'</li>';}).join('')+'</ol><div class="wrx-care"><b>'+woI('alert',14)+' ข้อควรระวัง</b><ul>'+g.c.map(function(t){return '<li>'+woE(t)+'</li>';}).join('')+'</ul></div>':'<p>'+woE(x.desc||'—')+'</p>')+'</details>';}
 /* แตะท่า = บันทึกเซ็ตได้เลย (ด้านบน) + ความก้าวหน้า + วิธีเล่น/ข้อควรระวังแบบกดดูเพิ่ม (8 ธ.ค.) · stack=1 = เปิดจากหน้าบันทึกโปรแกรม (ดูวิธีเล่นอย่างเดียว) */
 function wrExView(id,stack){var o=woLoad(),x=wrExObj(o,id);if(!x)return;
   if(!stack){wrSess(null,id);return;}
   var u=woExImgU(x);
   showModal('<div class="modal-title">'+woE(x.name)+' <button class="modal-x" onclick="closeModal()" aria-label="ปิด">×</button></div>'
-    +'<div class="wrq-h">'+(u?'<img src="'+u+'" alt="">':'<span class="wrq-fig">'+woFig(x.pic||'jack',48)+'</span>')+'<div>'+wrExGuideHtml(x,true)+'</div></div>'
+    +(wrStepSlug(x)?wrExGuideHtml(x,true):'<div class="wrq-h">'+(u?'<img src="'+u+'" alt="">':'<span class="wrq-fig">'+woFig(x.pic||'jack',48)+'</span>')+'<div>'+wrExGuideHtml(x,true)+'</div></div>')
     +'<b class="wrx-h" style="display:block;margin-top:12px">ความก้าวหน้า</b>'+wrExProgHtml(o,x)
     +'<div style="display:flex;gap:8px;margin-top:14px"><button type="button" class="wo-btn dark" onclick="wrSessRender()">← กลับไปบันทึก</button></div>');
   var m=document.querySelector('#overlay .modal');if(m)m.classList.add('wrs-modal');}

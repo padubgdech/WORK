@@ -61,6 +61,11 @@ with sync_playwright() as p:
             if t=='training':
                 r=pg.evaluate("(()=>{var o=woLoad(),p=o.progs.filter(x=>x.name==='หลัง + อก')[0];if(!p)return 'no program';var P=wpLoad();if(!P.tpl||!P.tpl[3])return 'no template';wrSess(p.id);var n=document.querySelectorAll('.wf-stp').length;_wrS.ex[0].sets[0].w=40;_wrS.ex[0].sets[0].r=10;_wrS.ex[0].sets[0].dn=1;wrSessSave();var L=woLoad().lifts.length;wrExView(o.ex[0].id);var g=!!document.querySelector('.wrx-care');closeModal();return n>0&&L===1&&g?'ok':'n='+n+' L='+L+' guide='+g;})()")
                 if r!='ok':bad('%d: weekly template / weight log / exercise guide: %s'%(W,r))
+                r=pg.evaluate("(async()=>{var o=woLoad(),x=o.ex.filter(e=>e.name==='Push-up')[0];if(!x)return 'no push-up';wrSess(null,x.id);var p=document.querySelectorAll('.wf-pair img').length;wrExView(x.id,1);var im=[...document.querySelectorAll('.wst img')];await Promise.all(im.map(i=>i.decode().catch(()=>0)));var okc=im.filter(i=>i.naturalWidth>0).length;closeModal();var miss=WO_STEPS.trim().split(' ').length;return p===2&&im.length===2&&okc===2&&miss>=34?'ok':'pair='+p+' imgs='+im.length+' loaded='+okc+' n='+miss;})()")
+                if r!='ok':bad('%d: start/end model images: %s'%(W,r))
+                if W==390:
+                    pg.evaluate("(()=>{var x=woLoad().ex.filter(e=>e.name==='Lat Pulldown')[0];wrSess(null,x.id);})()");pg.wait_for_timeout(400);pg.screenshot(path=str(OUT/'390_steps_log.png'))
+                    pg.evaluate("(()=>{var x=woLoad().ex.filter(e=>e.name==='Lat Pulldown')[0];wrExView(x.id,1);})()");pg.wait_for_timeout(600);pg.screenshot(path=str(OUT/'390_steps_guide.png'));pg.evaluate('closeModal()')
             pg.screenshot(path=str(OUT/('%d_%s.png'%(W,t))),full_page=True)
             print('  ✓',t)
         if W<760:
