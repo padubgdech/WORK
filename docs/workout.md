@@ -200,3 +200,4 @@ Workout `wo*` and the separate GAS project "KHUMTONE Health" (`gas/health-sync.g
 - ท่า→กล้ามเนื้อ: `WMM_EX` ('primary|secondary' ตามชื่อท่า), ท่าที่ผู้ใช้เพิ่มเองใช้ `WMM_CAT` ตามหมวด. มัดที่เล่นใน 7 วัน (จาก `o.lifts`) = สีแดงเข้ม `.tr` + "เล่นล่าสุด X วันก่อน".
 - แผนสัปดาห์บนมือถือ: ทุกครั้งที่ render หน้า Workout จะเลื่อนแนวนอนให้วันนี้อยู่ช่องแรก (`wpScrollToday`).
 - ท่าเริ่ม/ท่าสุด แสดงเป็นภาพเคลื่อนไหว (`.wst-an`: ซ้อน 2 รูป crossfade 2.6 วิ วนซ้ำ) ทั้งในวิธีเล่นและรูปเล็กหัวหน้าบันทึก · แตะ = สลับเป็นภาพแยก · prefers-reduced-motion = ภาพแยก.
+- รูปคนจริงท่า bodyweight เดิม: `WO_PACK3` (ชื่อท่า→img/ex/<slug>.jpg) ใส่ให้เฉพาะท่าที่ยังไม่มีรูป. มีแล้ว: Jumping Jack, Lunges · รอ: High Knees.

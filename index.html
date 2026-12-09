@@ -4860,6 +4860,9 @@ var WO_PACK1=[["situp", "Sit-up", "นอนหงาย ชันเข่า �
    หัวเพจภาพ img/wo-hero.jpg + ข้อความปลุกใจ · วันนี้ต้องทำ (เช็กลิสต์) · สถิติ 6 ช่อง (วันนี้/สัปดาห์/เดือน) · ความสำเร็จ · แผน 7 วัน · โปรแกรม · คลังท่ารูปจริง (img/ex/*.jpg) ===== */
 var WO_CATS=[['all','ทั้งหมด'],['bw','บอดี้เวท'],['legs','ช่วงล่าง'],['back','หลัง'],['chest','อก'],['arms','แขน'],['sh','ไหล่'],['cardio','คาร์ดิโอ']];
 var _wrPer='d',_wrCat='all',WR_TICK='wo_todo_tick_v1';
+/* รูปคนจริงของท่า bodyweight เดิม (9 ธ.ค.): ใส่ให้ท่าที่ยังไม่มีรูป · High Knees รอรูป */
+var WO_PACK3={'jumping jack':'jumpingjack','lunges':'lunges'};
+function woPack3(o){var ch=false;o.ex.forEach(function(x){var k=WO_PACK3[(x.name||'').toLowerCase()];if(k&&!x.img){x.img='img/ex/'+k+'.jpg';ch=true;}});return ch;}
 function woPack1(o){if(o.pack1)return false;var by={};o.ex.forEach(function(x){by[(x.name||'').toLowerCase()]=x;});
   o.ex.forEach(function(x){var n=(x.name||'').toLowerCase();if(!x.cat)x.cat=/jack|knee|burpee|run|jump/.test(n)?'cardio':/lunge/.test(n)?'legs':'bw';});
   WO_PACK1.forEach(function(a){var img='img/ex/'+a[0]+'.jpg',x=by[a[1].toLowerCase()];if(x){if(!x.img)x.img=img;x.cat=a[3];if(!x.desc)x.desc=a[2];return;}
@@ -5115,7 +5118,7 @@ function wmmPick(m){_wmmSel=(_wmmSel===m?'':m);var el=document.getElementById('w
   el.querySelectorAll('.wmm-m').forEach(function(g){g.classList.toggle('on',g.getAttribute('data-m')===_wmmSel);});
   el.querySelector('.wmm-p').innerHTML=wmmPanel(o,T);if(_wmmSel&&innerWidth<760){var p=el.querySelector('.wmm-p');setTimeout(function(){p.scrollIntoView({behavior:'smooth',block:'nearest'});},30);}}
 function woLibHtml(o){
-  if(woPack1(o)|woPack2(o))woSave(o);
+  if(woPack1(o)|woPack2(o)|woPack3(o))woSave(o);
   return '<div class="wb-r1">'+wrHero(o)+wrStats(o)+'</div><div class="wb-r2">'+wrTodayA(o)+'<div class="wb-side">'+wrProg(o)+wrBadges(o)+'</div></div>'+wpWeek(o)+wmmHtml(o)+wrProgs(o)+wrLib(o);
 }
 function woLibHtmlOld(o){
