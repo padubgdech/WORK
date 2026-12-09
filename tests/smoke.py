@@ -62,9 +62,12 @@ with sync_playwright() as p:
                 r=pg.evaluate("""(()=>{window.nxPutKey0=window.nxPutKey;window.nxPutKey=function(){};
                   woEyeMerge({d:'2026-01-01',y:'TEST',place:'TEST',plan:'TEST PLAN',v:{ucva_r:'20/40',ucva_l:'20/20',sph_r:'-1.00 D',iop_r:14,pachy_r:550,ect:'ปกติ',pupil_r:6},summary:['a'],advice:[['target','o2','x','y']]});woEyeView('a');
                   var c=document.querySelector('.woey'),n=c?c.querySelectorAll('.wock-r').length:0,fl=c?c.querySelectorAll('.wock-fl .wock-r').length:0;woEyeView('b');var tl=document.querySelectorAll('.woey .wo-wm').length;woEyeView('a');
-                  return n>=6&&fl===2&&tl>=5?'ok':'rows='+n+' flag='+fl+' tiles='+tl;})()""")
+                  document.querySelector('.woey .wock-r[data-k=iop_r]').click();var md=document.querySelectorAll('#overlay.open .wcki-s').length;var hl=!!document.querySelector('#overlay.open .wcki-top');closeModal();document.querySelector('.woey .wock-fl .wock-r[data-k=ucva_r]').click();var hl2=!!document.querySelector('#overlay.open .wcki-s.hl');closeModal();
+                  return n>=6&&fl===2&&tl>=5&&md>=3&&hl&&hl2?'ok':'rows='+n+' flag='+fl+' tiles='+tl+' modal='+md+' hl2='+hl2;})()""")
                 if r!='ok':bad('%d: eye exam card: %s'%(W,r))
-                if W in(390,1440):pg.query_selector('.woey').screenshot(path=str(OUT/('%d_eye.png'%W)))
+                if W in(390,1440):
+                    pg.query_selector('.woey').screenshot(path=str(OUT/('%d_eye.png'%W)))
+                    pg.evaluate("document.querySelector('.woey .wock-fl .wock-r[data-k=ucva_r]').click()");pg.wait_for_timeout(400);pg.screenshot(path=str(OUT/('%d_eye_info.png'%W)));pg.evaluate('closeModal()')
                 pg.evaluate("(()=>{localStorage.removeItem('wo_eye_v1');window.nxPutKey=window.nxPutKey0;renderWorkout();})()")
             if t=='training' and not pg.evaluate("!!document.querySelector('.wr-hero')&&!!document.querySelector('.wb-today')&&document.querySelectorAll('.wp-day').length===7&&document.querySelectorAll('.wr-exc img').length>=31"):bad('%d: Workout coach / 7-day plan missing'%W)
             if t=='training':
