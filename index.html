@@ -2070,6 +2070,27 @@ body.pg-training{background:#0e0607}body.pg-training #phdr{display:none}body.pg-
 #wo.wo-red .wr-pl{grid-template-columns:minmax(0,1fr)}
 @media(max-width:760px){.wb-r1,.wb-r2{grid-template-columns:minmax(0,1fr)}.wb-r1 .wr-hero{min-height:280px}#wo.wo-red .wr-stats .wr-sg{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px}#wo.wo-red .wr-sb>b{font-size:20px}#wo.wo-red .wr-bg{display:grid;overflow:visible}.wb-meta{font-size:11.5px}}
 
+.wmm .wr-ch b{font-size:16px}.wmm-sub{font-size:12px;color:#b9a3a6}.wmm-lg{margin-left:auto;font-size:11.5px;color:#b9a3a6;display:flex;align-items:center;gap:6px}.wmm-lg i{width:10px;height:10px;border-radius:3px;background:#7a2f37}
+.wmm-in{display:grid;grid-template-columns:minmax(0,500px) minmax(0,1fr);gap:16px;align-items:start}
+.wmm-figs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:radial-gradient(ellipse at 50% 92%,rgba(255,45,58,.18),transparent 60%),#140708;border-radius:18px;padding:10px 6px 6px}
+.wmm-figs figure{margin:0;text-align:center}.wmm-figs figcaption{font-size:11px;color:#8d7376;margin-top:2px}
+.wmm-svg{width:100%;height:auto;max-height:420px;display:block}
+.wmm-sil{fill:#2b1c1f}
+.wmm-m{fill:#5b4a4d;stroke:#140708;stroke-width:1;cursor:pointer;transition:fill .18s}
+.wmm-m.tr{fill:#7a2f37}
+@media(hover:hover){.wmm-m:hover{fill:#8f6b70}.wmm-m.tr:hover{fill:#9a3a44}}
+.wmm-m.on,.wmm-m.on:hover{fill:#ff2d3a;filter:drop-shadow(0 0 4px rgba(255,45,58,.8))}
+.wmm-p{min-width:0}
+.wmm-emp{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;min-height:180px;color:#b9a3a6;border:1px dashed #3a2427;border-radius:16px;padding:16px}.wmm-emp b{color:#f4e9ea}.wmm-emp small{font-size:12px}
+.wmm-hd{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px}.wmm-hd b{font-size:18px;color:#ff5a64}.wmm-hd small{font-size:12px;color:#b9a3a6}
+.wmm-x{margin-left:auto;background:#2a1719;border:0;color:#f4e9ea;width:28px;height:28px;border-radius:50%;font-size:18px;line-height:1;cursor:pointer}
+.wmm-lab{display:block;font-size:11.5px;font-weight:700;color:#b9a3a6;margin:10px 0 6px;letter-spacing:.02em}
+.wmm-list{display:flex;flex-direction:column;gap:6px}
+.wmm-ex{display:flex;align-items:center;gap:10px;background:#231214;border:1px solid #321d20;border-radius:12px;padding:6px 10px 6px 6px;color:#f4e9ea;text-align:left;cursor:pointer;font:inherit}
+.wmm-ex img,.wmm-ex>span{width:38px;height:46px;border-radius:8px;object-fit:cover;flex:none;background:#140708;display:flex;align-items:center;justify-content:center}
+.wmm-ex b{flex:1;font-size:13.5px;font-weight:600}.wmm-ex svg{color:#8d7376;flex:none}
+.wmm-no{font-size:12.5px;color:#b9a3a6;margin:4px 0}
+@media(max-width:760px){.wmm-in{grid-template-columns:minmax(0,1fr)}.wmm-svg{max-height:330px}.wmm-lg{margin-left:0;width:100%}}
 .wst{display:flex;align-items:center;gap:6px;margin:0 0 12px}.wst figure{flex:1;margin:0;position:relative;border-radius:12px;overflow:hidden;background:#140708;aspect-ratio:3/4}.wst img{width:100%;height:100%;object-fit:cover;display:block}.wst figcaption{position:absolute;left:8px;top:8px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px}.wst-ar{flex:none;color:#d23b3b;display:flex}.wf-pair{display:flex;gap:3px;padding:0;border:0;background:none;cursor:pointer;flex:none}.wf-hd .wf-pair img{width:44px;height:58px;border-radius:9px;background:#140708}
 .wrq-h{display:flex;gap:14px;align-items:flex-start}.wrq-h>img,.wrq-fig{width:96px;height:120px;border-radius:14px;object-fit:cover;flex:none;background:#1a0d0f;display:flex;align-items:center;justify-content:center}.wrq-h>div{flex:1;min-width:0}
 .wrq-k{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}.wrq-k div{background:#f7f6fb;border-radius:12px;padding:8px 10px;display:flex;flex-direction:column}.wrq-k small{font-size:11px;color:#8a879a}.wrq-k b{font-size:15px}
@@ -5063,9 +5084,54 @@ function wrTodayA(o){var ref=woRefDay(o),R=woReady(ref),P=wpLoad(),items=wpItems
   var warn=pg&&!rec&&!done&&lv===1?'<div class="wr-warn">'+woI('alert',13)+'ความพร้อมวันนี้ต่ำ — ลดน้ำหนัก/จำนวนเซ็ตลง หรือเปลี่ยนเป็นเดินเบา ๆ</div>':'';
   return '<div class="woe-card wb-today">'+head+warn+'<div class="wb-list">'+body+'</div>'+btn
     +'<div class="wb-more"><span class="wb-lab">อื่น ๆ วันนี้</span>'+X.map(function(x){return '<div class="wb-mi'+(x.dn?' dn':'')+'"><span class="wr-ck"'+(x.tk?' role="button" tabindex="0" onclick="wrTick(\''+x.tk+'\')"':'')+'>'+(x.dn?woI('check',12):'')+'</span><b>'+woE(x.t)+'</b><small>'+woE(x.s)+'</small></div>';}).join('')+'</div></div>';}
+/* แผนที่กล้ามเนื้อ (9 ธ.ค.) — แตะมัดกล้ามเนื้อ → มัดนั้นเปลี่ยนสี + บอกท่าที่เล่นได้ · มัดที่เล่นใน 7 วันจะเป็นสีแดงอ่อน */
+var WMM_N={chest:'อก',fdelt:'ไหล่หน้า',sdelt:'ไหล่ข้าง',rdelt:'ไหล่หลัง',biceps:'หน้าแขน (ไบเซปส์)',triceps:'หลังแขน (ไตรเซปส์)',forearm:'แขนท่อนล่าง',abs:'หน้าท้อง / แกนกลาง',hipflex:'สะโพกด้านหน้า',quads:'ต้นขาหน้า',adduct:'ต้นขาด้านใน',calves:'น่อง',traps:'บ่า (ทราปีเซียส)',midback:'หลังกลาง',lats:'ปีก (หลังกว้าง)',lowback:'หลังล่าง',glutes:'ก้น',hams:'ต้นขาหลัง'};
+var WMM_EX={'Push-up':'chest|fdelt triceps abs','Plank':'abs|fdelt glutes','Sit-up':'abs|hipflex','Squat':'quads glutes|hams adduct','Jumping Jack':'calves sdelt|quads glutes','Lunges':'quads glutes|hams calves','High Knees':'hipflex quads|calves abs',
+'Leg Extension':'quads|','Dumbbell Walking Lunge':'quads glutes|hams calves abs','Seated Leg Curl':'hams|calves','Leg Press':'quads glutes|hams adduct','Dumbbell Sumo Squat':'glutes adduct|quads hams','Goblet Squat':'quads glutes|abs adduct','Smith Machine Squat':'quads glutes|hams','Bulgarian Split Squat':'quads glutes|hams adduct',
+'Back Extension':'lowback glutes|hams','Deadlift':'glutes hams lowback|lats traps forearm quads','Lat Pulldown':'lats|biceps rdelt midback','Pull-up':'lats|biceps rdelt midback forearm','Seated Cable Row':'midback lats|biceps rdelt',
+'Barbell Bench Press':'chest|fdelt triceps','High to Low Cable Fly':'chest|fdelt','Machine Chest Press':'chest|fdelt triceps','Pec Deck Fly':'chest|fdelt',
+'Overhead Triceps Extension':'triceps|','Dumbbell Biceps Curl':'biceps|forearm','Dumbbell Preacher Curl':'biceps|forearm','Hammer Curl':'forearm biceps|','EZ-Bar Preacher Curl':'biceps|forearm','Concentration Curl':'biceps|forearm',
+'Face Pull':'rdelt|midback traps','Rear Delt Fly':'rdelt|midback traps','Lateral Raise':'sdelt|traps','Front Raise':'fdelt|chest'};
+var WMM_CAT={chest:'chest|fdelt triceps',back:'lats midback|biceps',legs:'quads glutes|hams',arms:'biceps triceps|forearm',sh:'sdelt fdelt|traps'};
+var _wmmSel='',_wmmView='';
+function wmmOf(x){var t=WMM_EX[x.name]||WMM_CAT[x.cat]||'';if(!t)return {p:[],s:[]};var a=t.split('|');return {p:a[0]?a[0].split(' '):[],s:a[1]?a[1].split(' '):[]};}
+/* รูปร่าง: ซีกซ้ายของภาพ (x<100) แล้วสะท้อนเป็นอีกซีก */
+var WMM_F=[['fdelt','<path d="M80 80C70 79 61 85 59 96C58 103 61 108 65 110C68 101 74 94 84 90Z"/>'],['sdelt','<path d="M58 93C53 99 51 108 52 117L58 114C58 108 60 102 63 98Z"/>'],
+['chest','<path d="M98 88C92 85 86 85 82 91C74 97 68 104 67 110C70 119 82 124 98 121Z"/>'],['biceps','<path d="M56 117C50 126 49 140 52 150C56 153 61 152 64 147C66 136 65 124 62 114Z"/>'],
+['forearm','<path d="M51 154C46 165 43 180 42 194L50 196C54 184 58 170 63 156C59 158 54 158 51 154Z"/>'],
+['abs','<rect x="88" y="125" width="10.5" height="12" rx="3"/><rect x="88" y="139" width="10.5" height="12" rx="3"/><rect x="88.5" y="153" width="10" height="12" rx="3"/><path d="M89 167h9.5v24c-4 0-8-3-9.5-8z"/><path d="M85 124C77 124 72 128 71 134C72 150 76 168 85 182C86 162 86 142 85 124Z"/>'],
+['hipflex','<path d="M84 186C80 190 77 196 76 203L90 214C91 205 89 195 84 186Z"/>'],['quads','<path d="M75 206C70 222 69 246 73 268C76 280 82 288 90 290C94 276 95 254 92 230C90 220 85 212 75 206Z"/>'],
+['adduct','<path d="M92 214C96 222 98 234 98 246C97 256 95 264 93 270C94 252 93 232 90 218Z"/>'],['calves','<path d="M78 304C73 316 73 334 77 350L84 352C86 338 86 318 83 304Z"/>']];
+var WMM_B=[['traps','<path d="M100 66L89 75C82 79 74 81 70 84C78 88 88 92 100 104Z"/>'],['rdelt','<path d="M69 86C62 88 57 95 57 104C57 108 59 111 61 113C64 104 70 97 79 93Z"/>'],['sdelt','<path d="M57 98C53 104 51 110 52 117L58 114C58 109 59 104 61 100Z"/>'],
+['midback','<path d="M100 106C92 98 84 94 79 94C77 101 78 110 82 117C88 121 94 123 100 124Z"/>'],['lats','<path d="M98 127C90 126 84 122 80 118C74 112 70 110 68 111C70 128 76 146 86 160C91 166 95 170 98 172Z"/>'],
+['triceps','<path d="M57 116C51 126 50 140 52 151C56 154 61 152 63 148C66 136 66 124 63 113Z"/>'],['forearm','<path d="M51 154C46 165 43 180 42 194L50 196C54 184 58 170 63 156C59 158 54 158 51 154Z"/>'],
+['lowback','<path d="M99 152C96 152 93 156 92 162C91 172 91 182 93 190L99 192Z"/>'],['glutes','<path d="M99 192C92 188 84 187 78 192C73 199 73 212 78 220C86 226 95 225 99 221Z"/>'],
+['hams','<path d="M76 224C72 240 72 262 76 280C79 287 84 291 90 291C93 280 95 262 95 246C95 236 94 228 92 226C86 228 80 227 76 224Z"/>'],['calves','<path d="M77 300C72 310 71 324 74 338C77 346 82 350 87 348C89 336 89 318 86 302C83 298 80 298 77 300Z"/>']];
+function wmmSil(){/* โครงร่างพื้นหลัง */
+  return '<g class="wmm-sil"><ellipse cx="100" cy="38" rx="17" ry="22"/><path d="M92 56h16l2 12h-20z"/>'
+    +'<path d="M100 66C88 72 72 76 62 82C52 88 49 100 50 114C47 128 46 142 48 152C44 166 40 182 39 198C38 206 40 214 44 218C48 216 50 208 50 198C54 186 60 170 64 156C67 146 68 132 68 122C70 140 72 160 74 180C72 190 70 200 70 212C67 236 68 264 74 288C74 300 70 316 71 334C72 350 74 362 74 372C70 380 74 386 84 386C90 384 90 376 88 366C88 350 90 330 91 310C93 298 94 284 96 270C97 256 98 240 100 228Z"/>'
+    +'<path d="M100 66C112 72 128 76 138 82C148 88 151 100 150 114C153 128 154 142 152 152C156 166 160 182 161 198C162 206 160 214 156 218C152 216 150 208 150 198C146 186 140 170 136 156C133 146 132 132 132 122C130 140 128 160 126 180C128 190 130 200 130 212C133 236 132 264 126 288C126 300 130 316 129 334C128 350 126 362 126 372C130 380 126 386 116 386C110 384 110 376 112 366C112 350 110 330 109 310C107 298 106 284 104 270C103 256 102 240 100 228Z"/></g>';}
+function wmmFig(L,tr){var h=function(z){return L.map(function(m){return '<g class="wmm-m'+(_wmmSel===m[0]?' on':'')+(tr[m[0]]?' tr':'')+'" data-m="'+m[0]+'" onclick="wmmPick(\''+m[0]+'\')">'+m[1]+'</g>';}).join('');};
+  return '<svg viewBox="30 10 140 385" class="wmm-svg" role="img">'+wmmSil()+h()+'<g transform="translate(200,0) scale(-1,1)">'+h()+'</g></svg>';}
+function wmmTrained(o){var t={},now=new Date(),lim=new Date(now.getFullYear(),now.getMonth(),now.getDate()-6),ld={};
+  (o.lifts||[]).forEach(function(l){var x=wrExObj(o,l.ex);if(!x||!l.date)return;var d=new Date(l.date+'T00:00:00');var mm=wmmOf(x);mm.p.concat(mm.s).forEach(function(m){if(!ld[m]||ld[m]<l.date)ld[m]=l.date;if(d>=lim)t[m]=1;});});
+  return {t:t,ld:ld};}
+function wmmPanel(o,T){var m=_wmmSel;if(!m)return '<div class="wmm-emp">'+woI('target',26)+'<b>แตะกล้ามเนื้อบนรูป</b><small>จะบอกว่าท่าไหนในคลังของคุณ ฝึกมัดนั้นได้</small></div>';
+  var P=[],S=[];o.ex.forEach(function(x){var mm=wmmOf(x);if(mm.p.indexOf(m)>=0)P.push(x);else if(mm.s.indexOf(m)>=0)S.push(x);});
+  var ld=T.ld[m],ago=ld?Math.round((new Date(new Date().toDateString())-new Date(ld+'T00:00:00'))/864e5):-1;
+  var row=function(x){var u=woExImgU(x);return '<button type="button" class="wmm-ex" onclick="wrExView(\''+x.id+'\')">'+(u?'<img src="'+u+'" alt="" loading="lazy">':'<span>'+woFig(x.pic||'jack',22)+'</span>')+'<b>'+woE(x.name)+'</b>'+woI('right',14)+'</button>';};
+  return '<div class="wmm-hd"><b>'+WMM_N[m]+'</b><small>'+(ago<0?'ยังไม่เคยบันทึก':ago===0?'เล่นล่าสุด วันนี้':'เล่นล่าสุด '+ago+' วันก่อน')+'</small><button type="button" class="wmm-x" onclick="wmmPick(\'\')" aria-label="ล้าง">×</button></div>'
+    +(P.length?'<span class="wmm-lab">เน้นมัดนี้ · '+P.length+' ท่า</span><div class="wmm-list">'+P.map(row).join('')+'</div>':'<p class="wmm-no">ยังไม่มีท่าที่เน้นมัดนี้ในคลัง</p>')
+    +(S.length?'<span class="wmm-lab">ช่วยเสริม · '+S.length+' ท่า</span><div class="wmm-list">'+S.map(row).join('')+'</div>':'');}
+function wmmHtml(o){var T=wmmTrained(o),n=Object.keys(T.t).length;
+  return '<div class="woe-card wmm" id="wmm"><div class="wr-ch">'+woTile('body','heart',30,16)+'<b>แผนที่กล้ามเนื้อ</b><small class="wmm-sub">แตะมัดที่อยากฝึก</small><span class="wmm-lg"><i></i>เล่นใน 7 วัน ('+n+')</span></div>'
+    +'<div class="wmm-in"><div class="wmm-figs"><figure>'+wmmFig(WMM_F,T.t)+'<figcaption>ด้านหน้า</figcaption></figure><figure>'+wmmFig(WMM_B,T.t)+'<figcaption>ด้านหลัง</figcaption></figure></div><div class="wmm-p">'+wmmPanel(o,T)+'</div></div></div>';}
+function wmmPick(m){_wmmSel=(_wmmSel===m?'':m);var el=document.getElementById('wmm');if(!el)return;var o=woLoad(),T=wmmTrained(o);
+  el.querySelectorAll('.wmm-m').forEach(function(g){g.classList.toggle('on',g.getAttribute('data-m')===_wmmSel);});
+  el.querySelector('.wmm-p').innerHTML=wmmPanel(o,T);if(_wmmSel&&innerWidth<760){var p=el.querySelector('.wmm-p');setTimeout(function(){p.scrollIntoView({behavior:'smooth',block:'nearest'});},30);}}
 function woLibHtml(o){
   if(woPack1(o)|woPack2(o))woSave(o);
-  return '<div class="wb-r1">'+wrHero(o)+wrStats(o)+'</div><div class="wb-r2">'+wrTodayA(o)+'<div class="wb-side">'+wrProg(o)+wrBadges(o)+'</div></div>'+wpWeek(o)+wrProgs(o)+wrLib(o);
+  return '<div class="wb-r1">'+wrHero(o)+wrStats(o)+'</div><div class="wb-r2">'+wrTodayA(o)+'<div class="wb-side">'+wrProg(o)+wrBadges(o)+'</div></div>'+wpWeek(o)+wmmHtml(o)+wrProgs(o)+wrLib(o);
 }
 function woLibHtmlOld(o){
   return wpCoach(o)+wpWeek(o)+'<div class="wo-grid two lib"><section class="wo-col"><div class="wo-h"><b>คลังท่าออกกำลัง</b><button type="button" class="wo-btn" onclick="woExDlg()">+ เพิ่มท่า</button></div><div class="wo-exg">'

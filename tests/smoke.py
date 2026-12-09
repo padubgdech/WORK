@@ -63,6 +63,11 @@ with sync_playwright() as p:
                 if r!='ok':bad('%d: weekly template / weight log / exercise guide: %s'%(W,r))
                 r=pg.evaluate("(async()=>{var o=woLoad(),x=o.ex.filter(e=>e.name==='Push-up')[0];if(!x)return 'no push-up';wrSess(null,x.id);var p=document.querySelectorAll('.wf-pair img').length;wrExView(x.id,1);var im=[...document.querySelectorAll('.wst img')];await Promise.all(im.map(i=>i.decode().catch(()=>0)));var okc=im.filter(i=>i.naturalWidth>0).length;closeModal();var miss=WO_STEPS.trim().split(' ').length;return p===2&&im.length===2&&okc===2&&miss>=34?'ok':'pair='+p+' imgs='+im.length+' loaded='+okc+' n='+miss;})()")
                 if r!='ok':bad('%d: start/end model images: %s'%(W,r))
+                r=pg.evaluate("(()=>{var el=document.getElementById('wmm');if(!el)return 'no muscle map';var g=el.querySelectorAll('.wmm-m[data-m=lats]');if(g.length<2)return 'lats paths='+g.length;wmmPick('lats');var on=el.querySelectorAll('.wmm-m.on').length,n=el.querySelectorAll('.wmm-ex').length,t=el.querySelector('.wmm-hd b').textContent;return on===2&&n>=3&&/ปีก/.test(t)?'ok':'on='+on+' ex='+n+' t='+t;})()")
+                if r!='ok':bad('%d: muscle map: %s'%(W,r))
+                if W in(390,1440):
+                    pg.evaluate("document.getElementById('wmm').scrollIntoView()");pg.wait_for_timeout(300);el=pg.query_selector('#wmm');el.screenshot(path=str(OUT/('%d_musclemap.png'%W)))
+                    pg.evaluate("wmmPick('')")
                 if W==390:
                     pg.evaluate("(()=>{var x=woLoad().ex.filter(e=>e.name==='Lat Pulldown')[0];wrSess(null,x.id);})()");pg.wait_for_timeout(400);pg.screenshot(path=str(OUT/'390_steps_log.png'))
                     pg.evaluate("(()=>{var x=woLoad().ex.filter(e=>e.name==='Lat Pulldown')[0];wrExView(x.id,1);})()");pg.wait_for_timeout(600);pg.screenshot(path=str(OUT/'390_steps_guide.png'));pg.evaluate('closeModal()')
