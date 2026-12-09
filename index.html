@@ -1716,6 +1716,8 @@ li:hover>.tp-x,.tp-x:focus-visible{opacity:1}.tp-x:hover{background:#fde6e8;colo
 .tp-lang button.on{background:#7c6cf0;color:#fff}
 .tp-map .maplibregl-map{font-family:'IBM Plex Sans Thai',sans-serif}
 button.tp-mk{border:0;background:transparent;padding:0;cursor:pointer}
+.tp-bud-e{border:0;background:none;padding:2px 6px;margin:-2px -6px;border-radius:8px;font:inherit;color:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:4px}.tp-bud-e:hover{background:#eceef5}.tp-bud-e svg{opacity:.6}
+.tp-bud-in{display:inline-flex;align-items:center;gap:4px}.tp-bud-in input{width:96px;border:1.5px solid #6A2BF0;border-radius:8px;padding:3px 6px;font:inherit;font-size:13px}.tp-bud-in button{border:0;background:#6A2BF0;color:#fff;border-radius:8px;padding:4px 9px;font:inherit;font-size:12px;cursor:pointer}
 .tp-bud{margin:-2px 0 10px;font-size:12px;color:#4b5168}.tp-bud-r{display:flex;justify-content:space-between;margin-bottom:4px}.tp-bud-r b{color:#1f7a4a}
 .tp-bud.warn .tp-bud-r b{color:#b26a00}.tp-bud.over .tp-bud-r b{color:#c8363d}
 .tp-bud-bar{height:8px;border-radius:99px;background:#eceef5;overflow:hidden}.tp-bud-bar i{display:block;height:100%;background:#7c6cf0;border-radius:99px}
@@ -7476,11 +7478,16 @@ var _tpDay=null; // วันที่เลือกในแผนรายว
 function tpFx(t){return t&&t.cur&&+t.rate>0?+t.rate:0;}
 function tpOrig(x){return x.oc?' <small class="tp-ex-o">'+(+x.oa).toLocaleString('th-TH',{maximumFractionDigits:2})+' '+tpEsc(x.oc)+'</small>':'';}
 // ---- งบประมาณ + สรุปใครจ่าย ----
+/* แตะ "งบ ฿…" เพื่อแก้งบในที่ (9 ธ.ค.) — Enter/ออกจากช่อง = บันทึก · Esc = ยกเลิก · 0/ว่าง = ลบงบ */
+function tpBudEdit(btn,id,b){var w=document.createElement('span');w.className='tp-bud-in';w.innerHTML='งบ ฿<input type="number" inputmode="numeric" min="0" step="100" value="'+(b||'')+'" aria-label="งบทริป (บาท)"><button type="button">บันทึก</button>';
+  btn.replaceWith(w);var inp=w.querySelector('input'),done=false,save=function(ok){if(done)return;done=true;if(ok){var v=Math.max(0,Math.round(+inp.value||0)),d=tpLoad(),t=d.trips.filter(function(x){return x.id===id;})[0];if(t){t.budget=v;tpStore(d);showToast(v?'✅ ตั้งงบ '+tpMoney(v):'ลบงบแล้ว');}}renderTrip();};
+  inp.focus();inp.select();inp.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();save(true);}else if(e.key==='Escape')save(false);};
+  inp.onblur=function(){setTimeout(function(){save(true);},120);};w.querySelector('button').onmousedown=function(e){e.preventDefault();save(true);};}
 function tpBudgetHtml(t,tot){
   var b=+t.budget||0;if(!b)return '<button type="button" class="tp-bud-set" onclick="tpTripDlg(\''+t.id+'\',\'tpf-b\')">+ ตั้งงบทริป</button>';
   var pc=Math.min(100,Math.round(tot/b*100)),left=b-tot,days=tpExpDays(t),rem=days.filter(function(d){return d>=TODAY_STR;}).length;
   var perDay=left>0&&rem&&TODAY_STR>=(t.start||'9')?' · เฉลี่ยใช้ได้วันละ '+tpMoney(left/rem):'';
-  return '<div class="tp-bud'+(left<0?' over':pc>=85?' warn':'')+'"><div class="tp-bud-r"><span>งบ '+tpMoney(b)+'</span><b>'+(left<0?'เกินงบ '+tpMoney(-left):'เหลือ '+tpMoney(left))+'</b></div>'
+  return '<div class="tp-bud'+(left<0?' over':pc>=85?' warn':'')+'"><div class="tp-bud-r"><button type="button" class="tp-bud-e" onclick="tpBudEdit(this,\''+t.id+'\','+b+')" title="แตะเพื่อแก้งบ">งบ '+tpMoney(b)+' <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button><b>'+(left<0?'เกินงบ '+tpMoney(-left):'เหลือ '+tpMoney(left))+'</b></div>'
     +'<div class="tp-bud-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+pc+'" aria-label="ใช้งบไป '+pc+'%"><i style="width:'+pc+'%"></i></div><small>ใช้ไป '+pc+'%'+perDay+'</small></div>';
 }
 function tpSplitHtml(t){

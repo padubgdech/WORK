@@ -81,7 +81,7 @@ with sync_playwright() as p:
                   d.trips=[{id:'tt1',name:'T',start:'2027-01-01',end:'2027-01-02',stops:[{id:'s1',name:'A',date:'2027-01-01',days:1,lat:7,lng:100,spots:sp}],exp:[],pack:[],book:[]}];d.cur='tt1';tpStore(d,true);
                   var b=document.querySelector('.tab[data-tab=trip]');goTab('trip',b);var n=document.querySelectorAll('.tp-st .tp-stl-r').length,hl=document.querySelectorAll('.tp-stl-r.hl').length;
                   document.querySelector('.tp-stl-more').click();var n2=document.querySelectorAll('.tp-st .tp-stl-r').length,last=document.querySelectorAll('.tp-stl-r')[6].querySelector('.tp-stl-t').textContent;
-                  var ok=n===5&&hl===1&&n2===7&&last==='—';return ok?'ok':'n='+n+' hl='+hl+' n2='+n2+' last='+last;})()""")
+                  var d2=tpLoad();d2.trips[0].budget=1000;tpStore(d2,true);renderTrip();document.querySelector('.tp-bud-e').click();var bi=document.querySelector('.tp-bud-in input');bi.value='2500';bi.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));var bud=tpLoad().trips[0].budget;if(bud!==2500)return 'budget='+bud;var ok=n===5&&hl===1&&n2===7&&last==='—';return ok?'ok':'n='+n+' hl='+hl+' n2='+n2+' last='+last;})()""")
                 if r!='ok':bad('%d: trip stop timeline: %s'%(W,r))
                 if W in(390,1440):
                     pg.wait_for_timeout(300);el=pg.query_selector('.tp-st');el.screenshot(path=str(OUT/('%d_trip_stop.png'%W)))

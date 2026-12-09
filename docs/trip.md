@@ -135,3 +135,4 @@ Trip tab `tp*`: map, stops/spots/hotels, expenses, bookings + AI reader, day flo
 - Stop dialog dates: "วันที่ถึง" + "อยู่ถึงวันที่ (คืนสุดท้าย)" `tps-e` + "กี่คืน" kept in sync by `tpStaySync` (last night = arrive + nights − 1; checkout next morning). Saved value is still `stop.days`.
 - Stop cards: date column shows the stay range ("20–25 / ธ.ค.", or "30 ธ.ค. ถึง 2 ม.ค." across months); the right-hand date was removed; footer "N คืน" with line icons (5 Dec 2026).
 - 9 Dec: stop card (แบบ E) — สถานที่เป็นไทม์ไลน์แนวตั้ง `tpStTlHtml(s)`: เรียงวัน+เวลา, ไม่มีเวลาไว้ท้าย (—), หลายวัน = หัววันที่, จุดส้ม = ไฮไลต์ (/พระอาทิตย์ตก|จุดชมวิว|ไฮไลต์/), done = จุดทึบ, ลิงก์ "นำทาง" (Google Maps), เกิน 5 = "ดูทั้งวัน" (`_tpStExp`, `tpStExp`). การ์ด `.tp-st-c` เปลี่ยนจาก button เป็น div role=button (มีลิงก์ข้างใน) · คำอธิบาย 1 บรรทัด.
+- 9 Dec: แตะ "งบ ฿…" ในการ์ดค่าใช้จ่าย → แก้งบในที่ (`tpBudEdit`: Enter/ออกจากช่อง = บันทึก, Esc = ยกเลิก, 0 = ลบงบ).
