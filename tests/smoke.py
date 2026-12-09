@@ -65,6 +65,9 @@ with sync_playwright() as p:
                 if r!='ok':bad('%d: start/end model images: %s'%(W,r))
                 r=pg.evaluate("(()=>{var el=document.getElementById('wmm');if(!el)return 'no muscle map';var g=el.querySelectorAll('.wmm-m[data-m=lats]');if(g.length<1)return 'lats paths='+g.length;wmmPick('lats');var on=el.querySelectorAll('.wmm-m.on').length,n=el.querySelectorAll('.wmm-ex').length,t=el.querySelector('.wmm-hd b').textContent;return on===1&&n>=3&&/ปีก/.test(t)?'ok':'on='+on+' ex='+n+' t='+t;})()")
                 if r!='ok':bad('%d: muscle map: %s'%(W,r))
+                if W<760:
+                    r=pg.evaluate("(()=>{renderWorkout();var w=document.querySelector('.wp-days'),td=w&&w.querySelector('.wp-day.td');if(!td)return 'ok';var dx=td.getBoundingClientRect().left-w.getBoundingClientRect().left;return Math.abs(dx)<12?'ok':'today offset '+Math.round(dx);})()")
+                    if r!='ok':bad('%d: week plan today first: %s'%(W,r))
                 if W in(390,1440):
                     pg.evaluate("document.getElementById('wmm').scrollIntoView()");pg.wait_for_timeout(300);el=pg.query_selector('#wmm');el.screenshot(path=str(OUT/('%d_musclemap.png'%W)))
                     pg.evaluate("wmmPick('')")

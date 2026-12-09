@@ -3745,7 +3745,10 @@ function renderWorkout(){
   var hd='<div class="wo-top"><div class="wo-acts">'+_woTopX+('<button type="button" class="wo-btn ghost" onclick="woLogDlg()">'+woI('plus',15)+'<i class="wo-hx2"> บันทึก</i>วิ่ง/เดิน/ปั่น</button><button type="button" class="wo-btn ghost" onclick="woHealthDlg()">'+woI('heart',15)+'<i class="wo-hx2"> บันทึก</i>สุขภาพวันนี้</button>')+'</div></div>';
   el.classList.toggle('wo-red',_woView==='lib');
   el.innerHTML=(_woView==='lib'?'':hd)+body;
+  if(_woView==='lib')wpScrollToday(el);
 }
+/* แผนสัปดาห์บนมือถือ (เลื่อนแนวนอน): เลื่อนให้วันนี้อยู่ช่องแรกทุกครั้ง (9 ธ.ค.) */
+function wpScrollToday(el){var go=function(){var w=el.querySelector('.wp-days'),t=w&&w.querySelector('.wp-day.td');if(!t||w.scrollWidth<=w.clientWidth+2)return;w.style.scrollSnapType='none';w.scrollLeft+=t.getBoundingClientRect().left-w.getBoundingClientRect().left-parseFloat(getComputedStyle(w).paddingLeft||0);requestAnimationFrame(function(){w.style.scrollSnapType='';});};go();requestAnimationFrame(go);}
 // ---------- A · ภาพรวม ----------
 function woStepsTip(h){var a=[];if(h.fb&&h.fb.steps!=null)a.push('⌚ Fitbit '+woNum(h.fb.steps));if(h.ap&&h.ap.steps!=null)a.push('📱 iPhone '+woNum(h.ap.steps));return a.length?a.join(' · ')+' — ใช้ค่าที่มากกว่า':'';}
 function woMetric(lb,v,u,ic,act,tip){return '<button type="button" class="wo-met" onclick="'+(act||'woHealthDlg()')+'"'+(tip?' title="'+tip+'"':'')+'><span class="wo-met-l">'+lb+'</span><span class="wo-ic" aria-hidden="true">'+ic+'</span><span class="wo-met-v">'+v+'<small>'+u+'</small></span></button>';}

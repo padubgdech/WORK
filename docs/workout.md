@@ -198,3 +198,4 @@ Workout `wo*` and the separate GAS project "KHUMTONE Health" (`gas/health-sync.g
 - การ์ดอยู่หลังแผนสัปดาห์ (`wmmHtml` ใน `woLibHtml`). รูปพื้น `img/wo-musclemap.jpg` (low-poly ที่ Dech เลือก, ต้นฉบับ 1448×1086) + `WMM_P` = เส้นขอบแต่ละมัด (SVG path, พิกัดรูปต้นฉบับ) ตัดอัตโนมัติด้วย OpenCV: threshold เทา>95 → connected components → แมปเลขชิ้น→มัด → findContours/approxPolyDP. เปลี่ยนรูปใหม่ = ต้องตัดเส้นใหม่.
 - แตะมัด → `wmmPick(m)`: มัดนั้นเป็นสีแดงเรือง `#ff2d3a` (`.wmm-m.on`, ทับบนรูป), แผงขวา/ล่างบอกท่าที่ "เน้น" และ "ช่วยเสริม" จากคลังท่า, แตะท่า = เปิดบันทึก (`wrExView`).
 - ท่า→กล้ามเนื้อ: `WMM_EX` ('primary|secondary' ตามชื่อท่า), ท่าที่ผู้ใช้เพิ่มเองใช้ `WMM_CAT` ตามหมวด. มัดที่เล่นใน 7 วัน (จาก `o.lifts`) = สีแดงเข้ม `.tr` + "เล่นล่าสุด X วันก่อน".
+- แผนสัปดาห์บนมือถือ: ทุกครั้งที่ render หน้า Workout จะเลื่อนแนวนอนให้วันนี้อยู่ช่องแรก (`wpScrollToday`).
