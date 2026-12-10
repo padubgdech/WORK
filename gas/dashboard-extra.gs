@@ -11,6 +11,7 @@ if (a === 'setupRepeat') return jsonpResponse(e, setupRepeatProperty());
 if (a === 'setupPinned') return jsonpResponse(e, setupPinnedProperty());
 if (a === 'getPinned') { var pl = pinnedList_(); return jsonpResponse(e, { pinned: pl, subtasks: subtasksBatch_(pl.map(function (x) { return x.id; })) }); }
 if (a === 'setPinned') return jsonpResponse(e, setPinned_(p.id, String(p.pinned) === 'true'));
+if (a === 'dropTaskDate') return jsonpResponse(e, dropTaskDate_(p.id));
 if (a === 'addAllDayEvent') return jsonpResponse(e, addAllDayEvent_(p));
 if (a === 'getRangeEvents') return jsonpResponse(e, getRangeEvents_(p));
 if (a === 'updateTask' && String(p.done) === 'true') { try { createNextRepeat_(p.id); } catch (err) { Logger.log('repeat error: ' + err); } return null; }
@@ -53,7 +54,7 @@ return { mainData: true, tasks: tasks, overdue: od, events: events.events || [],
 // อายุใช้ได้ DX_MAX_MS (10 นาที) · trigger dxMainWarm ทุก 5 นาทีสร้างใหม่ให้เอง
 // ล้างทันทีเมื่อหน้าเว็บสั่งแก้งาน (DX_WRITE_) หรือมีข้อความ LINE เข้ามา (doPost → handleDashboardPost_)
 // ส่ง fresh=1 เพื่อข้ามแคช · ติดตั้ง trigger: รัน setupMainWarm() ครั้งเดียว
-var DX_WRITE_ = ['addTask', 'updateTask', 'editTask', 'deleteTask', 'moveTask', 'setTaskDate', 'saveNote', 'setPinned',
+var DX_WRITE_ = ['addTask', 'updateTask', 'editTask', 'deleteTask', 'moveTask', 'setTaskDate', 'dropTaskDate', 'saveNote', 'setPinned',
 'addSubtask', 'toggleSubtask', 'deleteSubtask', 'addCalendarEvent', 'deleteCalendarEvent', 'addAllDayEvent'];
 var DX_MAX_MS = 10 * 60 * 1000;
 var _dxInternal_ = false;
@@ -238,4 +239,11 @@ if (last < s) last = s;
 return { id: ev.getId(), title: ev.getTitle(), allDay: all, date: f(s, 'yyyy-MM-dd'), endDate: f(last, 'yyyy-MM-dd'),
 startTime: all ? '' : f(s, 'HH:mm'), endTime: all ? '' : f(e, 'HH:mm'), location: ev.getLocation() || '' };
 }) };
+}
+
+// ---------- Drop: เอาวันที่ออก → งานไม่กำหนดวัน (10 ธ.ค. 2026) ----------
+function dropTaskDate_(id) {
+if (!id) return { error: 'no id' };
+var r = notionReq_('pages/' + id, 'patch', { properties: { 'Action Date': { date: null }, 'End Date': { date: null } } });
+return { success: !!(r && r.id), id: id };
 }

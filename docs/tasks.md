@@ -17,3 +17,4 @@ Task rename, Tasks column headers, Tasks views.
   back to "none") · Cards `tvCardHtml` (CSS columns, filter chips `_tvCardF`) · Focus `tvFocusHtml` (3 picks/day localStorage `khum_focus_v1`
   {d,ids,done,ts}, synced key `ui__focus`; pool = overdue + today + Tasks list; ✨ auto-pick). Title click → `tvOpen` (tcCard in a modal).
   `#tv-board[hidden]` needs `display:none!important` (grid3 CSS). Test: test_tv.py.
+- 10 Dec: ปุ่ม **Drop** บนการ์ดงาน (ข้าง เลื่อน) → `doDrop(id)` เอาวันที่ออก งานย้ายไป noDateTasks (หน้า Tasks ไม่กำหนดวัน) · `apiS({action:'dropTaskDate',id})` → GAS `dropTaskDate_` (dashboard-extra.gs) ล้าง Action Date + End Date ใน Notion.

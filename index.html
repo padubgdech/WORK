@@ -222,6 +222,7 @@ div.note-card{cursor:text}div.note-card:hover{transform:none}
 .act:hover{opacity:.85}
 .act-done{background:#111;color:#fff}
 .act-move{background:#f7f6f3;color:#555;border:.5px solid var(--border)}
+.act-drop{background:#fff;color:#6b6880;border:.5px dashed #c9c6d6}
 .act-del{background:#FFF0F0;color:#FF3B30;border:.5px solid #FFCDD2}
 .act-undo{background:#f0f0f0;color:#777;border:.5px solid #ddd}
 .rng{background:#f7f6f3;border-radius:8px;border:.5px solid var(--border);padding:12px 14px;margin-bottom:10px;overflow:hidden}
@@ -2539,7 +2540,7 @@ function api(p,cb){
    ตอนนี้: ส่งแล้วรอผล · ถ้าไม่สำเร็จเก็บลง localStorage แล้วลองส่งใหม่อัตโนมัติ */
 var PQ_KEY='khum_pending_v1', PQ_MAX_TRY=6, _pqBusy=false, _pqTimer=null;
 var PQ_NON_IDEMPOTENT={addSubtask:1}; // ส่งซ้ำแล้วจะได้ของซ้ำ → ไม่ retry เมื่อ timeout
-var PQ_LABEL={updateTask:'อัปเดตงาน',deleteTask:'ลบงาน',moveTask:'เลื่อนงาน',editTask:'แก้ไขงาน',setTaskDate:'ลงวันที่',addSubtask:'เพิ่มงานย่อย',toggleSubtask:'ติ๊กงานย่อย',deleteSubtask:'ลบงานย่อย',deleteCalendarEvent:'ยกเลิกนัด',saveNote:'บันทึก note',setPinned:'ปักหมุด'};
+var PQ_LABEL={updateTask:'อัปเดตงาน',deleteTask:'ลบงาน',moveTask:'เลื่อนงาน',editTask:'แก้ไขงาน',setTaskDate:'ลงวันที่',dropTaskDate:'เอาวันที่ออก',addSubtask:'เพิ่มงานย่อย',toggleSubtask:'ติ๊กงานย่อย',deleteSubtask:'ลบงานย่อย',deleteCalendarEvent:'ยกเลิกนัด',saveNote:'บันทึก note',setPinned:'ปักหมุด'};
 function pqLoad(){try{return JSON.parse(localStorage.getItem(PQ_KEY)||'[]');}catch(e){return [];}}
 function pqSave(q){try{localStorage.setItem(PQ_KEY,JSON.stringify(q));}catch(e){}pqPill(q.length);}
 // ส่ง 1 คำขอแล้วบอกผล: 'ok' | 'fail' | 'unknown' (timeout — ไม่รู้ว่าถึงหรือยัง)
@@ -3253,7 +3254,7 @@ function tcCard(t,opts){
   h+='<div class="tc-acts" style="margin-top:8px">';
   if(!isDone){
     h+='<button class="act act-done" data-doneid="'+t.id+'">'+mnI('check',12)+'Done</button>';
-    if(opts.move!==false)h+='<button class="act act-move" data-moveid="'+t.id+'" data-movename="'+sn+'">เลื่อน</button>';
+    if(opts.move!==false)h+='<button class="act act-move" data-moveid="'+t.id+'" data-movename="'+sn+'">เลื่อน</button>';h+='<button class="act act-drop" data-dropid="'+t.id+'" title="เอาวันที่ออก — ไปอยู่งานไม่กำหนดวัน">Drop</button>';
     h+='<button class="act act-del" data-delid="'+t.id+'" data-delname="'+sn+'">ลบ</button>';
   }else{
     h+='<button class="act act-undo" data-undoid="'+t.id+'">'+mnI('undo',12)+'ยกเลิก</button>';
@@ -3270,7 +3271,7 @@ function tcCard2(t){
   h+=rangeBar(t)+noteBlock(t);
   h+='<div class="tc-acts" style="margin-top:8px">';
   h+='<button class="act act-done" data-doneid="'+t.id+'">'+mnI('check',12)+'Done</button>';
-  h+='<button class="act act-move" data-moveid="'+t.id+'" data-movename="'+sn+'">เลื่อน</button>';
+  h+='<button class="act act-move" data-moveid="'+t.id+'" data-movename="'+sn+'">เลื่อน</button>';h+='<button class="act act-drop" data-dropid="'+t.id+'" title="เอาวันที่ออก — ไปอยู่งานไม่กำหนดวัน">Drop</button>';
   h+='<button class="act act-del" data-delid="'+t.id+'" data-delname="'+sn+'">ลบ</button>';
   h+='</div></div>';
   return h;
@@ -3426,7 +3427,7 @@ function renderMonthUpcoming(){
     h+='<div class="timed-footer"><span style="font-size:11px">📅</span><span class="timed-date-txt">เริ่ม '+fmtThai(t.actionDate)+(t.endDate?' → '+fmtShort(t.endDate):'')+'</span></div>';
     h+='<div class="timed-acts">';
     h+='<button class="act act-done" data-doneid="'+t.id+'">'+mnI('check',12)+'Done</button>';
-    h+='<button class="act act-move" data-moveid="'+t.id+'" data-movename="'+sn+'">เลื่อน</button>';
+    h+='<button class="act act-move" data-moveid="'+t.id+'" data-movename="'+sn+'">เลื่อน</button>';h+='<button class="act act-drop" data-dropid="'+t.id+'" title="เอาวันที่ออก — ไปอยู่งานไม่กำหนดวัน">Drop</button>';h+='<button class="act act-drop" data-dropid="'+t.id+'" title="เอาวันที่ออก — ไปอยู่งานไม่กำหนดวัน">Drop</button>';
     h+='<button class="act act-del" data-delid="'+t.id+'" data-delname="'+sn+'">ลบ</button>';
     h+='</div>';
     h+='</div>';
@@ -3531,6 +3532,12 @@ function findAnyTask(id){
   var f=null;[todayTasks,overdueTasks,allActiveTasks,noDateTasks].forEach(function(arr){arr.forEach(function(t){if(!f&&t.id===id)f=t;});});
   return f;
 }
+/* Drop (10 ธ.ค.): เอาวันที่ออก → งานไปอยู่ "ไม่กำหนดวัน" (หน้า Tasks) · GAS action dropTaskDate ล้าง Action Date + End Date */
+function doDrop(id){var t=findAnyTask(id);todayTasks=todayTasks.filter(function(x){return x.id!==id;});overdueTasks=overdueTasks.filter(function(x){return x.id!==id;});
+  [allActiveTasks,noDateTasks].forEach(function(a){(a||[]).forEach(function(x){if(x.id===id){x.actionDate='';x.endDate='';}});});
+  if(t&&noDateTasks.indexOf(t)<0&&!noDateTasks.some(function(x){return x.id===id;})){t.actionDate='';t.endDate='';noDateTasks.push(t);}
+  apiS({action:'dropTaskDate',id:id});showToast('↩︎ ย้ายไปงานไม่กำหนดวันแล้ว');try{renderMain();}catch(e){}try{renderMonthUpcoming();}catch(e){}try{renderNDColumnsFromCache();}catch(e){}}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-dropid]');if(!b)return;e.preventDefault();e.stopPropagation();doDrop(b.getAttribute('data-dropid'));},true);
 function doMove(id,date){var newEnd=shiftedEndDate(findAnyTask(id),date);var mp={action:'moveTask',id:id,date:date};if(newEnd)mp.endDate=newEnd;todayTasks=todayTasks.filter(function(t){return t.id!==id;});overdueTasks=overdueTasks.filter(function(t){return t.id!==id;});allActiveTasks=allActiveTasks.filter(function(t){return t.id!==id;});showToast('📅 เลื่อนไป '+fmtThai(date));apiS(mp);closeModal();renderMain();renderMonthUpcoming();}
 function doMoveDate(){var id=document.getElementById('mv-id').value,d=document.getElementById('mv-d').value;if(d)doMove(id,d);}
 var _addPin=false;
