@@ -1762,13 +1762,23 @@ body.tp-printing>*:not(#tp-print){display:none!important}
 body.tp-printing #tp-print{display:block}
 }
 #tp-print,#tp-print *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.tp-pp{width:210mm;height:296.5mm;box-sizing:border-box;padding:14mm 14mm 0;position:relative;overflow:hidden;page-break-after:always;break-after:page;background:#fff;color:#22201c;font-family:inherit}
+.tp-pp{width:210mm;height:296.5mm;box-sizing:border-box;padding:13mm 13mm 0;position:relative;overflow:hidden;page-break-after:always;break-after:page;background:#fff;color:#22201c;font-family:inherit;display:flex;flex-direction:column}
+#tp-print.tp-pr-measure{display:block!important;position:absolute;left:-10000px;top:0}
+.tp-pr-sum{display:flex;gap:0;margin-top:4mm;border:1px solid #ece7dc;border-radius:8px;overflow:hidden}.tp-pr-sum>div{flex:1;padding:2mm 3mm;border-right:1px solid #ece7dc;display:flex;flex-direction:column;min-width:0}.tp-pr-sum>div:last-child{border-right:0}
+.tp-pr-sum span{font-size:9px;letter-spacing:.05em;color:#8a8478}.tp-pr-sum b{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tp-pr-sum i{font-style:normal;color:#c2412d}
+.tp-pr-desc{margin-top:3mm;font-size:11px;color:#57524a;line-height:1.5}.tp-pr-desc p{margin:0 0 1mm}.tp-pr-desc b{color:#22201c}
+.tp-pr-sd{width:250px;flex:0 0 250px;display:flex;flex-direction:column;gap:4mm}
+.tp-pr-side{border:1px solid #ece7dc;border-radius:8px;padding:3mm;display:flex;flex-direction:column;gap:2mm}.tp-pr-side>span{font-size:9px;letter-spacing:.05em;color:#8a8478}.tp-pr-side div{display:flex;flex-direction:column}.tp-pr-side small{font-size:9.5px;color:#7a7468}.tp-pr-side b{font-size:12px}
+.tp-pr-r .bd .tg{display:inline-block;font-size:9px;font-weight:700;border-radius:4px;padding:0 4px;margin-right:4px;vertical-align:1px}.tg.r{background:#fde4df;color:#c2412d}.tg.g{background:#e3f6ea;color:#17703d}
+.tp-pr-r.todo .bd{background:#fff1ee}.tp-pr-r.hl .bd b{color:#c25a12}.tp-pr-r .bd small.nt{color:#57524a}
+.tp-pp.cmp .tp-pr-r .bd{padding:2px 7px 4px;margin-bottom:1mm;font-size:11.5px}.tp-pp.cmp .tp-pr-r .tm{padding-top:3px;font-size:10.5px}.tp-pp.cmp .tp-pr-r .bd .ck{display:none}.tp-pp.cmp .tp-pr-desc{font-size:10px}
+.tp-pp.cont .tp-pr-main{margin-top:5mm}
 .tp-pp:last-child{page-break-after:auto;break-after:auto}
 .tp-pp header{display:flex;align-items:flex-end;gap:5mm;border-bottom:2.5px solid var(--pc);padding-bottom:3.5mm}
 .tp-pp header .n{font-size:58px;font-weight:700;line-height:.85;color:var(--pc)}
 .tp-pp header .tt{display:flex;flex-direction:column;gap:1px}.tp-pp header small{font-size:10px;letter-spacing:.1em;color:#8a8478}
 .tp-pp header b{font-size:21px}.tp-pp header span{font-size:13px;color:#57524a}
-.tp-pr-main{display:flex;gap:6mm;margin-top:6mm}
+.tp-pr-main{display:flex;gap:6mm;margin-top:5mm;flex:1;min-height:0}
 .tp-pr-tl{flex:1;min-width:0}
 .tp-pr-r{display:flex;gap:3mm;align-items:stretch;break-inside:avoid}
 .tp-pr-r .tm{width:15mm;text-align:right;font-size:11.5px;font-weight:700;color:#57524a;padding-top:5px}
@@ -1780,13 +1790,13 @@ body.tp-printing #tp-print{display:block}
 .tp-pr-r.bk{--c:#c9a227}.tp-pr-r.bk .bd{background:#fff8e5}
 .tp-pr-r.pm{--c:#5b52c9}.tp-pr-r.pm .bd{background:#eef0ff;color:#2a2470}
 .tp-pr-mv{margin:0 0 2mm 22mm;font-size:11px;font-weight:700;color:#5b52c9}
-.tp-pr-map{width:250px;flex:0 0 250px;display:flex;flex-direction:column;gap:2mm}.tp-pr-map small{font-size:9.5px;color:#8a8478;line-height:1.45}
+.tp-pr-map{display:flex;flex-direction:column;gap:2mm}.tp-pr-map small{font-size:9.5px;color:#8a8478;line-height:1.45}
 .tp-pm{position:relative;overflow:hidden;border-radius:8px;background:#eef1ec}.tp-pm img{position:absolute;width:256px;height:256px;max-width:none}.tp-pm svg{position:absolute;left:0;top:0}
 .tp-pm-a{position:absolute;right:3px;bottom:2px;font-size:7px;color:#555;background:rgba(255,255,255,.75);padding:0 3px;border-radius:3px}
-.tp-pp footer{position:absolute;left:14mm;right:14mm;bottom:14mm;display:flex;gap:4mm}
+.tp-pp footer{margin:3mm 0 14mm;display:flex;gap:4mm;flex:none}
 .tp-pr-box{flex:1;border:1px solid #ece7dc;border-radius:8px;padding:3mm 4mm;display:flex;flex-direction:column}.tp-pr-box span{font-size:9.5px;letter-spacing:.06em;color:#8a8478}.tp-pr-box b{font-size:18px}
-.tp-pr-box.nt{flex:2;min-height:26mm;background:repeating-linear-gradient(#fff 0 7mm,#efeae0 7mm calc(7mm + 1px))}.tp-pr-box.nt span{background:#fff;align-self:flex-start}
-.tp-pp .pg{position:absolute;right:14mm;bottom:7mm;font-size:9px;color:#a29c90}
+.tp-pr-box .ln2{display:block;border-bottom:1px solid #efeae0;height:6mm}.tp-pr-box.nt{flex:2;min-height:24mm;background:repeating-linear-gradient(#fff 0 7mm,#efeae0 7mm calc(7mm + 1px))}.tp-pr-box.nt span{background:#fff;align-self:flex-start}
+.tp-pp .pg{position:absolute;right:13mm;bottom:6mm;font-size:9px;color:#a29c90}
 .tp-mk.off,.tp-lfwrap:has(>.tp-mk.off){display:none!important}
 .tp-dname:has(i em){padding-left:24px}.tp-dname i:has(em){width:18px;height:18px;top:1px;display:flex;align-items:center;justify-content:center}.tp-dname i em{font-style:normal;font-size:10.5px;font-weight:700;color:#fff}
 .tp-sp{flex-wrap:wrap;row-gap:6px}
@@ -7868,39 +7878,76 @@ function tpStaticMap(pts,W,H){
     :'<circle cx="'+q[0]+'" cy="'+q[1]+'" r="8.5" fill="'+p.c+'" stroke="#fff" stroke-width="1.6"/><text x="'+q[0]+'" y="'+(q[1]+3.2)+'" font-size="9" font-weight="700" fill="#fff" text-anchor="middle" font-family="sans-serif">'+p.n+'</text>';});
   return '<div class="tp-pm" style="width:'+W+'px;height:'+H+'px">'+h+svg+'</svg><span class="tp-pm-a">© OpenStreetMap</span></div>';
 }
+/* หน้าพิมพ์ 1 วัน (ปรับ 10 ธ.ค.): หน้าไม่ล้น — tpPrFit ย่อ/แบ่งหน้าต่อ "(ต่อ)" · รายละเอียดเพิ่ม: สรุปวัน, คำอธิบายเมือง, ช่วงเวลา/ระยะเวลา, สถานะจอง, เบอร์โทรของวัน */
+function tpPrPhones(txts){var out=[],seen={};txts.forEach(function(x){if(!x)return;var re=/(0[\d\s-]{8,12}\d)/g,m;while((m=re.exec(x))){var n=m[1].replace(/\s+/g,' ').trim(),k=n.replace(/\D/g,'');if(k.length<9||k.length>10||seen[k])continue;seen[k]=1;var pre=x.slice(Math.max(0,m.index-28),m.index).replace(/^.*[·(,]\s*/,'').replace(/โทร(ยืนยัน)?(ก่อน)?\s*$/,'').trim();out.push([pre||'',n]);}});return out;}
 function tpPrintPage(t,d,i,N){
   var f=tpDayFlow(t,d),col=TP_PCOL[i%TP_PCOL.length],ds=tpDayStops(t,d);
   if(f.am&&f.am.s&&ds.indexOf(f.am.s)<0)ds=[f.am.s].concat(ds);
-  var city=ds.map(function(s){return tpEsc(s.name);}).join(' → '),rows='',k=0,pts=[],last=f.am&&f.am.s?f.am.s.id:null;
+  var city=ds.map(function(s){return tpEsc(s.name);}).join(' → '),rows='',k=0,pts=[],last=f.am&&f.am.s?f.am.s.id:null,txt=[];
   var row=function(tm,cls,body){return '<div class="tp-pr-r '+cls+'"><div class="tm">'+tm+'</div><div class="ln"><i></i></div><div class="bd">'+body+'</div></div>';};
-  if(f.am){var b=f.am.b,co=b&&tpBkCoOf(t,b),ct=b?(b.endTime||(co&&co.time)||''):'';rows+=row(ct||'เช้า','am',(f.same?'🏨 ออกจากที่พัก ':'🧳 เช็กเอาต์ ')+'<b>'+tpEsc(f.am.name)+'</b>');if(f.am.lat!=null)pts.push({lat:f.am.lat,lng:f.am.lng,k:'ht'});}
-  f.items.forEach(function(it){
-    if(it.k==='bk'){var b=it.b,bt=TP_BOOK.find(function(q){return q[0]===b.type;})||TP_BOOK[6];rows+=row(b.time?tpEsc(b.time):'','bk','<b>'+bt[1]+' '+tpEsc(b.title||bt[2])+(tpBkArr(b)?' · ถึง '+tpEsc(tpBkArr(b)):'')+'</b>'+(_tpPr.bk&&(b.code||b.note)?'<small>'+(b.code?'รหัส '+tpEsc(b.code):'')+(b.code&&b.note?' · ':'')+tpEsc(b.note||'')+'</small>':''));return;}
+  var nb=function(x){return String(x||'').replace(/[\s()·.\-–—→>/]+/g,'').toLowerCase();};
+  var bks=f.items.filter(function(it){return it.k==='bk';}).map(function(it){return it.b;});
+  var items=f.items.filter(function(it){if(it.k!=='spot')return true;var x=it.o.x;return !bks.some(function(b){var A=nb(b.title),B=nb(x.name);return b.time&&b.time===x.time&&A&&B&&(A.indexOf(B.slice(0,8))>=0||B.indexOf(A.slice(0,8))>=0);});});
+  var tms=items.map(function(it){return it.k==='bk'?it.b.time:it.o.x.time;});
+  var nextT=function(j){for(var q=j+1;q<tms.length;q++)if(tms[q])return tms[q];return '';};
+  var todo=0,firstT='',lastT='';
+  if(f.am){var b=f.am.b,co=b&&tpBkCoOf(t,b),ct=b?(b.endTime||(co&&co.time)||''):'';rows+=row(ct||'เช้า','am',(f.same?'🏨 ออกจากที่พัก ':'🧳 เช็กเอาต์ ')+'<b>'+tpEsc(f.am.name)+'</b>'+(f.am.h&&f.am.h.addr?'<small>'+tpEsc(f.am.h.addr)+'</small>':''));if(f.am.lat!=null)pts.push({lat:f.am.lat,lng:f.am.lng,k:'ht'});txt.push(f.am.name);}
+  items.forEach(function(it,j){
+    var tm=tms[j];if(tm){if(!firstT)firstT=tm;lastT=tm;}
+    if(it.k==='bk'){var b=it.b,bt=TP_BOOK.find(function(q){return q[0]===b.type;})||TP_BOOK[6],nt=b.note||'',un=/ยังไม่จอง/.test(nt);if(un)todo++;txt.push(nt);
+      rows+=row(b.time?tpEsc(b.time):'','bk'+(un?' todo':''),'<b>'+bt[1]+' '+tpEsc(b.title||bt[2])+(tpBkArr(b)?' · ถึง '+tpEsc(tpBkArr(b)):'')+'</b>'
+        +'<small>'+(un?'<span class="tg r">ยังไม่จอง</span>':(b.code?'<span class="tg g">จองแล้ว</span>':''))+(b.code&&_tpPr.bk?'รหัส '+tpEsc(b.code)+(nt?' · ':''):'')+tpEsc(nt.replace(/^ยังไม่จอง\s*·?\s*/,''))+'</small>');return;}
     var o=it.o,x=o.x,c=TP_SOFT[(o.s.color==null?o.si:o.s.color)%TP_SOFT.length][1];
     if(last&&o.s.id!==last)rows+='<div class="tp-pr-mv">➜ เดินทางไป '+tpEsc(o.s.name)+'</div>';last=o.s.id;k++;
     if(x.lat!=null)pts.push({lat:x.lat,lng:x.lng,k:'sp',n:k,c:c});
-    rows+=row(x.time?tpEsc(x.time):'','sp" style="--c:'+c,'<b><em style="background:'+c+'">'+k+'</em>'+tpEsc(x.name)+'</b><small>'+(x.time?tpEsc(x.time)+(x.end?'–'+tpEsc(x.end):''):'ไม่ระบุเวลา')+' · '+tpEsc(o.s.name)+(x.time&&x.end&&tpDur(x.time,x.end)?' · '+tpDur(x.time,x.end):'')+'</small>'+(x.note?'<small>'+tpEsc(x.note)+'</small>':'')+'<span class="ck">☐ ไปแล้ว</span>');
+    var en=x.end||(x.time?nextT(j):''),du=x.time&&en&&en>x.time?tpDur(x.time,en):'',hl=/พระอาทิตย์ตก|sunset|จุดชมวิว|ไฮไลต์/i.test(x.name);txt.push(x.note);
+    rows+=row(x.time?tpEsc(x.time):'—','sp'+(hl?' hl':'')+'" style="--c:'+c,'<b><em style="background:'+c+'">'+k+'</em>'+tpEsc(x.name)+'</b><small>'+(x.time?tpEsc(x.time)+(en?'–'+tpEsc(en):''):'ไม่ระบุเวลา')+(du?' · '+du:'')+' · '+tpEsc(o.s.name)+'</small>'+(x.note?'<small class="nt">'+tpEsc(x.note)+'</small>':'')+'<span class="ck">☐ ไปแล้ว</span>');
   });
-  if(!k)rows+='<div class="tp-pr-mv" style="color:#8a8478">ยังไม่มีที่เที่ยวในวันนี้</div>';
+  if(!k&&!bks.length)rows+='<div class="tp-pr-mv" style="color:#8a8478">ยังไม่มีที่เที่ยวในวันนี้</div>';
   if(f.pm&&f.pm.s&&last&&f.pm.s.id!==last)rows+='<div class="tp-pr-mv">➜ เดินทางไป '+tpEsc(f.pm.s.name)+'</div>';
-  if(f.pm){var pb=f.pm.b;rows+=row('คืนนี้','pm','🌙 นอนที่ <b>'+tpEsc(f.pm.name)+'</b>'+((f.pm.n||(pb&&pb.time&&f.pm.i===1)||(_tpPr.bk&&pb&&pb.code))?'<small>'+[f.pm.n?'คืน '+f.pm.i+'/'+f.pm.n:'',pb&&pb.time&&f.pm.i===1?'เช็กอิน '+tpEsc(pb.time):'',_tpPr.bk&&pb&&pb.code?'รหัส '+tpEsc(pb.code):''].filter(String).join(' · ')+'</small>':'')+(f.pm.h&&f.pm.h.addr?'<small>'+tpEsc(f.pm.h.addr)+'</small>':''));if(f.pm.lat!=null)pts.push({lat:f.pm.lat,lng:f.pm.lng,k:'ht'});}
+  if(f.pm){var pb=f.pm.b;txt.push(f.pm.name,pb&&pb.note);rows+=row('คืนนี้','pm','🌙 นอนที่ <b>'+tpEsc(f.pm.name)+'</b>'+((f.pm.n||(pb&&pb.time&&f.pm.i===1)||(_tpPr.bk&&pb&&pb.code))?'<small>'+[f.pm.n?'คืน '+f.pm.i+'/'+f.pm.n:'',pb&&pb.time&&f.pm.i===1?'เช็กอิน '+tpEsc(pb.time):'',_tpPr.bk&&pb&&pb.code?'รหัส '+tpEsc(pb.code):''].filter(String).join(' · ')+'</small>':'')+(f.pm.h&&f.pm.h.addr?'<small>'+tpEsc(f.pm.h.addr)+'</small>':''));if(f.pm.lat!=null)pts.push({lat:f.pm.lat,lng:f.pm.lng,k:'ht'});}
   var km=function(a,b){var dx=(a.lng-b.lng)*111*Math.cos(a.lat*Math.PI/180),dy=(a.lat-b.lat)*111;return Math.sqrt(dx*dx+dy*dy);};
-  if(pts.length>2&&pts[0].k==='ht'&&km(pts[0],pts[1])>30)pts.shift(); // ย้ายเมือง: ที่พักเมื่อคืนอยู่ไกล → ไม่ใส่ในแผนที่ (ไม่งั้นซูมออกจนเห็นไม่ชัด)
+  if(pts.length>2&&pts[0].k==='ht'&&km(pts[0],pts[1])>30)pts.shift();
   if(pts.length>2&&pts[pts.length-1].k==='ht'&&km(pts[pts.length-1],pts[pts.length-2])>30)pts.pop();
-  var map=_tpPr.map?tpStaticMap(pts,250,280):'';
+  var map=_tpPr.map?tpStaticMap(pts,250,250):'';
   var exs=(t.exp||[]).filter(function(x){return x.date===d;}).reduce(function(a,x){return a+(+x.amt||0);},0);
-  var foot=(_tpPr.ex?'<div class="tp-pr-box"><span>ใช้จ่ายวันนี้</span><b>'+tpMoney(exs)+'</b></div>':'')+(_tpPr.note?'<div class="tp-pr-box nt"><span>โน้ต</span></div>':'');
-  return '<section class="tp-pp" style="--pc:'+col+'"><header><div class="n">'+(i+1)+'</div><div class="tt"><small>'+tpEsc(t.name||'ทริป')+' · วันที่ '+(i+1)+' จาก '+N+'</small><b>'+tpThaiDate(d)+'</b><span>'+(city||'—')+'</span></div></header>'
-    +'<div class="tp-pr-main"><div class="tp-pr-tl">'+rows+'</div>'+(map?'<div class="tp-pr-map">'+map+'<small>เส้นประ = ลำดับการเดินทางวันนี้<br>🏨 ที่พักเช้า → ที่เที่ยวตามเวลา → ที่พักคืนนี้</small></div>':'')+'</div>'
+  ds.forEach(function(s){txt.push(s.desc,s.hotel&&s.hotel.name);});
+  var ph=tpPrPhones(txt);
+  var desc=ds.filter(function(s){return s.desc;}).map(function(s){return '<p><b>'+tpEsc(s.name)+'</b> — '+tpEsc(s.desc)+'</p>';}).join('');
+  var sum='<div class="tp-pr-sum">'+[firstT?['เริ่ม',firstT]:null,lastT?['ถึง',lastT]:null,['ที่เที่ยว',k+' ที่'],bks.length?['การเดินทาง/จอง',bks.length+' รายการ'+(todo?' · <i>ยังไม่จอง '+todo+'</i>':'')]:null,f.pm?['คืนนี้',tpEsc(f.pm.name.length>26?f.pm.name.slice(0,26)+'…':f.pm.name)]:null].filter(Boolean).map(function(q){return '<div><span>'+q[0]+'</span><b>'+q[1]+'</b></div>';}).join('')+'</div>';
+  var side=(map?'<div class="tp-pr-map">'+map+'<small>เส้นประ = ลำดับการเดินทางวันนี้ · 🏨 ที่พัก</small></div>':'')
+    +(ph.length?'<div class="tp-pr-side"><span>เบอร์โทรวันนี้</span>'+ph.map(function(q){return '<div>'+(q[0]?'<small>'+tpEsc(q[0])+'</small>':'')+'<b>'+tpEsc(q[1])+'</b></div>';}).join('')+'</div>':'');
+  var foot=(_tpPr.ex?'<div class="tp-pr-box"><span>ใช้จ่ายวันนี้</span><b>'+tpMoney(exs)+'</b><i class="ln2"></i><i class="ln2"></i></div>':'')+(_tpPr.note?'<div class="tp-pr-box nt"><span>โน้ต</span></div>':'');
+  return '<section class="tp-pp" style="--pc:'+col+'" data-pg="'+(i+1)+'" data-n="'+N+'"><header><div class="n">'+(i+1)+'</div><div class="tt"><small>'+tpEsc(t.name||'ทริป')+' · วันที่ '+(i+1)+' จาก '+N+'</small><b>'+tpThaiDate(d)+'</b><span>'+(city||'—')+'</span></div></header>'
+    +sum+(desc?'<div class="tp-pr-desc">'+desc+'</div>':'')
+    +'<div class="tp-pr-main"><div class="tp-pr-tl">'+rows+'</div>'+(side?'<div class="tp-pr-sd">'+side+'</div>':'')+'</div>'
     +(foot?'<footer>'+foot+'</footer>':'')+'<div class="pg">KHUMTONE WORK · หน้า '+(i+1)+'/'+N+'</div></section>';
 }
+/* ให้ทุกหน้าอยู่ในกระดาษ A4: ถ้าไทม์ไลน์ยาวเกิน → โหมดกระชับ → ยังเกินก็ย้ายแถวที่เหลือไปหน้าต่อ "(ต่อ)" */
+function tpPrFit(box){box.classList.add('tp-pr-measure');
+  var pages=[].slice.call(box.querySelectorAll('.tp-pp'));
+  pages.forEach(function(pg){
+    var over=function(p){var m=p.querySelector('.tp-pr-main'),ft=p.querySelector('footer'),pr=p.getBoundingClientRect(),lim=(ft?ft.getBoundingClientRect().top:pr.bottom-12*3.78)-4*3.78,tl=p.querySelector('.tp-pr-tl'),sd=p.querySelector('.tp-pr-sd');return Math.max(tl.getBoundingClientRect().bottom,sd?sd.getBoundingClientRect().bottom:0)>lim?lim:0;};
+    if(!over(pg))return;pg.classList.add('cmp');
+    var cur=pg,guard=0;
+    while(over(cur)&&guard++<6){var lim=over(cur),tl=cur.querySelector('.tp-pr-tl'),kids=[].slice.call(tl.children),cut=-1;
+      for(var q=0;q<kids.length;q++){if(kids[q].getBoundingClientRect().bottom>lim){cut=q;break;}}
+      if(cut<=0)break;
+      var nx=cur.cloneNode(true);nx.classList.add('cont');var h=nx.querySelector('header .tt b');if(h)h.textContent+=' (ต่อ)';
+      [].slice.call(nx.querySelectorAll('.tp-pr-sum,.tp-pr-desc,.tp-pr-sd')).forEach(function(e){e.remove();});
+      var ntl=nx.querySelector('.tp-pr-tl');ntl.innerHTML='';kids.slice(cut).forEach(function(e){ntl.appendChild(e);});
+      var ft=cur.querySelector('footer');if(ft)ft.remove();
+      cur.parentNode.insertBefore(nx,cur.nextSibling);cur=nx;}
+  });
+  var all=[].slice.call(box.querySelectorAll('.tp-pp'));all.forEach(function(p,j){var g=p.querySelector('.pg');if(g)g.textContent='KHUMTONE WORK · หน้า '+(j+1)+'/'+all.length;});
+  box.classList.remove('tp-pr-measure');}
 function tpPrintGo(){
   var t=tpCur(tpLoad());if(!t)return;var all=tpExpDays(t),sel=(_tpPr.days||[]).filter(function(d){return all.indexOf(d)>=0;});
   if(!sel.length){showToast('เลือกอย่างน้อย 1 วัน');return;}
   var old=document.getElementById('tp-print');if(old)old.remove();
   var box=document.createElement('div');box.id='tp-print';
   box.innerHTML=sel.map(function(d){return tpPrintPage(t,d,all.indexOf(d),all.length);}).join('');
-  document.body.appendChild(box);
+  document.body.appendChild(box);try{tpPrFit(box);}catch(e){}
   var btn=document.getElementById('tp-pr-go');if(btn){btn.disabled=true;btn.textContent='กำลังเตรียมหน้า…';}
   var imgs=[].slice.call(box.querySelectorAll('img')),done=false;
   var go=function(){if(done)return;done=true;closeModal();document.body.classList.add('tp-printing');

@@ -83,6 +83,18 @@ with sync_playwright() as p:
                   document.querySelector('.tp-stl-more').click();var n2=document.querySelectorAll('.tp-st .tp-stl-r').length,last=document.querySelectorAll('.tp-stl-r')[6].querySelector('.tp-stl-t').textContent;
                   var d2=tpLoad();d2.trips[0].budget=1000;tpStore(d2,true);renderTrip();document.querySelector('.tp-bud-e').click();var bi=document.querySelector('.tp-bud-in input');bi.value='2500';bi.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));var bud=tpLoad().trips[0].budget;if(bud!==2500)return 'budget='+bud;var ok=n===5&&hl===1&&n2===7&&last==='—';return ok?'ok':'n='+n+' hl='+hl+' n2='+n2+' last='+last;})()""")
                 if r!='ok':bad('%d: trip stop timeline: %s'%(W,r))
+                if W==1440:
+                    r=pg.evaluate("""(()=>{var d=tpLoad(),t=d.trips[0];t.stops[0].desc='โทร 0 7566 1145 ก่อน · ทดสอบคำอธิบาย';for(var k=7;k<22;k++)t.stops[0].spots.push({id:'q'+k,name:'จุดเพิ่ม '+k,date:'2027-01-01',time:(k<10?'0':'')+k+':30',note:k%3?'โน้ตยาวทดสอบ บรรทัดสอง เพื่อให้ล้นหน้า':''});
+                      t.book=[{id:'b1',type:'train',title:'รถตู้ทดสอบ',date:'2027-01-01',time:'08:00',note:'ยังไม่จอง · ~2 ชม.'}];tpStore(d,true);
+                      var box=document.createElement('div');box.id='tp-print';box.innerHTML=tpPrintPage(t,'2027-01-01',0,2);document.body.appendChild(box);tpPrFit(box);
+                      var n=box.querySelectorAll('.tp-pp').length,todo=box.querySelectorAll('.tp-pr-r.todo').length,ph=box.querySelectorAll('.tp-pr-side b').length;
+                      document.body.classList.add('tp-printing');window._prn=n;return n>=2&&todo===1&&ph>=1?'ok':'pages='+n+' todo='+todo+' ph='+ph;})()""")
+                    if r!='ok':bad('%d: trip print fit: %s'%(W,r))
+                    pg.emulate_media(media='print');pg.wait_for_timeout(400)
+                    over=pg.evaluate("[...document.querySelectorAll('#tp-print .tp-pp')].map(p=>{var r=p.getBoundingClientRect(),m=[...p.querySelectorAll('.tp-pr-r,footer')].map(e=>e.getBoundingClientRect().bottom);return Math.max(0,...m)-r.bottom;})")
+                    if any(o>-10 for o in over):bad('%d: print page overflow %s'%(W,over))
+                    for j,el in enumerate(pg.query_selector_all('#tp-print .tp-pp')[:3]):el.screenshot(path=str(OUT/('trip_print_%d.png'%j)))
+                    pg.emulate_media(media='screen');pg.evaluate("(()=>{document.body.classList.remove('tp-printing');document.getElementById('tp-print').remove();})()")
                 if W in(390,1440):
                     pg.wait_for_timeout(300);el=pg.query_selector('.tp-st');el.screenshot(path=str(OUT/('%d_trip_stop.png'%W)))
                 pg.evaluate("(()=>{localStorage.removeItem('rudy_trips_v1');goTab('training',document.querySelector('.tab[data-tab=training]'));})()")
