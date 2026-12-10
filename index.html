@@ -7916,7 +7916,7 @@ function tpPrintPage(t,d,i,N){
   var ph=tpPrPhones(txt);
   var desc=ds.filter(function(s){return s.desc;}).map(function(s){return '<p><b>'+tpEsc(s.name)+'</b> — '+tpEsc(s.desc)+'</p>';}).join('');
   var sum='<div class="tp-pr-sum">'+[firstT?['เริ่ม',firstT]:null,lastT?['ถึง',lastT]:null,['ที่เที่ยว',k+' ที่'],bks.length?['การเดินทาง/จอง',bks.length+' รายการ'+(todo?' · <i>ยังไม่จอง '+todo+'</i>':'')]:null,f.pm?['คืนนี้',tpEsc(f.pm.name.length>26?f.pm.name.slice(0,26)+'…':f.pm.name)]:null].filter(Boolean).map(function(q){return '<div><span>'+q[0]+'</span><b>'+q[1]+'</b></div>';}).join('')+'</div>';
-  var side=(map?'<div class="tp-pr-map">'+map+'<small>เส้นประ = ลำดับการเดินทางวันนี้ · 🏨 ที่พัก</small></div>':'')
+  var side=(map?'<div class="tp-pr-map" data-pts="'+tpEsc(JSON.stringify(pts))+'">'+map+'<small>เส้นประ = ลำดับการเดินทางวันนี้ · 🏨 ที่พัก</small></div>':'')
     +(ph.length?'<div class="tp-pr-side"><span>เบอร์โทรวันนี้</span>'+ph.map(function(q){return '<div>'+(q[0]?'<small>'+tpEsc(q[0])+'</small>':'')+'<b>'+tpEsc(q[1])+'</b></div>';}).join('')+'</div>':'');
   var foot=(_tpPr.ex?'<div class="tp-pr-box"><span>ใช้จ่ายวันนี้</span><b>'+tpMoney(exs)+'</b><i class="ln2"></i><i class="ln2"></i></div>':'')+(_tpPr.note?'<div class="tp-pr-box nt"><span>โน้ต</span></div>':'');
   return '<section class="tp-pp" style="--pc:'+col+'" data-pg="'+(i+1)+'" data-n="'+N+'"><header><div class="n">'+(i+1)+'</div><div class="tt"><small>'+tpEsc(t.name||'ทริป')+' · วันที่ '+(i+1)+' จาก '+N+'</small><b>'+tpThaiDate(d)+'</b><span>'+(city||'—')+'</span></div></header>'
@@ -7929,6 +7929,9 @@ function tpPrFit(box){box.classList.add('tp-pr-measure');
   var pages=[].slice.call(box.querySelectorAll('.tp-pp'));
   pages.forEach(function(pg){
     var over=function(p){var m=p.querySelector('.tp-pr-main'),ft=p.querySelector('footer'),pr=p.getBoundingClientRect(),lim=(ft?ft.getBoundingClientRect().top:pr.bottom-12*3.78)-4*3.78,tl=p.querySelector('.tp-pr-tl'),sd=p.querySelector('.tp-pr-sd');return Math.max(tl.getBoundingClientRect().bottom,sd?sd.getBoundingClientRect().bottom:0)>lim?lim:0;};
+    /* คอลัมน์ขวา (แผนที่ + เบอร์โทร) ยาวเกิน → วาดแผนที่ใหม่ให้เตี้ยลงพอดีหน้า (10 ธ.ค.) */
+    var sd=pg.querySelector('.tp-pr-sd'),mp=pg.querySelector('.tp-pr-map'),pm=mp&&mp.querySelector('.tp-pm');
+    if(sd&&pm){var l0=over(pg);if(l0){var ex=sd.getBoundingClientRect().bottom-l0;if(ex>0){var nh=Math.max(200,Math.floor(pm.offsetHeight-ex-6));try{var P=JSON.parse(mp.getAttribute('data-pts')||'[]');pm.outerHTML=tpStaticMap(P,310,nh);}catch(e){pm.style.height=nh+'px';}}}}
     if(!over(pg))return;pg.classList.add('cmp');
     var cur=pg,guard=0;
     while(over(cur)&&guard++<6){var lim=over(cur),tl=cur.querySelector('.tp-pr-tl'),kids=[].slice.call(tl.children),cut=-1;
