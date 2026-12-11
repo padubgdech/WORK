@@ -10538,6 +10538,10 @@ function pinTdClear(nid){pinTdMut(nid,function(items){var k=items.length;for(var
 function pinTdFind(nid,iid){var n=notesLoad().find(function(x){return x.id===nid;});return n?pinTdItems(n).find(function(y){return y.id===iid;}):null;}
 function pinTdAct(row,act){
   var nid=row.dataset.nid,iid=row.dataset.iid;
+  /* iOS แตะปุ่มแล้วโฟกัสไม่ย้าย → ช่องชื่อ/ช่องเพิ่มรายการยังโฟกัสอยู่ ทำให้ renderPinned รอไว้ก่อน (ติ๊กแล้วหน้าจอไม่เปลี่ยน) — ปิดโฟกัสก่อนทำงาน (12 ธ.ค.) */
+  var ae=document.activeElement,pm=document.getElementById('main-pinned');
+  if(act!=='edit'&&ae&&pm&&pm.contains(ae)&&ae.classList&&(ae.classList.contains('pin-qn-ttl')||ae.classList.contains('pin-nedit')||ae.classList.contains('pin-td-in'))){try{ae.blur();}catch(e){}_pinRenderLater=false;
+    var r2=pm.querySelector('.pin-td-row[data-nid="'+nid+'"][data-iid="'+iid+'"]');if(r2)row=r2;}
   if(act==='ck')return pinTdMut(nid,function(items){var x=items.find(function(y){return y.id===iid;});if(!x)return false;x.done=!x.done;
     if(x.done&&x.task&&x.task!=='1')apiS({action:'updateTask',id:x.task,done:'true'});});
   if(act==='del')return pinTdMut(nid,function(items){var i=items.findIndex(function(y){return y.id===iid;});if(i<0)return false;items.splice(i,1);});

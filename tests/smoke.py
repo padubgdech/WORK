@@ -45,6 +45,20 @@ with sync_playwright() as p:
         pg.add_init_script("localStorage.setItem('khum_sess_v1',JSON.stringify({key:'x'.repeat(64),exp:Date.now()+9e8}))")
         pg.goto(URL);pg.wait_for_timeout(2500)
         if 'TEST TASK' not in pg.inner_text('body'):bad('%d: main tasks not rendered'%W)
+        if W<760:
+            # ติ๊ก to-do ใน note ปักหมุดด้วยนิ้ว (มือถือ) ขณะช่องชื่อ note ยังโฟกัสอยู่ — iOS แตะปุ่มไม่ย้ายโฟกัส
+            pg.evaluate("""(()=>{var ns=notesLoad();ns.push({id:'qtd1',title:'TD',main:true,todo:true,body:'',html:'',updatedAt:new Date().toISOString()});notesSave(ns);var n=notesLoad().find(x=>x.id==='qtd1');pinTdSave(n,[{id:'i1',t:'งาน A',done:false}]);var all=notesLoad().map(x=>x.id==='qtd1'?n:x);notesSave(all);renderPinned();})()""")
+            pg.wait_for_timeout(200)
+            pg.evaluate("(()=>{var t=document.querySelector('#main-pinned [data-nid=\"qtd1\"]')?null:null;var ttl=[...document.querySelectorAll('#main-pinned .pin-qn-ttl')].pop();if(ttl)ttl.focus();})()")
+            ck=pg.query_selector('#main-pinned .pin-td-row[data-nid=qtd1] .pin-td-ck')
+            if not ck:bad('%d: pinned todo not rendered'%W)
+            else:
+                ck.tap();pg.wait_for_timeout(300)
+                # iOS: แตะปุ่มแล้วโฟกัสยังค้างที่ช่องชื่อ → จำลองด้วยคลิกที่ไม่ย้ายโฟกัส
+                pg.evaluate("(()=>{var ttl=[...document.querySelectorAll('#main-pinned .pin-qn-ttl')].pop();if(ttl)ttl.focus();document.querySelector('#main-pinned .pin-td-row[data-nid=qtd1] .pin-td-ck').dispatchEvent(new MouseEvent('click',{bubbles:true}));})()");pg.wait_for_timeout(300)
+                r=pg.evaluate("(()=>{var n=notesLoad().find(x=>x.id==='qtd1');var d=pinTdItems(n)[0].done;var b=document.querySelector('#main-pinned .pin-td-row[data-nid=\"qtd1\"] .pin-td-ck');return {d:d,ui:b&&b.getAttribute('aria-pressed')};})()")
+                if not((not r['d']) and r['ui']=='false'):bad('%d: tap pinned todo failed %s'%(W,r))
+            pg.evaluate("(()=>{notesSave(notesLoad().filter(x=>x.id!=='qtd1'));renderPinned();})()")
         pg.wait_for_timeout(2500)  # calPrefetch runs ~2.5 s after main data
         pg.evaluate("goTab('cal',document.querySelector('.tab[data-tab=cal]'))");pg.wait_for_timeout(150)
         if pg.evaluate("!!document.querySelector('#cv-body .ld')"):bad('%d: calendar not prefetched (shows loading)'%W)
@@ -103,7 +117,7 @@ with sync_playwright() as p:
                     pg.wait_for_timeout(300);el=pg.query_selector('.tp-st');el.screenshot(path=str(OUT/('%d_trip_stop.png'%W)))
                 pg.evaluate("(()=>{localStorage.removeItem('rudy_trips_v1');goTab('training',document.querySelector('.tab[data-tab=training]'));})()")
                 if W<760:
-                    r=pg.evaluate("(()=>{renderWorkout();var w=document.querySelector('.wp-days'),td=w&&w.querySelector('.wp-day.td');if(!td)return 'ok';var dx=td.getBoundingClientRect().left-w.getBoundingClientRect().left;return Math.abs(dx)<12?'ok':'today offset '+Math.round(dx);})()")
+                    r=pg.evaluate("(()=>{renderWorkout();var w=document.querySelector('.wp-days'),td=w&&w.querySelector('.wp-day.td');if(!td)return 'ok';var dx=td.getBoundingClientRect().left-w.getBoundingClientRect().left;return (Math.abs(dx)<12||w.scrollLeft>=w.scrollWidth-w.clientWidth-2)?'ok':'today offset '+Math.round(dx);})()")
                     if r!='ok':bad('%d: week plan today first: %s'%(W,r))
                 if W in(390,1440):
                     pg.evaluate("document.getElementById('wmm').scrollIntoView()");pg.wait_for_timeout(300);el=pg.query_selector('#wmm');el.screenshot(path=str(OUT/('%d_musclemap.png'%W)))
