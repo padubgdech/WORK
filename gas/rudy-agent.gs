@@ -4,6 +4,9 @@
 // ปิดชั่วคราวได้: Script Property RUDY_AGENT_OFF = 1
 // ประวัติคุยร่วมกันระหว่างเว็บกับ LINE: Script Property rudy_hist (10 รอบล่าสุด)
 // ไม่มีเครื่องมือลบงาน/ลบนัด (ให้ลบเองในแดชบอร์ด)
+// ความจำระยะยาว: Script Property rudy_mem [{id,t,ts}] — เครื่องมือ remember / forget · ใส่ในคำสั่งระบบทุกครั้ง
+// รูปใน LINE: doPost เก็บ pending_message = [[IMG:<messageId>]] → processMessage ส่งให้ rudyAgentLine_ → ดึงรูปจาก LINE แล้วให้ Gemini อ่าน
+// สรุปเช้า/เย็น: rudyBriefPush_('morning'|'evening') เรียกต้น morningRoutine / eveningReview · ปิดได้ด้วย RUDY_BRIEF_OFF = 1
 
 var RUDY_MAX_STEPS_ = 5;
 var _rudyActs_ = [];
@@ -15,7 +18,14 @@ function rudyOff_() { return PropertiesService.getScriptProperties().getProperty
 function rudyAgentLine_(msg) {
 if (rudyOff_()) return null;
 try {
-var r = rudyAgent_(msg, { src: 'line' });
+var opt = { src: 'line' };
+var im = String(msg).match(/^\[\[IMG:(\w+)\]\]$/);
+if (im) {
+opt.image = rudyLineImage_(im[1]);
+if (!opt.image) return null;
+msg = '';
+}
+var r = rudyAgent_(msg, opt);
 if (!r.ok) { Logger.log('rudyAgent fallback: ' + r.error); return null; }
 var lines = r.acts.map(function (a) { return (a.ok ? '✅ ' : '⚠️ ') + a.label; });
 return (lines.length ? lines.join('\n') + '\n\n' : '') + r.reply;
@@ -30,6 +40,28 @@ if (rudyOff_()) return { ok: false, off: true, agent: 1 };
 var r = rudyAgent_(String(p.msg || '').slice(0, 1500), { src: 'web' });
 r.agent = 1;
 return r;
+}
+
+function rudyLineImage_(id) {
+try {
+var res = UrlFetchApp.fetch('https://api-data.line.me/v2/bot/message/' + id + '/content', { headers: { Authorization: 'Bearer ' + CONFIG.LINE_ACCESS_TOKEN }, muteHttpExceptions: true });
+if (res.getResponseCode() !== 200) { Logger.log('LINE image ' + res.getResponseCode()); return null; }
+var b = res.getBlob();
+return { mime: b.getContentType() || 'image/jpeg', data: Utilities.base64Encode(b.getBytes()) };
+} catch (e) { Logger.log('rudyLineImage_ error: ' + e); return null; }
+}
+
+function rudyMem_() {
+try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('rudy_mem') || '[]'); } catch (e) { return []; }
+}
+function rudyMemSave_(a) {
+while (JSON.stringify(a).length > 8500 && a.length) a.shift();
+PropertiesService.getScriptProperties().setProperty('rudy_mem', JSON.stringify(a));
+}
+function rudyMemText_() {
+var a = rudyMem_();
+if (!a.length) return '(ยังไม่มี)';
+return a.map(function (m) { return '[#' + m.id + '] ' + m.t; }).join('\n');
 }
 
 function rudyComplex_(msg) {
@@ -79,7 +111,10 @@ return 'คุณคือ Rudy ผู้ช่วยส่วนตัว (ผ�
 + '- คำถามเกี่ยวกับงาน/นัด/ข้อมูลของคุณเดช ให้ดึงข้อมูลจริงก่อนตอบ ห้ามแต่งข้อมูลขึ้นเอง\n'
 + '- วันที่: พรุ่งนี้/มะรืน/ศุกร์นี้/สัปดาห์หน้า คำนวณจากวันนี้ · เลขวันที่ไม่มีเดือน = วันนั้นที่ใกล้ที่สุดตั้งแต่วันนี้ · บ่ายสอง=14:00 สองทุ่ม=20:00 10 โมง=10:00 · นัด/ประชุม/มีเวลา = ปฏิทิน · สิ่งที่ต้องทำ = งาน · ด่วน = High ปกติ Medium\n'
 + '- ตอบสั้น อ่านง่ายบนมือถือ เป็นข้อความธรรมดา (ไม่ใช้ตาราง ไม่ใช้หัวข้อ #) ใช้ขีด - เป็นรายการได้ ไม่ต้องทวนรายการที่ทำไปแล้วซ้ำยาวๆ ระบบจะแสดงรายการที่ทำให้เอง\n'
++ '- ความจำระยะยาว: ถ้าคุณเดชบอกให้จำ หรือเล่าข้อมูลที่ใช้ได้นาน (ชื่อ/เบอร์ของคนหรือร้าน ซัพพลายเออร์ forwarder ข้อตกลง วิธีทำงานที่ชอบ) ให้เรียก remember เป็นประโยคสั้นที่อ่านเข้าใจได้เอง · บอกให้ลืม → forget · ถามว่าจำอะไรไว้ → ตอบจากรายการด้านล่าง · ห้ามจำรหัสผ่าน เลขบัญชี เลขบัตร หรือเรื่องสุขภาพ\n'
++ '- ถ้ามีรูปแนบ: บอกสั้นๆ ว่าเป็นรูปอะไร ดึงข้อมูลสำคัญออกมา (ชื่อ/บริษัท วันที่ ยอดเงิน เลขที่เอกสาร กำหนดส่ง/จ่าย) ถ้ามีข้อความสั่งมาด้วยให้ทำตามนั้นเลย ถ้าไม่มี ให้เสนอว่าจะทำอะไรได้ (เช่น เพิ่มงานจ่ายเงินพร้อมวันครบกำหนด ลงนัด จำข้อมูลติดต่อ) แล้วถามว่าให้ทำเลยไหม ใส่ข้อมูลที่อ่านได้ไว้ในคำตอบด้วย เพื่อให้ทำต่อได้เมื่อคุณเดชตอบ\n'
 + '- ช่องทาง: ' + (src === 'line' ? 'LINE' : 'แชตในเว็บแดชบอร์ด') + '\n\n'
++ 'ความจำระยะยาว (id ใช้กับ forget):\n' + rudyMemText_() + '\n\n'
 + 'ข้อมูลตอนนี้ (id ใช้กับเครื่องมือได้เลย):\n' + JSON.stringify(snap);
 }
 
@@ -104,6 +139,8 @@ name: S('ชื่อใหม่'), pinned: { type: 'BOOLEAN', description: '�
 title: S('ชื่อนัด'), date: D('วันนัด'), startTime: S('HH:MM ไม่ใส่ = ทั้งวัน'), endTime: S('HH:MM (ไม่ใส่ = +1 ชม.)'),
 endDate: D('วันสุดท้าย สำหรับนัดทั้งวันหลายวัน'), location: S('สถานที่') }, required: ['title', 'date'] } },
 { name: 'search_my_data', description: 'ค้นข้อความในข้อมูลแดชบอร์ด: โน้ตทุกหน้า โน้ตของงาน บันทึกประจำวัน ทริป ออกกำลังกาย สุขภาพ คืน key + ข้อความรอบคำที่เจอ', parameters: { type: 'OBJECT', properties: { query: S('คำค้น (คั่นหลายคำด้วยช่องว่าง)') }, required: ['query'] } },
+{ name: 'remember', description: 'จำข้อมูลระยะยาวของคุณเดชไว้ใช้ครั้งต่อไป', parameters: { type: 'OBJECT', properties: { fact: S('ข้อความสั้นที่อ่านเข้าใจได้เอง เช่น "forwarder จีนหลักคือ GCL ติดต่อคุณเอ 08x-xxx"') }, required: ['fact'] } },
+{ name: 'forget', description: 'ลบความจำระยะยาวตาม id', parameters: { type: 'OBJECT', properties: { id: S('id ของความจำ (ตัวเลขหลัง #)') }, required: ['id'] } },
 { name: 'read_my_data', description: 'อ่านข้อมูลแดชบอร์ดตาม key เช่น trip__all (ทริป), journal__all (บันทึกประจำวัน), workout__all (ออกกำลังกาย), health__checkup, health__eye, health__body, nx__idx (สารบัญโน้ต), nx_<id> (โน้ตหนึ่งหน้า) หรือ id งาน (โน้ตของงาน)', parameters: { type: 'OBJECT', properties: { key: S('key'), offset: { type: 'INTEGER', description: 'อ่านต่อจากตัวอักษรที่ (ค่าเริ่ม 0)' } }, required: ['key'] } }
 ] }];
 }
@@ -184,6 +221,24 @@ rudyAct_('ลงนัดทั้งวัน: ' + title + ' (' + rudyFmt_(a.da
 }
 return { ok: ok2, result: rudyTrim_(out2) };
 }
+if (name === 'remember') {
+var f = String(a.fact || '').trim().slice(0, 300);
+if (!f) return { ok: false, error: 'empty' };
+var mem = rudyMem_();
+var nid = mem.reduce(function (mx, m) { return Math.max(mx, +m.id || 0); }, 0) + 1;
+mem.push({ id: nid, t: f, ts: Date.now() });
+rudyMemSave_(mem);
+rudyAct_('จำไว้: ' + f, true);
+return { ok: true, id: nid };
+}
+if (name === 'forget') {
+var mem2 = rudyMem_(), id = String(a.id || '').replace('#', ''), hit = null;
+mem2 = mem2.filter(function (m) { if (String(m.id) === id) { hit = m; return false; } return true; });
+if (!hit) return { ok: false, error: 'not found' };
+rudyMemSave_(mem2);
+rudyAct_('ลืมแล้ว: ' + hit.t, true);
+return { ok: true };
+}
 if (name === 'search_my_data') return rudySearch_(a.query || '');
 if (name === 'read_my_data') return rudyRead_(a.key || '', a.offset || 0);
 return { ok: false, error: 'unknown tool' };
@@ -250,9 +305,11 @@ _dxInternal_ = true;
 try {
 var hist = rudyHist_();
 var contents = hist.map(function (h) { return { role: h.r === 'u' ? 'user' : 'model', parts: [{ text: h.t }] }; });
-contents.push({ role: 'user', parts: [{ text: msg }] });
+var uparts = [{ text: msg || 'ส่งรูปนี้มา (ไม่มีข้อความ)' }];
+if (opt.image) uparts.push({ inline_data: { mime_type: opt.image.mime, data: opt.image.data } });
+contents.push({ role: 'user', parts: uparts });
 var base = { systemInstruction: { parts: [{ text: rudySystem_(opt.src) }] }, tools: rudyTools_(), generationConfig: { temperature: 0.4 } };
-var models = rudyComplex_(msg) ? GEM_CHAIN_.slice() : ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-4-hydrogen'];
+var models = (opt.image || rudyComplex_(msg)) ? GEM_CHAIN_.slice() : ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-4-hydrogen'];
 var reply = '', used = '', wrote = false;
 for (var step = 0; step < RUDY_MAX_STEPS_; step++) {
 var body = JSON.parse(JSON.stringify(base));
@@ -280,8 +337,8 @@ contents.push({ role: 'user', parts: resp });
 if (!reply) reply = _rudyActs_.length ? 'เรียบร้อยค่ะ' : 'ขอโทษค่ะ Rudy ยังไม่เข้าใจ ลองพิมพ์ใหม่อีกครั้งนะคะ';
 if (wrote) { try { dxMainDirty_(); } catch (e) {} }
 var actTxt = _rudyActs_.length ? ' [ทำแล้ว: ' + _rudyActs_.map(function (a) { return a.label; }).join('; ') + ']' : '';
-hist.push({ r: 'u', t: String(msg).slice(0, 600) });
-hist.push({ r: 'm', t: (reply + actTxt).slice(0, 900) });
+hist.push({ r: 'u', t: (opt.image ? '[ส่งรูป] ' : '') + String(msg).slice(0, 600) });
+hist.push({ r: 'm', t: (reply + actTxt).slice(0, opt.image ? 1500 : 900) });
 rudyHistSave_(hist);
 return { ok: true, reply: reply, acts: _rudyActs_, model: used, wrote: wrote, ms: Date.now() - t0 };
 } finally {
@@ -302,4 +359,76 @@ var rows = rudyRows_();
 Logger.log('rows=' + rows.length + ' keys=' + rows.map(function (r) { return String(r[0]).slice(0, 24) + ':' + String(r[1]).length; }).join(', ').slice(0, 1500));
 var r = rudySearch_('GCL');
 Logger.log('GCL hits=' + r.count + ' ' + (r.hits || []).map(function (h) { return h.key; }).join(', '));
+}
+
+
+// ---------- สรุปเช้า/เย็นด้วย AI (ข้อ 5) ----------
+function rudyBriefPush_(kind) {
+if (PropertiesService.getScriptProperties().getProperty('RUDY_BRIEF_OFF') === '1') return;
+var txt = rudyBrief_(kind);
+if (!txt) return;
+pushToSelf(txt);
+var h = rudyHist_();
+h.push({ r: 'm', t: txt.slice(0, 1500) });
+rudyHistSave_(h);
+}
+
+function rudyBrief_(kind) {
+var prev = _dxInternal_;
+_dxInternal_ = true;
+try {
+var td = rudyToday_(), tm = addDaysStr_(td, 1);
+var wdN = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
+var wd = function (ds) { return wdN[new Date(ds + 'T12:00:00+07:00').getDay()]; };
+var ct = function (t) { var o = rudyCompactTask_(t); delete o.id; return o; };
+var data = {}, ask = '';
+if (kind === 'morning') {
+var snap = getMainData_({ date: td }) || {};
+var act = (rudyCall_({ action: 'getAllActiveTasks' }) || {}).tasks || [];
+var wk = addDaysStr_(td, 7);
+data.today = (snap.tasks || []).filter(function (t) { return !t.done; }).map(ct);
+data.overdue = (snap.overdue || []).filter(function (t) { return !t.done; }).map(ct);
+data.next7days = act.filter(function (t) { var d = t.actionDate || ''; return d > td && d <= wk; }).slice(0, 30).map(ct);
+data.no_date_count = act.filter(function (t) { return !t.actionDate; }).length;
+var ev = getRangeEvents_({ from: td, to: addDaysStr_(td, 3) });
+data.events_today_to_3days = ((ev && ev.events) || []).map(function (e) { return { title: e.title, date: e.date, start: e.startTime, end: e.endTime, allDay: e.allDay }; });
+ask = 'เขียนสรุปเช้า ส่งใน LINE ไม่เกิน 12 บรรทัด รูปแบบ:\n'
++ '☀️ อรุณสวัสดิ์ค่ะคุณเดช (วัน' + wd(td) + ') + ภาพรวม 1 ประโยค (งานวันนี้กี่งาน ค้างกี่งาน นัดกี่นัด)\n'
++ '🎯 โฟกัสวันนี้: 1–3 งานที่สำคัญที่สุด พร้อมเหตุผลสั้นๆ (ด่วน ใกล้ครบกำหนด ค้างนาน ส่งผลต่อธุรกิจ)\n'
++ '⚠️ ระวัง: งานค้างนาน งานหลายวันที่ใกล้วันสุดท้าย นัดที่ต้องเตรียม/เดินทาง นัดชนกัน (ไม่มีก็ข้าม)\n'
++ '💡 แนะนำ: ถ้างานวันนี้เยอะเกินจริง ให้บอกว่าควรเลื่อนงานไหนไปวันไหน (ระบุวันที่) ไม่งั้นข้าม\n'
++ 'ใช้ชื่องานตามข้อมูลจริง ห้ามแต่ง ปิดท้ายว่าตอบมาได้เลยถ้าอยากให้ Rudy เลื่อน/ปิดงานให้';
+} else {
+var tdt = (rudyCall_({ action: 'getTasks', date: td }) || {}).tasks || [];
+var od = (rudyCall_({ action: 'getOverdueTasks' }) || {}).tasks || [];
+var tmt = (rudyCall_({ action: 'getTasks', date: tm }) || {}).tasks || [];
+data.today_done = tdt.filter(function (t) { return t.done; }).map(ct);
+data.today_open = tdt.filter(function (t) { return !t.done; }).map(ct);
+data.overdue = od.filter(function (t) { return !t.done; }).map(ct);
+data.tomorrow = tmt.filter(function (t) { return !t.done; }).map(ct);
+var ev2 = getRangeEvents_({ from: tm, to: tm });
+data.events_tomorrow = ((ev2 && ev2.events) || []).map(function (e) { return { title: e.title, start: e.startTime, end: e.endTime, allDay: e.allDay }; });
+ask = 'เขียนสรุปเย็น ส่งใน LINE ไม่เกิน 10 บรรทัด รูปแบบ:\n'
++ '🌙 สรุปวันนี้: ทำเสร็จกี่งาน ชมสั้นๆ ถ้าทำได้ดี\n'
++ '📌 ยังค้าง: งานที่ยังไม่เสร็จ (วันนี้+ค้างเก่า) เสนอว่าควรเลื่อนไปวันไหน (ระบุวันที่) โดยดูจากงานพรุ่งนี้ว่าแน่นแค่ไหน\n'
++ '📅 พรุ่งนี้ (วัน' + wd(tm) + '): งานและนัดสำคัญ สิ่งที่ต้องเตรียมคืนนี้\n'
++ 'ใช้ชื่องานตามข้อมูลจริง ห้ามแต่ง ปิดท้ายว่าตอบ "เลื่อนตามที่แนะนำ" ได้เลย Rudy จะจัดการให้';
+}
+var mem = rudyMemText_();
+var prompt = 'คุณคือ Rudy ผู้ช่วยส่วนตัว (ผู้หญิง) ของคุณเดช เจ้าของ KHUMTONE เรียกว่า "คุณเดช" ลงท้ายค่ะ/คะ กระชับ เป็นข้อความธรรมดา (ไม่ใช้ markdown ตัวหนา/หัวข้อ)\n'
++ 'วันนี้ ' + td + ' (วัน' + wd(td) + ')\nความจำระยะยาว:\n' + mem + '\n\nข้อมูล:\n' + JSON.stringify(data) + '\n\n' + ask;
+var g = geminiGenerate_({ contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { temperature: 0.5 } });
+if (!g.ok) { Logger.log('rudyBrief_ ' + kind + ' error: ' + g.error); return ''; }
+return String(g.text || '').replace(/\*\*/g, '').trim();
+} catch (err) {
+Logger.log('rudyBrief_ error: ' + err);
+return '';
+} finally {
+_dxInternal_ = prev;
+}
+}
+
+function rudyBriefTest() {
+Logger.log('--- morning ---\n' + rudyBrief_('morning'));
+Logger.log('--- evening ---\n' + rudyBrief_('evening'));
 }

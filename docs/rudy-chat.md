@@ -27,3 +27,10 @@ Floating Rudy chat panel `rc*`.
   Web: route `rudyAgent` (dashboard-extra.gs) → `{agent:1, ok, reply, acts:[{ok,label}], model, wrote}`; frontend `rcAgent` for free text (chips งาน/นัดหมาย keep
   the old confirm card via `rcLegacy`); falls back to `rcLegacy` if `!r.agent||!r.ok`. Bubble shows action rows (`.rc-act`, `.bad` = failed) + model label; `rcAgentRefresh` reloads data.
   LINE: `processMessage` calls `rudyAgentLine_(userMessage)` just before `detectIntent`; null → old flow. Kill switch: Script Property `RUDY_AGENT_OFF=1`.
+- **Memory / LINE images / AI briefs (12 Dec 2026, rudy-agent.gs):**
+  - Long-term memory: Script Property `rudy_mem` `[{id,t,ts}]` (≤8.5 KB), tools `remember(fact)` / `forget(id)`, injected into every system prompt; no passwords/account numbers/health.
+  - LINE images: `doPost` stores `pending_message = "[[IMG:<messageId>]]"` for image messages (needs the LINE webhook deployment updated); `processMessage`
+    sends that straight to `rudyAgentLine_` right after the pending props are deleted (before help/menu/review handlers). Image fetched from
+    `api-data.line.me/v2/bot/message/<id>/content`, sent as `inline_data`, always Hydrogen-first. Without a caption Rudy summarises + proposes and asks; history keeps the extracted data so "ทำเลย" works next message.
+  - Briefs: `rudyBriefPush_('morning'|'evening')` at the top of `morningRoutine` / `eveningReview` (before the existing Flex). One Gemini call with real data
+    (today/overdue/next 7 days/events, or done/open/tomorrow), pushed to LINE and added to `rudy_hist` so "เลื่อนตามที่แนะนำ" works. Off switch `RUDY_BRIEF_OFF=1`. Test: `rudyBriefTest`.
