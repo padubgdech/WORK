@@ -40,6 +40,7 @@ if (a === 'authStatus') return authOut_(e, authStatus_(p), isPost);
 if (a === 'authLogout') return authOut_(e, authLogout_(p), isPost);
 if (isPost && !a) return null;
 if (typeof _dxInternal_ !== 'undefined' && _dxInternal_) return null;
+if (typeof ntfAlarmKeyOk_ === 'function' && ntfAlarmKeyOk_(p)) return null;
 if (!authEnforced_()) return null;
 if (authCheck_(p._s)) return null;
 return authOut_(e, { ok: false, auth: false, error: 'auth' }, isPost);

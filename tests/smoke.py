@@ -20,6 +20,11 @@ def gas(route):
     q=urllib.parse.parse_qs(urllib.parse.urlparse(route.request.url).query);a=q.get('action',[''])[0];cb=q.get('callback',['cb'])[0];d={"ok":True}
     if a=='getMainData':d=MAIN
     if a=='askRudy':d={"reply":"ทดสอบ"}
+    if a=='ntfCount':d={"ok":True,"unread":2}
+    if a=='ntfGet':d={"ok":True,"unread":2,"settings":{"ev":{"on":True,"lead":30,"travel":True},"task":{"on":True,"time":"16:00"},"rem":{"on":True},"trip":{"on":True,"checkin":True,"pack":True},"alarm":{"on":True},"quiet":{"on":True,"from":"22:00","to":"07:00"}},
+      "log":[{"id":"l1","k":"ev","t":"นัดทดสอบ 13:30 (อีก 30 นาที)","s":"ที่ทำงาน","ts":1797060000000,"read":False},{"id":"l2","k":"task","t":"งานครบกำหนดวันนี้ยังไม่เสร็จ 2 งาน","s":"A, B","ts":1797000000000,"read":True}],
+      "today":[{"k":"ev","hm":"09:00","t":"ประชุมทดสอบ","s":"นัด 09:30","past":True},{"k":"rem","hm":"15:00","t":"โทรหาทดสอบ","s":"ครั้งเดียว","id":"r1","past":False},{"k":"task","hm":"16:00","t":"เช็กงานครบกำหนดวันนี้","s":"","past":False},{"k":"alarm","hm":"21:00","t":"ปลุก 21:00 · ทดสอบ","s":"รอส่งเข้า iPhone","id":"a1","past":False}],
+      "tomorrow":[],"rems":[],"alarms":[{"id":"a1","d":D(-1),"hm":"05:30","label":"ไฟลท์ทดสอบ","rep":"","on":True,"sent":False},{"id":"a2","d":"","hm":"07:00","label":"ทุกเช้า","rep":"weekdays","on":False,"sent":True}],"hasKey":False}
     if a=='rudyAgent':d={"agent":1,"ok":True,"reply":"เรียบร้อยค่ะ AGENTOK","acts":[{"ok":True,"label":"เพิ่มงาน: ทดสอบ (พรุ่งนี้)"},{"ok":False,"label":"ย้ายงาน X"}],"model":"gemini-4-hydrogen","wrote":True}
     if a=='getNoteHtml':
         ids=q.get('ids',[''])[0].split(',');d={"ok":True,"noteHtml":True,"notes":{"health__fitbit":{"html":json.dumps(FB),"ts":3000}} if 'health__fitbit' in ids else {}}
@@ -102,6 +107,13 @@ with sync_playwright() as p:
                   var a=document.querySelectorAll('.rc-act').length,b=document.querySelectorAll('.rc-act.bad').length,t=(document.getElementById('rc-log')||{}).textContent||'';
                   var ok=a==2&&b==1&&t.indexOf('AGENTOK')>=0&&t.indexOf('Hydrogen')>=0&&rf==1;rcClear();return ok?'ok':'acts='+a+' bad='+b+' rf='+rf+' txt='+t.slice(-120);})()""")
                 if r!='ok':bad('%d: rudy agent chat: %s'%(W,r))
+                r=pg.evaluate("""(async()=>{var b=document.querySelector('.ntf-bell');if(!b||!b.offsetWidth)return 'no bell';var bd=document.getElementById('ntf-badge');if(bd.hidden||bd.textContent!=='2')return 'badge='+bd.textContent+' hidden='+bd.hidden;
+                  b.click();for(var k=0;k<30&&!document.querySelector('.ntf-li');k++)await new Promise(r=>setTimeout(r,100));
+                  var li=document.querySelectorAll('.ntf-li').length,un=document.querySelectorAll('.ntf-li.un').length;ntfView('today');var tl=document.querySelectorAll('.ntf-tl').length,nx=document.querySelectorAll('.ntf-tl.nx').length,ps=document.querySelectorAll('.ntf-tl.past').length;
+                  ntfView('alarm');var al=document.querySelectorAll('.ntf-al').length,off=document.querySelectorAll('.ntf-al.off').length;ntfView('set');var cards=document.querySelectorAll('.ntf-card').length,chips=document.querySelectorAll('.ntf-chips button').length;
+                  var pn=document.querySelector('.ntf-pn').getBoundingClientRect(),over=pn.right>innerWidth+1||pn.left<-1;ntfClose();
+                  return li==2&&un==1&&tl==4&&nx==1&&ps==1&&al==2&&off==1&&cards==6&&chips>=9&&!over?'ok':JSON.stringify({li,un,tl,nx,ps,al,off,cards,chips,over});})()""")
+                if r!='ok':bad('%d: notifications: %s'%(W,r))
                 r=pg.evaluate("""(()=>{var d=tpLoad(),sp=[];for(var k=0;k<7;k++)sp.push({id:'p'+k,name:k==3?'ดูพระอาทิตย์ตก':'ที่ '+k,date:'2027-01-01',time:k==6?'':('1'+k+':00'),lat:7,lng:100});
                   d.trips=[{id:'tt1',name:'T',start:'2027-01-01',end:'2027-01-02',stops:[{id:'s1',name:'A',date:'2027-01-01',days:1,lat:7,lng:100,spots:sp}],exp:[],pack:[],book:[]}];d.cur='tt1';tpStore(d,true);
                   var b=document.querySelector('.tab[data-tab=trip]');goTab('trip',b);var n=document.querySelectorAll('.tp-st .tp-stl-r').length,hl=document.querySelectorAll('.tp-stl-r.hl').length;

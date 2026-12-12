@@ -12,6 +12,8 @@ if (a === 'setupPinned') return jsonpResponse(e, setupPinnedProperty());
 if (a === 'getPinned') { var pl = pinnedList_(); return jsonpResponse(e, { pinned: pl, subtasks: subtasksBatch_(pl.map(function (x) { return x.id; })) }); }
 if (a === 'setPinned') return jsonpResponse(e, setPinned_(p.id, String(p.pinned) === 'true'));
 if (a === 'dropTaskDate') return jsonpResponse(e, dropTaskDate_(p.id));
+if (a === 'ntfAlarms') { var al = ntfAlarmsForShortcut_(); return ContentService.createTextOutput(JSON.stringify(al)).setMimeType(ContentService.MimeType.JSON); }
+if (a && /^ntf/.test(a)) { var nr = ntfApi_(p); if (nr) return jsonpResponse(e, nr); }
 if (a === 'rudyAgent') { _dxSess_ = p._s || ''; return jsonpResponse(e, rudyAgentWeb_(p)); }
 if (a === 'addAllDayEvent') return jsonpResponse(e, addAllDayEvent_(p));
 if (a === 'getRangeEvents') return jsonpResponse(e, getRangeEvents_(p));

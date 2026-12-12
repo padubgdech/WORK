@@ -9,6 +9,7 @@
 // สรุปเช้า/เย็น: rudyBriefPush_('morning'|'evening') เรียกต้น morningRoutine / eveningReview · ปิดได้ด้วย RUDY_BRIEF_OFF = 1
 
 var RUDY_MAX_STEPS_ = 5;
+var RUDY_SC_LINK_ = 'https://padubgdech.github.io/WORK/sc.html';
 var _rudyActs_ = [];
 var _rudySeen_ = {};
 
@@ -64,6 +65,15 @@ if (!a.length) return '(ยังไม่มี)';
 return a.map(function (m) { return '[#' + m.id + '] ' + m.t; }).join('\n');
 }
 
+function rudyNtfText_() {
+try {
+var r = ntfGet_('ntf_rem', []).map(function (x) { return '[rem ' + x.id + '] ' + x.d + ' ' + x.hm + ' ' + x.t + (x.rep ? ' (' + x.rep + ')' : ''); });
+var a = ntfGet_('ntf_alarm', []).filter(function (x) { return x.on; }).map(function (x) { return '[alarm ' + x.id + '] ' + (x.d || x.rep) + ' ' + x.hm + ' ' + x.label; });
+var all = r.concat(a);
+return all.length ? all.slice(-20).join(' · ') : '(ไม่มี)';
+} catch (e) { return '(อ่านไม่ได้)'; }
+}
+
 function rudyComplex_(msg) {
 var s = String(msg);
 if (s.length > 50 || /\n/.test(s)) return true;
@@ -113,7 +123,9 @@ return 'คุณคือ Rudy ผู้ช่วยส่วนตัว (ผ�
 + '- ตอบสั้น อ่านง่ายบนมือถือ เป็นข้อความธรรมดา (ไม่ใช้ตาราง ไม่ใช้หัวข้อ #) ใช้ขีด - เป็นรายการได้ ไม่ต้องทวนรายการที่ทำไปแล้วซ้ำยาวๆ ระบบจะแสดงรายการที่ทำให้เอง\n'
 + '- ความจำระยะยาว: ถ้าคุณเดชบอกให้จำ หรือเล่าข้อมูลที่ใช้ได้นาน (ชื่อ/เบอร์ของคนหรือร้าน ซัพพลายเออร์ forwarder ข้อตกลง วิธีทำงานที่ชอบ) ให้เรียก remember เป็นประโยคสั้นที่อ่านเข้าใจได้เอง · บอกให้ลืม → forget · ถามว่าจำอะไรไว้ → ตอบจากรายการด้านล่าง · ห้ามจำรหัสผ่าน เลขบัญชี เลขบัตร หรือเรื่องสุขภาพ\n'
 + '- ถ้ามีรูปแนบ: บอกสั้นๆ ว่าเป็นรูปอะไร ดึงข้อมูลสำคัญออกมา (ชื่อ/บริษัท วันที่ ยอดเงิน เลขที่เอกสาร กำหนดส่ง/จ่าย) ถ้ามีข้อความสั่งมาด้วยให้ทำตามนั้นเลย ถ้าไม่มี ให้เสนอว่าจะทำอะไรได้ (เช่น เพิ่มงานจ่ายเงินพร้อมวันครบกำหนด ลงนัด จำข้อมูลติดต่อ) แล้วถามว่าให้ทำเลยไหม ใส่ข้อมูลที่อ่านได้ไว้ในคำตอบด้วย เพื่อให้ทำต่อได้เมื่อคุณเดชตอบ\n'
++ '- เตือน: "เตือน…/อย่าลืม…ตอน…" → set_reminder · "เตือนอีก 10 นาที/1 ชม." หลังข้อความแจ้งเตือน → set_reminder เรื่องเดิมเวลาใหม่ · "ปลุก…" → set_alarm · ถ้า set_alarm ตอบ sendNow:true ให้บอกว่าแตะลิงก์ ' + RUDY_SC_LINK_ + ' เพื่อส่งเข้า iPhone ตอนนี้ (ไม่งั้นจะส่งเองรอบ 21:00)\n'
 + '- ช่องทาง: ' + (src === 'line' ? 'LINE' : 'แชตในเว็บแดชบอร์ด') + '\n\n'
++ 'เตือนที่ตั้งไว้: ' + rudyNtfText_() + '\n\n'
 + 'ความจำระยะยาว (id ใช้กับ forget):\n' + rudyMemText_() + '\n\n'
 + 'ข้อมูลตอนนี้ (id ใช้กับเครื่องมือได้เลย):\n' + JSON.stringify(snap);
 }
@@ -141,6 +153,10 @@ endDate: D('วันสุดท้าย สำหรับนัดทั้�
 { name: 'search_my_data', description: 'ค้นข้อความในข้อมูลแดชบอร์ด: โน้ตทุกหน้า โน้ตของงาน บันทึกประจำวัน ทริป ออกกำลังกาย สุขภาพ คืน key + ข้อความรอบคำที่เจอ', parameters: { type: 'OBJECT', properties: { query: S('คำค้น (คั่นหลายคำด้วยช่องว่าง)') }, required: ['query'] } },
 { name: 'remember', description: 'จำข้อมูลระยะยาวของคุณเดชไว้ใช้ครั้งต่อไป', parameters: { type: 'OBJECT', properties: { fact: S('ข้อความสั้นที่อ่านเข้าใจได้เอง เช่น "forwarder จีนหลักคือ GCL ติดต่อคุณเอ 08x-xxx"') }, required: ['fact'] } },
 { name: 'forget', description: 'ลบความจำระยะยาวตาม id', parameters: { type: 'OBJECT', properties: { id: S('id ของความจำ (ตัวเลขหลัง #)') }, required: ['id'] } },
+{ name: 'set_reminder', description: 'ตั้งเตือนความจำ (ส่งทาง LINE + กระดิ่งตามเวลา)', parameters: { type: 'OBJECT', properties: { text: S('เรื่องที่จะเตือน'), date: D('วันที่เตือน'), time: S('HH:MM'), repeat: { type: 'STRING', enum: ['', 'daily', 'weekdays', 'weekly', 'monthly'], description: 'ทำซ้ำ (ว่าง = ครั้งเดียว)' }, note: S('รายละเอียด') }, required: ['text', 'date', 'time'] } },
+{ name: 'cancel_reminder', description: 'ยกเลิกเตือนที่ตั้งไว้ตาม id', parameters: { type: 'OBJECT', properties: { id: S('id') }, required: ['id'] } },
+{ name: 'set_alarm', description: 'ตั้งนาฬิกาปลุกบน iPhone (ผ่านคำสั่งลัด Rudy Alarms)', parameters: { type: 'OBJECT', properties: { date: D('วันที่ปลุก (ไม่ใส่ = ครั้งถัดไปของเวลานั้น)'), time: S('HH:MM'), label: S('ชื่อการปลุก'), repeat: { type: 'STRING', enum: ['', 'daily', 'weekdays'], description: 'ทำซ้ำ' } }, required: ['time'] } },
+{ name: 'cancel_alarm', description: 'ลบนาฬิกาปลุกตาม id', parameters: { type: 'OBJECT', properties: { id: S('id') }, required: ['id'] } },
 { name: 'read_my_data', description: 'อ่านข้อมูลแดชบอร์ดตาม key เช่น trip__all (ทริป), journal__all (บันทึกประจำวัน), workout__all (ออกกำลังกาย), health__checkup, health__eye, health__body, nx__idx (สารบัญโน้ต), nx_<id> (โน้ตหนึ่งหน้า) หรือ id งาน (โน้ตของงาน)', parameters: { type: 'OBJECT', properties: { key: S('key'), offset: { type: 'INTEGER', description: 'อ่านต่อจากตัวอักษรที่ (ค่าเริ่ม 0)' } }, required: ['key'] } }
 ] }];
 }
@@ -239,6 +255,19 @@ rudyMemSave_(mem2);
 rudyAct_('ลืมแล้ว: ' + hit.t, true);
 return { ok: true };
 }
+if (name === 'set_reminder') {
+var rr = ntfRemAdd_(a.text, a.date, a.time, a.repeat || '', a.note || '');
+rudyAct_('ตั้งเตือน: ' + a.text + ' (' + (a.date ? rudyFmt_(a.date) : '') + ' ' + a.time + (a.repeat ? ' · ' + ntfRepTh_(a.repeat) : '') + ')', rr.ok);
+return rr;
+}
+if (name === 'cancel_reminder') { var cr = ntfRemDel_(a.id); rudyAct_('ยกเลิกเตือน #' + a.id, cr.ok); return cr; }
+if (name === 'set_alarm') {
+var ar = ntfAlarmAdd_(a.date || '', a.time, a.label || 'Rudy', a.repeat || '');
+if (ar.ok) { rudyAct_('ตั้งปลุก ' + ar.alarm.hm + (ar.alarm.d ? ' ' + rudyFmt_(ar.alarm.d) : ' ' + ntfRepTh_(ar.alarm.rep)) + ' · ' + ar.alarm.label + (ar.sendNow ? ' (กดส่งเข้า iPhone)' : ''), true); ar.link = RUDY_SC_LINK_; }
+else rudyAct_('ตั้งปลุกไม่สำเร็จ', false);
+return ar;
+}
+if (name === 'cancel_alarm') { var ca = ntfAlarmDel_(a.id); rudyAct_('ลบปลุก #' + a.id, ca.ok); return ca; }
 if (name === 'search_my_data') return rudySearch_(a.query || '');
 if (name === 'read_my_data') return rudyRead_(a.key || '', a.offset || 0);
 return { ok: false, error: 'unknown tool' };

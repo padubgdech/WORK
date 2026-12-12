@@ -2166,6 +2166,43 @@ body.pg-training .avatar{background:#1f1012;color:#e8c9cb;border-color:#3a1f1f}
 .wf-foot{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid #f1eff6}.wf-foot span{font-size:12px;color:#8a879a;margin-right:auto}@media(max-width:420px){.wf-foot{gap:4px}.wf-foot button{font-size:11.5px;padding:6px 8px}}.wf-foot button{border:1px solid #ecebf2;background:#fff;border-radius:999px;padding:7px 10px;white-space:nowrap;font:inherit;font-size:12.5px;cursor:pointer;display:inline-flex;align-items:center;gap:5px}.wf-foot .sv{background:#17151f;color:#fff;border-color:#17151f;font-weight:700}
 .wf-num{width:56px;min-width:0;flex:1 1 56px;border:0;background:transparent;font:inherit;font-size:30px;font-weight:800;text-align:center;letter-spacing:-1px;color:#17151f;padding:4px 0;border-radius:10px;-moz-appearance:textfield;appearance:textfield}.wf-num::-webkit-outer-spin-button,.wf-num::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}.wf-num:focus{outline:2px solid #ff2d3a;background:#fff4f5}.wf-num::placeholder{color:#17151f}
 .wf-row{gap:4px;width:100%;justify-content:center;padding:0 4px;box-sizing:border-box}.wf-row button{width:40px;height:44px;flex:none}@media(max-width:400px){.wf-row button{width:36px;height:42px}.wf-num{font-size:26px!important}}
+/* ===== แจ้งเตือน (12 ธ.ค. แบบ B ไทม์ไลน์ + C ปลุก) ntf* ===== */
+.ntf-bell{position:relative;width:34px;height:34px;border-radius:50%;border:.5px solid var(--border);background:#f0eeea;color:#333;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;flex:none}
+.ntf-bell em{position:absolute;top:-4px;right:-5px;min-width:18px;height:18px;border-radius:9px;background:#e0475b;color:#fff;font:700 10.5px/18px inherit;font-family:inherit;font-style:normal;text-align:center;padding:0 4px;border:2px solid #fff;box-sizing:border-box}
+.ntf-bell em[hidden]{display:none}
+.ntf-ov{position:fixed;inset:0;z-index:900;background:rgba(20,18,30,.28);display:flex;justify-content:flex-end;align-items:flex-start}
+.ntf-pn{width:420px;max-width:100%;max-height:calc(100vh - 70px);margin:58px 16px 0 0;background:#fff;border-radius:20px;box-shadow:0 18px 50px rgba(23,21,31,.22);display:flex;flex-direction:column;overflow:hidden}
+@media(max-width:760px){.ntf-ov{align-items:flex-end}.ntf-pn{width:100%;margin:0;border-radius:22px 22px 0 0;max-height:88vh;padding-bottom:env(safe-area-inset-bottom)}}
+.ntf-h{display:flex;align-items:center;gap:6px;padding:14px 14px 8px 18px}.ntf-h b{font-size:17px;flex:1}
+.ntf-ib{width:34px;height:34px;border-radius:50%;border:0;background:#f3f1f8;color:#333;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}.ntf-ib.on{background:#17151f;color:#fff}
+.ntf-tabs{display:flex;gap:4px;background:#f3f1f8;border-radius:12px;padding:4px;margin:0 16px 6px}
+.ntf-tabs button{flex:1;border:0;background:none;font:700 12.5px inherit;font-family:inherit;padding:8px 0;border-radius:9px;color:#6d6984;cursor:pointer}.ntf-tabs button.on{background:#fff;color:#17151f;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.ntf-b{overflow:auto;padding:6px 16px 12px;flex:1;-webkit-overflow-scrolling:touch}
+.ntf-tl{display:grid;grid-template-columns:44px 22px 1fr;min-height:42px}
+.ntf-tl .tm{font-size:12px;font-weight:700;color:#17151f;padding-top:9px}.ntf-tl.past .tm,.ntf-tl.past .tx b{color:#b5b2c2}.ntf-tl.past .tx b{text-decoration:line-through}
+.ntf-tl .ln{position:relative}.ntf-tl .ln:before{content:'';position:absolute;left:10px;top:0;bottom:0;width:2px;background:#ece9f4}.ntf-tl:first-child .ln:before{top:14px}.ntf-tl:last-child .ln:before{bottom:calc(100% - 14px)}
+.ntf-tl .ln i{position:absolute;left:4px;top:10px;width:14px;height:14px;border-radius:50%;background:#fff;border:2.5px solid var(--c);box-sizing:border-box}.ntf-tl.past .ln i{background:var(--c)}.ntf-tl.nx .ln i{background:var(--c);box-shadow:0 0 0 4px var(--bg)}
+.ntf-tl .tx{border-radius:12px;padding:7px 10px;margin-bottom:4px;display:flex;gap:8px;align-items:flex-start}.ntf-tl.nx .tx{background:var(--bg)}
+.ntf-tl .tx div{flex:1;min-width:0}.ntf-tl .tx b{font-size:13.5px;display:block;line-height:1.35;word-break:break-word}.ntf-tl .tx small{font-size:11.5px;color:#8a879a;display:block;margin-top:1px}
+.ntf-x{border:0;background:none;color:#b5b2c2;cursor:pointer;font-size:15px;padding:2px 4px;line-height:1}
+.ntf-empty{text-align:center;color:#8a879a;font-size:13px;padding:22px 8px}
+.ntf-add{border-top:1px solid #f0eef6;padding:10px 16px 12px;display:flex;flex-direction:column;gap:7px}
+.ntf-add .r{display:flex;gap:6px}.ntf-add input,.ntf-add select{font:500 13px inherit;font-family:inherit;border:1px solid #e3e1ea;border-radius:10px;padding:8px 9px;min-width:0;background:#fff;color:#17151f}
+.ntf-add input[type=text]{flex:1}.ntf-add .go{border:0;background:#6A2BF0;color:#fff;font:700 13px inherit;font-family:inherit;border-radius:10px;padding:8px 14px;cursor:pointer;white-space:nowrap}
+.ntf-li{display:flex;gap:11px;padding:10px 6px;border-bottom:1px solid #f5f3fa;align-items:flex-start}.ntf-li.un{background:#faf8ff;border-radius:12px}
+.ntf-li .tx{flex:1;min-width:0}.ntf-li b{font-size:13.5px;display:block;line-height:1.35}.ntf-li small{font-size:12px;color:#8a879a;display:block}.ntf-li .when{font-size:11px;color:#9a97a8;white-space:nowrap}
+.ntf-ic{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:none;background:var(--bg);color:var(--c)}
+.ntf-al{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid #f3f1f8}.ntf-al .tx{flex:1;min-width:0}.ntf-al .tx b{font-size:28px;font-weight:600;letter-spacing:-.02em;display:block;line-height:1.1}.ntf-al .tx small{font-size:12px;color:#8a879a}
+.ntf-al.off .tx b{color:#b5b2c2}
+.ntf-tg{width:42px;height:25px;border-radius:13px;border:0;background:#d9d6e3;position:relative;flex:none;cursor:pointer;padding:0}.ntf-tg:after{content:'';position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:left .15s}.ntf-tg.on{background:#34c759}.ntf-tg.on:after{left:20px}
+.ntf-ok{margin-top:10px;background:#ecf9f1;border-radius:14px;padding:10px 12px;font-size:12.5px;color:#1f7a45;line-height:1.5}
+.ntf-hint{margin-top:8px;background:#f6f5fa;border-radius:14px;padding:10px 12px;font-size:12.5px;color:#5b5770;line-height:1.6}
+.ntf-hint ol{margin:4px 0 0 18px;padding:0}.ntf-hint code{font-size:11px;word-break:break-all;background:#fff;border-radius:6px;padding:2px 5px;display:inline-block;margin-top:4px}
+.ntf-btn{border:0;background:#17151f;color:#fff;font:700 12.5px inherit;font-family:inherit;border-radius:10px;padding:8px 12px;cursor:pointer}
+.ntf-card{border:1px solid #ecebf2;border-radius:16px;padding:10px 12px;margin-bottom:8px}
+.ntf-card .hd{display:flex;gap:9px;align-items:center}.ntf-card .hd b{font-size:13.5px;flex:1}
+.ntf-chips{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}.ntf-chips button{border:0;font:600 11.5px inherit;font-family:inherit;border-radius:999px;padding:5px 10px;background:#f3f1f8;color:#5b5770;cursor:pointer}.ntf-chips button.on{background:#17151f;color:#fff}
+.ntf-q{display:flex;gap:6px;align-items:center;margin-top:8px;font-size:12.5px;color:#5b5770}.ntf-q select{font:600 12.5px inherit;font-family:inherit;border:1px solid #e3e1ea;border-radius:8px;padding:5px 6px}
 </style>
 </head>
 <body>
@@ -2247,6 +2284,7 @@ body.pg-training .avatar{background:#1f1012;color:#e8c9cb;border-color:#3a1f1f}
   </div>
   <div class="topbar-r">
     <button type="button" class="tabset-btn" onclick="tabsDlg()" aria-label="ตั้งค่าแถบเมนู" title="ตั้งค่าแถบเมนู"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg></button>
+    <button type="button" class="ntf-bell" onclick="ntfOpen()" aria-label="การแจ้งเตือน" title="การแจ้งเตือน"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><em id="ntf-badge" hidden></em></button>
     <button type="button" class="rc-hdr" onclick="rcOpen()" aria-label="คุยกับ Rudy" title="คุยกับ Rudy">R</button>
     <button class="btn-add" onclick="openAdd()">+ เพิ่มงาน</button>
     <div class="avatar">👤</div>
@@ -9121,6 +9159,113 @@ function rcSend(){
   if(!mode){rcAgent(text);return;} // พิมพ์อิสระ → Rudy agent (เรียกเครื่องมือเองได้) · เลือกชิปงาน/นัด = การ์ดยืนยันแบบเดิม
   rcLegacy(text,mode);
 }
+// ===== แจ้งเตือน (12 ธ.ค. แบบ B ไทม์ไลน์ + C ปลุก/รวมข้อความ) — GAS rudy-notify.gs · docs/notify.md =====
+var NTF_T={ev:['#2f7de1','#e3effd','<rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>'],
+ task:['#e0475b','#fde8eb','<rect x="4.5" y="4.5" width="15" height="15" rx="3.5"/><path d="m8.5 12 2.5 2.5 4.5-5"/>'],
+ rem:['#6A2BF0','#efe9ff','<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'],
+ trip:['#e0902a','#fdf0de','<path d="M10.5 13.5 4 11l1.5-1.5 7 .5 4-4.5c.8-.8 2.2-.8 2.5-.5s.3 1.7-.5 2.5L14 11.5l.5 7L13 20l-2.5-6.5z"/>'],
+ alarm:['#0e8f8f','#ddf4f3','<circle cx="12" cy="13" r="7"/><path d="M12 9.5V13l2.3 1.6M4.5 5.5 7 3.5M19.5 5.5 17 3.5"/>']};
+var NTF_REP={'':'ครั้งเดียว',daily:'ทุกวัน',weekdays:'จันทร์–ศุกร์',weekly:'ทุกสัปดาห์',monthly:'ทุกเดือน'};
+var _ntf={d:null,view:'today',busy:false};
+function ntfSvg(p,s){return '<svg width="'+(s||16)+'" height="'+(s||16)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';}
+function ntfIc(k){var t=NTF_T[k]||NTF_T.rem;return '<span class="ntf-ic" style="--c:'+t[0]+';--bg:'+t[1]+'">'+ntfSvg(t[2],16)+'</span>';}
+function ntfBadge(n){n=+n||0;_ntf.unread=n;var e=document.getElementById('ntf-badge');if(!e)return;e.hidden=!n;e.textContent=n>9?'9+':n;}
+function ntfPoll(){api({action:'ntfCount'},function(r){if(r&&r.ok)ntfBadge(r.unread);});}
+function ntfLoad(cb){api({action:'ntfGet'},function(r){if(r&&r.ok){_ntf.d=r;ntfBadge(r.unread);}if(cb)cb(r);});}
+function ntfOpen(v){
+  var ov=document.getElementById('ntf-ov');
+  if(!ov){ov=document.createElement('div');ov.id='ntf-ov';ov.className='ntf-ov';ov.onclick=function(e){if(e.target===ov)ntfClose();};document.body.appendChild(ov);}
+  _ntf.view=v||(_ntf.unread?'log':'today');ntfRender();
+  ntfLoad(function(r){if(!r||!r.ok){var b=document.getElementById('ntf-b');if(b&&!_ntf.d)b.innerHTML='<div class="ntf-empty">โหลดการแจ้งเตือนไม่ได้ ลองใหม่อีกครั้ง</div>';return;}ntfRender();if(_ntf.view==='log')ntfMarkRead();});
+}
+function ntfClose(){var ov=document.getElementById('ntf-ov');if(ov)ov.remove();}
+function ntfView(v){_ntf.view=v;ntfRender();if(v==='log')ntfMarkRead();}
+function ntfMarkRead(){var d=_ntf.d;if(!d||!d.unread)return;api({action:'ntfRead'},function(){});d.unread=0;ntfBadge(0);}
+function ntfRender(){
+  var ov=document.getElementById('ntf-ov');if(!ov)return;var d=_ntf.d,v=_ntf.view;
+  var tab=function(k,t){return '<button type="button" class="'+(v===k?'on':'')+'" onclick="ntfView(\''+k+'\')">'+t+'</button>';};
+  var h='<div class="ntf-pn" role="dialog" aria-label="การแจ้งเตือน"><div class="ntf-h"><b>'+({alarm:'นาฬิกาปลุก',set:'ตั้งค่าการแจ้งเตือน'}[v]||'การแจ้งเตือน')+'</b>'
+    +'<button type="button" class="ntf-ib'+(v==='alarm'?' on':'')+'" onclick="ntfView(\'alarm\')" aria-label="นาฬิกาปลุก" title="นาฬิกาปลุก">'+ntfSvg(NTF_T.alarm[2],17)+'</button>'
+    +'<button type="button" class="ntf-ib'+(v==='set'?' on':'')+'" onclick="ntfView(\'set\')" aria-label="ตั้งค่า" title="ตั้งค่า">'+ntfSvg('<circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/>',17)+'</button>'
+    +'<button type="button" class="ntf-ib" onclick="ntfClose()" aria-label="ปิด">✕</button></div>';
+  if(v==='today'||v==='tomorrow'||v==='log')h+='<div class="ntf-tabs">'+tab('today','วันนี้')+tab('tomorrow','พรุ่งนี้')+tab('log','ประวัติ'+(d&&d.unread?' ('+d.unread+')':''))+'</div>';
+  h+='<div class="ntf-b" id="ntf-b">'+(!d?'<div class="ntf-empty">กำลังโหลด…</div>':v==='log'?ntfLogHtml(d):v==='alarm'?ntfAlarmHtml(d):v==='set'?ntfSetHtml(d):ntfTlHtml(v==='today'?d.today:d.tomorrow,v==='today'))+'</div>';
+  if(d&&(v==='today'||v==='tomorrow'))h+=ntfAddHtml(v==='today'?TODAY_STR:addDays(TODAY_STR,1));
+  ov.innerHTML=h+'</div>';
+}
+function ntfTlHtml(L,isToday){
+  L=L||[];if(!L.length)return '<div class="ntf-empty">'+(isToday?'วันนี้':'พรุ่งนี้')+'ยังไม่มีอะไรต้องเตือน</div>';
+  var nx=-1;if(isToday)L.some(function(x,i){if(!x.past){nx=i;return true;}return false;});
+  return L.map(function(x,i){var t=NTF_T[x.k]||NTF_T.rem,del=x.id&&(x.k==='rem'||x.k==='alarm');
+    return '<div class="ntf-tl'+(x.past&&isToday?' past':'')+(i===nx?' nx':'')+'" style="--c:'+t[0]+';--bg:'+t[1]+'"><span class="tm">'+escH(x.hm)+'</span><span class="ln"><i></i></span><div class="tx"><div><b>'+escH(x.t)+'</b>'+(x.s?'<small>'+escH(x.s)+'</small>':'')+'</div>'
+      +(del?'<button type="button" class="ntf-x" data-k="'+x.k+'" data-id="'+escH(x.id)+'" onclick="ntfDel(this.dataset.k,this.dataset.id)" aria-label="ลบ">✕</button>':'')+'</div></div>';}).join('');
+}
+function ntfAddHtml(ds){
+  return '<form class="ntf-add" onsubmit="ntfAddRem();return false"><div class="r"><input type="text" id="ntf-t" placeholder="ตั้งเตือน เช่น โทรหา GCL" maxlength="120" aria-label="เรื่องที่จะเตือน"><button class="go" type="submit">ตั้งเตือน</button></div>'
+    +'<div class="r"><input type="date" id="ntf-d" value="'+ds+'" aria-label="วันที่"><input type="time" id="ntf-hm" value="'+ntfNextHm()+'" aria-label="เวลา"><select id="ntf-rep" aria-label="ทำซ้ำ">'+Object.keys(NTF_REP).map(function(k){return '<option value="'+k+'">'+NTF_REP[k]+'</option>';}).join('')+'</select></div></form>';
+}
+function ntfNextHm(){var n=new Date(Date.now()+3600000);return String(n.getHours()).padStart(2,'0')+':00';}
+function ntfAddRem(){
+  var t=(document.getElementById('ntf-t').value||'').trim(),ds=document.getElementById('ntf-d').value,hm=document.getElementById('ntf-hm').value,rep=document.getElementById('ntf-rep').value;
+  if(!t){document.getElementById('ntf-t').focus();return;}if(!ds||!hm)return;
+  api({action:'ntfRem',t:encodeURIComponent(t),d:ds,hm:hm,rep:rep},function(r){if(!r||!r.ok){showToast('⚠️ ตั้งเตือนไม่สำเร็จ');return;}showToast('⏰ ตั้งเตือนแล้ว '+hm);ntfLoad(ntfRender);});
+}
+function ntfDel(k,id){
+  api(k==='alarm'?{action:'ntfAlarm',op:'del',id:id}:{action:'ntfRem',op:'del',id:id},function(r){if(!r||!r.ok){showToast('⚠️ ลบไม่สำเร็จ');return;}ntfLoad(ntfRender);});
+}
+function ntfAgo(ts){var m=Math.round((Date.now()-ts)/60000);if(m<1)return 'เมื่อกี้';if(m<60)return m+' นาที';var h=Math.round(m/60);if(h<24)return h+' ชม.';return Math.round(h/24)+' วัน';}
+function ntfLogHtml(d){
+  var L=d.log||[];if(!L.length)return '<div class="ntf-empty">ยังไม่มีการแจ้งเตือน</div>';
+  return L.map(function(x){return '<div class="ntf-li'+(x.read?'':' un')+'">'+ntfIc(x.k)+'<div class="tx"><b>'+escH(x.t)+'</b>'+(x.s?'<small>'+escH(x.s)+'</small>':'')+'</div><span class="when">'+ntfAgo(x.ts)+'</span></div>';}).join('');
+}
+function ntfAlarmHtml(d){
+  var A=(d.alarms||[]).slice().sort(function(a,b){return ((a.d||'0')+a.hm)<((b.d||'0')+b.hm)?-1:1;});
+  var h=A.length?A.map(function(a){return '<div class="ntf-al'+(a.on?'':' off')+'"><div class="tx"><b>'+escH(a.hm)+'</b><small>'+escH(a.d?rcFmtDate(a.d):NTF_REP[a.rep]||'')+' · '+escH(a.label)+(a.on?(a.sent?' · ส่งเข้า iPhone แล้ว':' · รอส่งเข้า iPhone'):'')+'</small></div>'
+      +'<button type="button" class="ntf-tg'+(a.on?' on':'')+'" role="switch" aria-checked="'+!!a.on+'" aria-label="เปิดปิด '+escH(a.hm)+'" data-id="'+escH(a.id)+'" onclick="ntfAlarmOn(this.dataset.id,'+!a.on+')"></button><button type="button" class="ntf-x" data-id="'+escH(a.id)+'" onclick="ntfDel(\'alarm\',this.dataset.id)" aria-label="ลบ">✕</button></div>';}).join('')
+    :'<div class="ntf-empty">ยังไม่มีการปลุก</div>';
+  h+='<form class="ntf-add" style="border:0;padding:12px 0 0" onsubmit="ntfAddAlarm();return false"><div class="r"><input type="time" id="ntf-ahm" value="06:00" aria-label="เวลาปลุก"><input type="date" id="ntf-ad" value="'+addDays(TODAY_STR,1)+'" aria-label="วันที่"><select id="ntf-arep" aria-label="ทำซ้ำ"><option value="">ครั้งเดียว</option><option value="daily">ทุกวัน</option><option value="weekdays">จันทร์–ศุกร์</option></select></div>'
+    +'<div class="r"><input type="text" id="ntf-al" placeholder="ชื่อ เช่น ไฟลท์หาดใหญ่" maxlength="60" aria-label="ชื่อการปลุก"><button class="go" type="submit">ตั้งปลุก</button></div></form>';
+  h+='<div class="ntf-hint">พิมพ์บอก Rudy ได้ เช่น “ปลุกตี 5 ครึ่งวันศุกร์” · ปลุกจะถูกส่งเข้าแอปนาฬิกาของ iPhone ผ่านคำสั่งลัด <b>Rudy Alarms</b> (รันเองทุกคืน 21:00 หรือกด <a href="sc.html" target="_blank" rel="noopener">ส่งเข้า iPhone ตอนนี้</a>)</div>';
+  h+='<div class="ntf-hint" id="ntf-sc"><b>ตั้งค่าคำสั่งลัดครั้งแรก</b><br>ต้องใช้ลิงก์ส่วนตัวของคุณ (มีรหัสลับ อย่าแชร์ต่อ)<br><button type="button" class="ntf-btn" style="margin-top:6px" onclick="ntfShortcut()">แสดงลิงก์ + วิธีตั้งค่า</button></div>';
+  return h;
+}
+function ntfAddAlarm(){
+  var hm=document.getElementById('ntf-ahm').value,ds=document.getElementById('ntf-ad').value,rep=document.getElementById('ntf-arep').value,lb=(document.getElementById('ntf-al').value||'').trim()||'Rudy';
+  if(!hm)return;
+  api({action:'ntfAlarm',hm:hm,d:rep?'':ds,rep:rep,label:encodeURIComponent(lb)},function(r){if(!r||!r.ok){showToast('⚠️ ตั้งปลุกไม่สำเร็จ');return;}showToast(r.sendNow?'⏰ ตั้งปลุกแล้ว — กด “ส่งเข้า iPhone ตอนนี้”':'⏰ ตั้งปลุกแล้ว จะส่งเข้า iPhone รอบ 21:00');ntfLoad(ntfRender);});
+}
+function ntfAlarmOn(id,on){api({action:'ntfAlarm',op:'on',id:id,on:String(on)},function(r){if(!r||!r.ok){showToast('⚠️ บันทึกไม่สำเร็จ');return;}ntfLoad(ntfRender);});}
+function ntfShortcut(){
+  var box=document.getElementById('ntf-sc');if(box)box.innerHTML='กำลังสร้างลิงก์…';
+  api({action:'ntfShortcut'},function(r){var b=document.getElementById('ntf-sc');if(!b)return;if(!r||!r.ok||!r.k){b.innerHTML='สร้างลิงก์ไม่ได้ ลองใหม่อีกครั้ง';return;}
+    var url=GAS+'?action=ntfAlarms&k='+r.k;
+    b.innerHTML='<b>ตั้งคำสั่งลัด “Rudy Alarms” บน iPhone</b><ol><li>แอปคำสั่งลัด → + คำสั่งลัดใหม่ ชื่อ <b>Rudy Alarms</b></li><li><b>รับเนื้อหาของ URL</b> = ลิงก์ด้านล่าง</li><li><b>รับค่าพจนานุกรม</b> คีย์ <b>alarms</b></li><li><b>ทำซ้ำกับแต่ละรายการ</b> → รับค่า <b>time</b> และ <b>label</b> → <b>สร้างการปลุก</b> (เวลา = time, ป้าย = label)</li><li>แท็บอัตโนมัติ → เวลาของวัน 21:00 ทุกวัน → เรียกใช้ Rudy Alarms → <b>เรียกใช้ทันที</b></li></ol>'
+      +'<code id="ntf-url">'+escH(url)+'</code><br><button type="button" class="ntf-btn" style="margin-top:6px" onclick="ntfCopyUrl()">คัดลอกลิงก์</button>';
+  });
+}
+function ntfCopyUrl(){var e=document.getElementById('ntf-url');if(!e)return;var t=e.textContent;try{navigator.clipboard.writeText(t).then(function(){showToast('คัดลอกแล้ว');},function(){prompt('คัดลอกลิงก์นี้',t);});}catch(x){prompt('คัดลอกลิงก์นี้',t);}}
+function ntfSetHtml(d){
+  var s=d.settings||{},tg=function(path,on){return '<button type="button" class="ntf-tg'+(on?' on':'')+'" role="switch" aria-checked="'+!!on+'" data-p="'+path+'" data-v="'+!on+'" onclick="ntfSetV(this.dataset.p,this.dataset.v===\'true\')"></button>';};
+  var ch=function(path,cur,opts){return '<div class="ntf-chips">'+opts.map(function(o){var on=String(cur)===String(o[0]);return '<button type="button" class="'+(on?'on':'')+'" data-p="'+path+'" data-v="'+o[0]+'" onclick="ntfSetV(this.dataset.p,'+(typeof o[0]==='number'?'+this.dataset.v':'this.dataset.v')+')">'+o[1]+'</button>';}).join('')+'</div>';};
+  var bl=function(path,cur,lbl){return '<button type="button" class="'+(cur?'on':'')+'" data-p="'+path+'" data-v="'+!cur+'" onclick="ntfSetV(this.dataset.p,this.dataset.v===\'true\')">'+lbl+'</button>';};
+  var card=function(k,t,on,body){return '<div class="ntf-card"><div class="hd">'+ntfIc(k)+'<b>'+t+'</b>'+tg(k+'.on',on)+'</div>'+(on?body||'':'')+'</div>';};
+  var hrs=[];for(var x=0;x<24;x++)hrs.push(String(x).padStart(2,'0')+':00');
+  var sel=function(path,cur){return '<select data-p="'+path+'" onchange="ntfSetV(this.dataset.p,this.value)" aria-label="เวลา">'+hrs.map(function(hh){return '<option'+(hh===cur?' selected':'')+'>'+hh+'</option>';}).join('')+'</select>';};
+  return '<div style="font-size:12.5px;color:#8a879a;margin:0 0 10px">ส่งทาง LINE (รวมเป็นข้อความเดียว) + กระดิ่งนี้</div>'
+    +card('ev','นัดใกล้ถึง',s.ev&&s.ev.on,ch('ev.lead',s.ev&&s.ev.lead,[[10,'10 นาที'],[30,'30 นาที'],[60,'1 ชม.']]).replace('</div>',bl('ev.travel',s.ev&&s.ev.travel,'+30 นาทีถ้ามีสถานที่')+'</div>'))
+    +card('task','งานครบกำหนดวันนี้ยังไม่เสร็จ',s.task&&s.task.on,ch('task.time',s.task&&s.task.time,[['09:00','09:00'],['12:00','12:00'],['16:00','16:00'],['18:00','18:00']]))
+    +card('rem','เตือนที่ตั้งเอง / ผ่าน Rudy',s.rem&&s.rem.on,'')
+    +card('trip','ทริป',s.trip&&s.trip.on,'<div class="ntf-chips">'+bl('trip.checkin',s.trip&&s.trip.checkin,'เช็กอินเที่ยวบิน 24 ชม.')+bl('trip.pack',s.trip&&s.trip.pack,'ของยังไม่แพ็ก (คืนก่อนเดินทาง)')+'</div>')
+    +card('alarm','นาฬิกาปลุก iPhone',s.alarm&&s.alarm.on,'')
+    +'<div class="ntf-card"><div class="hd"><span class="ntf-ic" style="--c:#4b3bc9;--bg:#f0eef6">'+ntfSvg('<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',16)+'</span><b>ห้ามรบกวน</b>'+tg('quiet.on',s.quiet&&s.quiet.on)+'</div>'
+    +(s.quiet&&s.quiet.on?'<div class="ntf-q">'+sel('quiet.from',s.quiet.from)+' ถึง '+sel('quiet.to',s.quiet.to)+'<span>· เก็บไว้ส่งตอนเช้า ยกเว้นนัด</span></div>':'')+'</div>';
+}
+function ntfSetV(path,val){
+  var d=_ntf.d;if(!d)return;var a=path.split('.'),s=d.settings;s[a[0]]=s[a[0]]||{};s[a[0]][a[1]]=val;ntfRender();
+  var o={};o[a[0]]={};o[a[0]][a[1]]=val;
+  api({action:'ntfSet',s:JSON.stringify(o)},function(r){if(!r||!r.ok){showToast('⚠️ บันทึกไม่สำเร็จ');return;}d.settings=r.settings;});
+}
+setTimeout(ntfPoll,4000);setInterval(ntfPoll,5*60000);
 // Rudy agent (12 ธ.ค.) — GAS rudy-agent.gs: เพิ่ม/ย้าย/ปิดงาน ลงนัด ค้นข้อมูลเองได้ · ถ้า GAS ยังไม่รองรับ/AI ล่ม → ใช้ rcLegacy
 var RC_MDL={'gemini-4-hydrogen':'Hydrogen','gemini-3.8-flash':'3.8 Flash','gemini-3.5-flash-lite':'Flash Lite'};
 function rcAgent(text){
