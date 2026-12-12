@@ -9256,7 +9256,7 @@ function psAge(birth,today){if(!/^\d{4}-\d{2}-\d{2}$/.test(birth||''))return nul
   var ny=t[0];if(t[1]>b[1]||(t[1]===b[1]&&t[2]>=b[2]))ny++;var nb=new Date(ny,b[1]-1,b[2]),tt=new Date(t[0],t[1]-1,t[2]);
   return {y:y,m:m,d:d,toNext:Math.round((nb-tt)/86400000),next:y+1};}
 function psThDate(d){var a=String(d||'').split('-');if(a.length<3)return d||'';return (+a[2])+' '+['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'][+a[1]-1]+' '+(+a[0]+543);}
-function psMonths(p){if(!/^\d{4}-\d{2}$/.test(p.from||''))return 0;var a=p.from.split('-').map(Number),e=/^\d{4}-\d{2}$/.test(p.to||'')?p.to.split('-').map(Number):TODAY_STR.split('-').slice(0,2).map(Number);return Math.max(1,(e[0]-a[0])*12+(e[1]-a[1])+(p.to?1:0));}
+function psMonths(p){if(!/^\d{4}-\d{2}$/.test(p.from||''))return 0;var a=p.from.split('-').map(Number),e=/^\d{4}-\d{2}$/.test(p.to||'')?p.to.split('-').map(Number):TODAY_STR.split('-').slice(0,2).map(Number);return Math.max(1,(e[0]-a[0])*12+(e[1]-a[1]));}
 function psDurTxt(n){var y=Math.floor(n/12),m=n%12;return (y?y+' ปี':'')+(y&&m?' ':'')+(m?m+' เดือน':'')||'1 เดือน';}
 function psRender(){
   var el=document.getElementById('page-personal');if(!el)return;var o=psLoad(),A=psAge(o.birth);psPull();
