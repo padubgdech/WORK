@@ -155,18 +155,18 @@ endDate: D('วันสุดท้าย สำหรับนัดทั้�
 { name: 'search_my_data', description: 'ค้นข้อความในข้อมูลแดชบอร์ด: โน้ตทุกหน้า โน้ตของงาน บันทึกประจำวัน ทริป ออกกำลังกาย สุขภาพ คืน key + ข้อความรอบคำที่เจอ', parameters: { type: 'OBJECT', properties: { query: S('คำค้น (คั่นหลายคำด้วยช่องว่าง)') }, required: ['query'] } },
 { name: 'remember', description: 'จำข้อมูลระยะยาวของคุณเดชไว้ใช้ครั้งต่อไป', parameters: { type: 'OBJECT', properties: { fact: S('ข้อความสั้นที่อ่านเข้าใจได้เอง เช่น "forwarder จีนหลักคือ GCL ติดต่อคุณเอ 08x-xxx"') }, required: ['fact'] } },
 { name: 'forget', description: 'ลบความจำระยะยาวตาม id', parameters: { type: 'OBJECT', properties: { id: S('id ของความจำ (ตัวเลขหลัง #)') }, required: ['id'] } },
-{ name: 'set_reminder', description: 'ตั้งเตือนความจำ (ส่งทาง LINE + กระดิ่งตามเวลา)', parameters: { type: 'OBJECT', properties: { text: S('เรื่องที่จะเตือน'), date: D('วันที่เตือน'), time: S('HH:MM'), repeat: { type: 'STRING', enum: ['', 'daily', 'weekdays', 'weekly', 'monthly'], description: 'ทำซ้ำ (ว่าง = ครั้งเดียว)' }, note: S('รายละเอียด') }, required: ['text', 'date', 'time'] } },
+{ name: 'set_reminder', description: 'ตั้งเตือนความจำ (ส่งทาง LINE + กระดิ่งตามเวลา)', parameters: { type: 'OBJECT', properties: { text: S('เรื่องที่จะเตือน'), date: D('วันที่เตือน'), time: S('HH:MM'), repeat: { type: 'STRING', enum: ['daily', 'weekdays', 'weekly', 'monthly'], description: 'ทำซ้ำ (ไม่ใส่ = ครั้งเดียว)' }, note: S('รายละเอียด') }, required: ['text', 'date', 'time'] } },
 { name: 'cancel_reminder', description: 'ยกเลิกเตือนที่ตั้งไว้ตาม id', parameters: { type: 'OBJECT', properties: { id: S('id') }, required: ['id'] } },
-{ name: 'set_alarm', description: 'ตั้งนาฬิกาปลุกบน iPhone (ผ่านคำสั่งลัด Rudy Alarms)', parameters: { type: 'OBJECT', properties: { date: D('วันที่ปลุก (ไม่ใส่ = ครั้งถัดไปของเวลานั้น)'), time: S('HH:MM'), label: S('ชื่อการปลุก'), repeat: { type: 'STRING', enum: ['', 'daily', 'weekdays'], description: 'ทำซ้ำ' } }, required: ['time'] } },
+{ name: 'set_alarm', description: 'ตั้งนาฬิกาปลุกบน iPhone (ผ่านคำสั่งลัด Rudy Alarms)', parameters: { type: 'OBJECT', properties: { date: D('วันที่ปลุก (ไม่ใส่ = ครั้งถัดไปของเวลานั้น)'), time: S('HH:MM'), label: S('ชื่อการปลุก'), repeat: { type: 'STRING', enum: ['daily', 'weekdays'], description: 'ทำซ้ำ (ไม่ใส่ = ครั้งเดียว)' } }, required: ['time'] } },
 { name: 'cancel_alarm', description: 'ลบนาฬิกาปลุกตาม id', parameters: { type: 'OBJECT', properties: { id: S('id') }, required: ['id'] } },
 { name: 'log_workout_set', description: 'บันทึกเซ็ตถัดไปของท่าในเซสชันออกกำลังที่กำลังเล่น (ถ้ายังไม่มีเซสชันจะเริ่มให้จากโปรแกรมของวันนี้ที่มีท่านี้) ใช้เมื่อได้รูปเครื่องเล่น/น้ำหนัก หรือคุณเดชพิมพ์บอกเซ็ต', parameters: { type: 'OBJECT', properties: {
 exercise: S('ชื่อท่าตามรายการ (หรือชื่อใหม่ถ้า new_exercise)'), weight_kg: { type: 'NUMBER', description: 'น้ำหนัก กก. (ไม่ใส่ = ใช้ค่าที่วางแผน, 0 = น้ำหนักตัว)' },
 reps: { type: 'INTEGER', description: 'จำนวนครั้ง (ไม่ใส่ = ค่าที่วางแผน)' }, seconds: { type: 'INTEGER', description: 'วินาที สำหรับท่าจับเวลา' },
 feel: { type: 'INTEGER', description: '1 ง่าย 2 พอดี 3 หนักมาก' }, new_exercise: { type: 'BOOLEAN', description: 'true = เพิ่มเป็นท่าใหม่เพราะไม่มีในรายการ' } }, required: ['exercise'] } },
 { name: 'edit_last_set', description: 'แก้เซ็ตล่าสุดที่บันทึก (ของท่าปัจจุบัน)', parameters: { type: 'OBJECT', properties: { weight_kg: { type: 'NUMBER' }, reps: { type: 'INTEGER' }, seconds: { type: 'INTEGER' }, feel: { type: 'INTEGER', description: '1 ง่าย 2 พอดี 3 หนักมาก' } } } },
-{ name: 'undo_last_set', description: 'ยกเลิกเซ็ตล่าสุดที่บันทึก', parameters: { type: 'OBJECT', properties: {} } },
-{ name: 'finish_workout', description: 'จบเซสชันออกกำลังวันนี้ (แอปจะบันทึกลงประวัติและขึ้นการ์ดสรุป)', parameters: { type: 'OBJECT', properties: {} } },
-{ name: 'get_workout_session', description: 'ดูเซสชันออกกำลังที่กำลังเล่น + รายชื่อท่า/โปรแกรม', parameters: { type: 'OBJECT', properties: {} } },
+{ name: 'undo_last_set', description: 'ยกเลิกเซ็ตล่าสุดที่บันทึก' },
+{ name: 'finish_workout', description: 'จบเซสชันออกกำลังวันนี้ (แอปจะบันทึกลงประวัติและขึ้นการ์ดสรุป)' },
+{ name: 'get_workout_session', description: 'ดูเซสชันออกกำลังที่กำลังเล่น + รายชื่อท่า/โปรแกรม' },
 { name: 'read_my_data', description: 'อ่านข้อมูลแดชบอร์ดตาม key เช่น trip__all (ทริป), journal__all (บันทึกประจำวัน), workout__all (ออกกำลังกาย), health__checkup, health__eye, health__body, nx__idx (สารบัญโน้ต), nx_<id> (โน้ตหนึ่งหน้า) หรือ id งาน (โน้ตของงาน)', parameters: { type: 'OBJECT', properties: { key: S('key'), offset: { type: 'INTEGER', description: 'อ่านต่อจากตัวอักษรที่ (ค่าเริ่ม 0)' } }, required: ['key'] } }
 ] }];
 }

@@ -27,3 +27,8 @@ Dashboard actions installed in the LINE/Rudy Apps Script project. Read before ch
 - **Version 205 (12 Dec 2026): notifications.** New file `rudy-notify.gs` + trigger `ntfTick` every 5 min (installed with `ntfSetup`).
   `pushToSelf(message, quick)` in รหัส.gs now builds the message with `ntfMsg_` (quick replies). `authGuard_` allows `ntfAlarms`
   with a valid key. The ntf routes are in dashboard-extra.gs. The first real run at 16:00 sent the due-task reminder. Details: `docs/notify.md`.
+
+## v207–v208 (12 ธ.ค. 2026 ค่ำ)
+- v207: rudy-agent.gs เพิ่มเครื่องมือบันทึกเซ็ตออกกำลังจากรูป (rw*, key workout__sess) — ดู docs/workout.md
+- v208: **แก้บั๊กจาก v205:** enum repeat ของ set_reminder / set_alarm มีค่า '' → Gemini ตอบ 400 ทุกข้อความ ("enum[0]: cannot be empty") ทำให้ agent ล้มแล้วไปใช้ Rudy แบบเดิมตั้งแต่ประมาณ 16:00 วันที่ 12 ธ.ค. · ตอนนี้เอา '' ออกแล้ว และเครื่องมือที่ไม่มีพารามิเตอร์ไม่ประกาศ parameters เลย
+- ข้อควรระวัง: function declarations ห้ามมี enum เป็นค่าว่าง และห้ามมี OBJECT ที่ properties เป็น {} · หลังแก้ rudyTools_ ทุกครั้งให้รัน rudyAgentTest ในเอดิเตอร์
