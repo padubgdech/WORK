@@ -115,6 +115,19 @@ with sync_playwright() as p:
                   var pn=document.querySelector('.ntf-pn').getBoundingClientRect(),over=pn.right>innerWidth+1||pn.left<-1;ntfClose();
                   return li==2&&un==1&&tl==4&&nx==1&&ps==1&&al==2&&off==1&&cards==7&&chips>=14&&qt.indexOf('42')>=0&&!over?'ok':JSON.stringify({li,un,tl,nx,ps,al,off,cards,chips,over,qt});})()""")
                 if r!='ok':bad('%d: notifications: %s'%(W,r))
+                r=pg.evaluate("""(async()=>{goTab('training',document.querySelector('.tab[data-tab=training]'));await new Promise(r=>setTimeout(r,700));
+                  var sl=document.querySelector('.wb-slim'),r1=document.querySelector('#wo .wb-r1'),td=document.querySelector('.wb-today');if(!td)return 'no today';
+                  var mob=innerWidth<761;if(mob&&(!sl||!sl.offsetHeight||r1.offsetHeight))return 'slim/r1 '+(sl&&sl.offsetHeight)+'/'+(r1&&r1.offsetHeight);
+                  if(!mob&&sl.offsetHeight)return 'slim on desktop';
+                  if(mob&&td.getBoundingClientRect().top>sl.getBoundingClientRect().bottom+40)return 'today not right under slim';
+                  var o=woLoad(),nm=td.querySelector('.wb-h b').textContent,P=o.progs.filter(function(p){return p.name===nm;})[0];if(!P)return 'no prog '+nm;
+                  var rev=P.items.map(function(it){return it.ex;}).reverse();o.ordLog=[{pg:P.id,d:'2026-01-01',ids:rev},{pg:P.id,d:'2026-01-02',ids:rev}];localStorage.setItem(WO_KEY,JSON.stringify(o));localStorage.removeItem('wo_ord_mode');renderWorkout();await new Promise(r=>setTimeout(r,300));
+                  var first=document.querySelector('.wb-today .wb-ex b').textContent,lastEx=wrExObj(o,rev[0]).name,tag=!!document.querySelector('.wb-today .wb-tag:not(.off)'),f=!!document.querySelector('.wb-no.f');
+                  wrOrdToggle();await new Promise(r=>setTimeout(r,300));var first2=document.querySelector('.wb-today .wb-ex b').textContent,prog0=wrExObj(o,P.items[0].ex).name;
+                  if(mob){wrHeroTg();var vis=document.querySelector('#wo .wb-r1').offsetHeight>0;wrHeroTg();if(!vis)return 'hero toggle';}
+                  localStorage.removeItem('wo_ord_mode');o.ordLog=[];localStorage.setItem(WO_KEY,JSON.stringify(o));goTab('main',document.querySelector('.tab[data-tab=main]'));
+                  return first===lastEx&&tag&&f&&first2===prog0?'ok':JSON.stringify({first,lastEx,tag,f,first2,prog0});})()""")
+                if r!='ok':bad('%d: workout bodyweight-first/order: %s'%(W,r))
                 r=pg.evaluate("""(()=>{var d=tpLoad(),sp=[];for(var k=0;k<7;k++)sp.push({id:'p'+k,name:k==3?'ดูพระอาทิตย์ตก':'ที่ '+k,date:'2027-01-01',time:k==6?'':('1'+k+':00'),lat:7,lng:100});
                   d.trips=[{id:'tt1',name:'T',start:'2027-01-01',end:'2027-01-02',stops:[{id:'s1',name:'A',date:'2027-01-01',days:1,lat:7,lng:100,spots:sp}],exp:[],pack:[],book:[]}];d.cur='tt1';tpStore(d,true);
                   var b=document.querySelector('.tab[data-tab=trip]');goTab('trip',b);var n=document.querySelectorAll('.tp-st .tp-stl-r').length,hl=document.querySelectorAll('.tp-stl-r.hl').length;

@@ -207,3 +207,11 @@ Workout `wo*` and the separate GAS project "KHUMTONE Health" (`gas/health-sync.g
 - kind ใหม่ใน `woCkLv/woCkSide/woCkRng/woCkBar`: `va` (20/x: ≤25 ปกติ, ≤60 ควรดูแล) และ `abs` (|ค่า| ≤ lo ปกติ, ≤ hi ควรดูแล — ค่าสายตา).
 - Data: localStorage `wo_eye_v1` + sync key `health__eye` {exams:[{d,y,place,doctor,plan,v:{},summary[],advice[]}],ts}. **เพิ่มผล = Claude อ่านรูปแล้วรัน `woEyeMerge({...})` ในแท็บแดชบอร์ดจริง** — ห้ามใส่ข้อมูลสุขภาพจริงในโค้ด/ไฟล์ทดสอบ (repo สาธารณะ). 9 ธ.ค. 2026 (รามาธิบดี, ก่อนเลสิก) นำเข้าแล้ว.
 - กดแถว/ไทล์ใดก็ได้ในการ์ดผลตรวจ (ทั้งตรวจสุขภาพประจำปีและตรวจตา) → `woCkInfo(el)` เปิดรายละเอียด: ค่าของคุณ + แถบช่วงปกติ, คืออะไร, ทำไมสูง/ต่ำ (ฝั่งที่ตรงกับค่าจะไฮไลต์แดง), ส่งผลอะไร, ดูแล/รักษา, ควรหลีกเลี่ยง, ควรพบแพทย์เมื่อ, ประวัติค่าทุกครั้ง. เนื้อหา `WO_CKI[key]` (ค่าตา key_r/_l ใช้ key ฐาน) = [what, hi, lo, effect, care, avoid, doctor]. `_woCkReg[cls]` เก็บ spec/ข้อมูลที่ render ล่าสุด. เพิ่มค่าใหม่ใน spec → เพิ่ม `WO_CKI` ด้วย.
+- **Mobile layout A (12 Dec 2026, canvas page "Workout มือถือ · Bodyweight บนสุด", board BW1).**
+  - Below 760px, the hero + stats row (`.wb-r1`) is hidden behind a slim strip `wrSlim` (streak · week minutes/goal · readiness). Tap the strip to toggle with `wrHeroTg`, which sets `body.wr-hero-open` and localStorage `wo_hero_open`. Today's card `wrTodayA` is therefore the first card.
+- **Learned exercise order.**
+  - `wrSetDone` records `S.ord`, the order in which each exercise got its first done set.
+  - `wrSessSave` stores `o.ordLog` as `[{pg,d,ids}]` (kept in `woSyncObj`, last 60).
+  - `wrOrdLearn` averages the normalised position over the last 8 sessions of that program. `wrOrdItems` applies the order when the mode is `auto` (localStorage `wo_ord_mode`) and there are ≥2 sessions.
+  - Today's card shows numbered rows (`.wb-no`, first = `.f`) with the tag "เรียงตามที่คุณเล่นจริง · n ครั้งล่าสุด". The `wrOrdToggle` button switches to program order (ตามโปรแกรม) and back.
+  - `wrSess` starts sessions in the same order.
