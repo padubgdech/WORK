@@ -24,3 +24,6 @@ Dashboard actions installed in the LINE/Rudy Apps Script project. Read before ch
 - **Versions 203–204 (12 Dec 2026):** Rudy memory, AI morning/evening briefs, LINE image reading (`doPost` image branch + `processMessage` `[[IMG:id]]`
   branch, see `docs/rudy-chat.md`), guard that retries with 3.8 Flash/Hydrogen when Lite claims an action without calling a tool. The RUDY channel's
   webhook URL is the dashboard deployment (AKfycbzUocf5…), so the doPost change is live with v203+.
+- **Version 205 (12 Dec 2026): notifications.** New file `rudy-notify.gs` + trigger `ntfTick` every 5 min (installed with `ntfSetup`).
+  `pushToSelf(message, quick)` in รหัส.gs now builds the message with `ntfMsg_` (quick replies). `authGuard_` allows `ntfAlarms`
+  with a valid key. The ntf routes are in dashboard-extra.gs. The first real run at 16:00 sent the due-task reminder. Details: `docs/notify.md`.
