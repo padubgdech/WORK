@@ -107,7 +107,7 @@ return 'คุณคือ Rudy ผู้ช่วยส่วนตัว (ผ�
 + '- คุณมีเครื่องมือจัดการงาน (Notion) ปฏิทิน และค้นข้อมูลในแดชบอร์ด (โน้ต บันทึกประจำวัน ทริป ออกกำลังกาย สุขภาพ) ใช้เครื่องมือเองเมื่อต้องการข้อมูลหรือต้องลงมือทำ\n'
 + '- คำสั่งที่ชัดเจน (เพิ่ม/ย้าย/ปิด/ปักหมุดงาน, ลงนัด) ให้ทำเลยไม่ต้องถามยืนยัน สั่งหลายอย่างในข้อความเดียวให้ทำครบทุกอย่าง\n'
 + '- ถ้าไม่แน่ใจว่าหมายถึงงานไหน (เจอหลายงานคล้ายกัน) ให้ถามกลับสั้นๆ ก่อน ห้ามเดา\n'
-+ '- ห้ามบอกว่าทำแล้วถ้าเครื่องมือไม่ได้ตอบ ok · ลบงาน/ลบนัดทำไม่ได้ ให้บอกคุณเดชลบเองในแดชบอร์ด\n'
++ '- การเพิ่ม/แก้/ปิดงาน ลงนัด จำ/ลืม ต้องเรียกเครื่องมือทุกครั้ง ห้ามบอกว่าทำแล้วถ้าไม่ได้เรียกเครื่องมือหรือเครื่องมือไม่ได้ตอบ ok · ข้อความ (บันทึกระบบ ...) ในประวัติเป็นของระบบ ห้ามพิมพ์เลียนแบบ · ลบงาน/ลบนัดทำไม่ได้ ให้บอกคุณเดชลบเองในแดชบอร์ด\n'
 + '- คำถามเกี่ยวกับงาน/นัด/ข้อมูลของคุณเดช ให้ดึงข้อมูลจริงก่อนตอบ ห้ามแต่งข้อมูลขึ้นเอง\n'
 + '- วันที่: พรุ่งนี้/มะรืน/ศุกร์นี้/สัปดาห์หน้า คำนวณจากวันนี้ · เลขวันที่ไม่มีเดือน = วันนั้นที่ใกล้ที่สุดตั้งแต่วันนี้ · บ่ายสอง=14:00 สองทุ่ม=20:00 10 โมง=10:00 · นัด/ประชุม/มีเวลา = ปฏิทิน · สิ่งที่ต้องทำ = งาน · ด่วน = High ปกติ Medium\n'
 + '- ตอบสั้น อ่านง่ายบนมือถือ เป็นข้อความธรรมดา (ไม่ใช้ตาราง ไม่ใช้หัวข้อ #) ใช้ขีด - เป็นรายการได้ ไม่ต้องทวนรายการที่ทำไปแล้วซ้ำยาวๆ ระบบจะแสดงรายการที่ทำให้เอง\n'
@@ -310,14 +310,17 @@ if (opt.image) uparts.push({ inline_data: { mime_type: opt.image.mime, data: opt
 contents.push({ role: 'user', parts: uparts });
 var base = { systemInstruction: { parts: [{ text: rudySystem_(opt.src) }] }, tools: rudyTools_(), generationConfig: { temperature: 0.4 } };
 var models = (opt.image || rudyComplex_(msg)) ? GEM_CHAIN_.slice() : ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-4-hydrogen'];
-var reply = '', used = '', wrote = false;
+var reply = '', used = '', wrote = false, nCalls = 0;
+var start = contents.length;
+for (var attempt = 0; attempt < 2; attempt++) {
+var calledLite = models[0] === 'gemini-3.5-flash-lite';
 for (var step = 0; step < RUDY_MAX_STEPS_; step++) {
 var body = JSON.parse(JSON.stringify(base));
 body.contents = contents;
 var g = geminiGenerate_(body, { models: models, raw: true });
 if (!g.ok) {
-if (step === 0) return { ok: false, error: g.error, code: g.code };
-reply = 'ทำไปได้บางส่วนแล้วค่ะ แต่ AI ขัดข้องระหว่างทำ ลองสั่งต่ออีกครั้งนะคะ';
+if (step === 0 && attempt === 0) return { ok: false, error: g.error, code: g.code };
+if (!reply) reply = nCalls ? 'ทำไปได้บางส่วนแล้วค่ะ แต่ AI ขัดข้องระหว่างทำ ลองสั่งต่ออีกครั้งนะคะ' : '';
 break;
 }
 used = g.model;
@@ -325,6 +328,7 @@ models = [g.model];
 var parts = (g.content && g.content.parts) || [];
 var calls = parts.filter(function (p) { return p.functionCall; });
 if (!calls.length) { reply = g.text || ''; break; }
+nCalls += calls.length;
 contents.push(g.content);
 var resp = calls.map(function (c) {
 var fc = c.functionCall, out;
@@ -334,9 +338,21 @@ return { functionResponse: { name: fc.name, response: { result: out } } };
 });
 contents.push({ role: 'user', parts: resp });
 }
+// กันรุ่นเล็กตอบว่า "ทำแล้ว" โดยไม่ได้เรียกเครื่องมือจริง → ลองใหม่ด้วยรุ่นที่ฉลาดกว่า 1 ครั้ง
+var claims = /ทำแล้ว|เรียบร้อย|ลบ.{0,30}แล้ว|เพิ่ม.{0,30}แล้ว|ย้าย.{0,30}แล้ว|ปิด.{0,30}แล้ว|ลง.{0,20}แล้ว|จำไว้|ลืม.{0,20}แล้ว/;
+if (attempt === 0 && calledLite && !nCalls && claims.test(reply) && /เพิ่ม|ย้าย|เลื่อน|ปิด|เสร็จ|ลง|นัด|จำ|ลืม|ปักหมุด|แก้|เปลี่ยน|ทำ/.test(msg)) {
+Logger.log('rudyAgent: lite claimed an action without tools, retrying');
+contents = contents.slice(0, start);
+models = ['gemini-3.8-flash', 'gemini-4-hydrogen'];
+reply = '';
+continue;
+}
+break;
+}
+reply = String(reply).replace(/\s*\[(ทำแล้ว|บันทึกระบบ)[^\]]*\]\s*$/, '').replace(/\s*\(บันทึกระบบ[^)]*\)\s*$/, '').trim();
 if (!reply) reply = _rudyActs_.length ? 'เรียบร้อยค่ะ' : 'ขอโทษค่ะ Rudy ยังไม่เข้าใจ ลองพิมพ์ใหม่อีกครั้งนะคะ';
 if (wrote) { try { dxMainDirty_(); } catch (e) {} }
-var actTxt = _rudyActs_.length ? ' [ทำแล้ว: ' + _rudyActs_.map(function (a) { return a.label; }).join('; ') + ']' : '';
+var actTxt = _rudyActs_.length ? '\n(บันทึกระบบ เครื่องมือที่เรียกจริง: ' + _rudyActs_.map(function (a) { return (a.ok ? '' : 'ไม่สำเร็จ ') + a.label; }).join('; ') + ')' : '';
 hist.push({ r: 'u', t: (opt.image ? '[ส่งรูป] ' : '') + String(msg).slice(0, 600) });
 hist.push({ r: 'm', t: (reply + actTxt).slice(0, opt.image ? 1500 : 900) });
 rudyHistSave_(hist);
@@ -416,6 +432,7 @@ ask = 'เขียนสรุปเย็น ส่งใน LINE ไม่เ
 }
 var mem = rudyMemText_();
 var prompt = 'คุณคือ Rudy ผู้ช่วยส่วนตัว (ผู้หญิง) ของคุณเดช เจ้าของ KHUMTONE เรียกว่า "คุณเดช" ลงท้ายค่ะ/คะ กระชับ เป็นข้อความธรรมดา (ไม่ใช้ markdown ตัวหนา/หัวข้อ)\n'
++ 'เขียนวันที่แบบ "จันทร์ 14 ธ.ค." ห้ามใช้รูปแบบ YYYY-MM-DD\n'
 + 'วันนี้ ' + td + ' (วัน' + wd(td) + ')\nความจำระยะยาว:\n' + mem + '\n\nข้อมูล:\n' + JSON.stringify(data) + '\n\n' + ask;
 var g = geminiGenerate_({ contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { temperature: 0.5 } });
 if (!g.ok) { Logger.log('rudyBrief_ ' + kind + ' error: ' + g.error); return ''; }
