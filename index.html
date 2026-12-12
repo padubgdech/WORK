@@ -2258,6 +2258,23 @@ body.pg-training .avatar{background:#1f1012;color:#e8c9cb;border-color:#3a1f1f}
   .ps[data-v="dur"] .ps-awb,.ps[data-v="aw"] .ps-dub{display:none}
   .ps-ch{grid-template-columns:40px 30px minmax(0,1fr);gap:0 6px}
 }
+/* ===== ยอดยกรวม (12 ธ.ค. แบบ A) wl* ===== */
+.wl-ill{display:inline-block;line-height:0}.wl-ill svg{width:100%;height:auto;display:block}
+.wl-ov{position:fixed;inset:0;z-index:950;background:rgba(8,3,4,.82);display:flex;align-items:center;justify-content:center;padding:16px}
+.wl-sh{width:380px;max-width:100%;max-height:100%;overflow:auto;background:#0e0607;border-radius:28px;color:#f4ecec;padding:14px 16px 18px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.wl-top{display:flex;align-items:center;font-size:12px;color:#a99597}.wl-top button{margin-left:auto;width:32px;height:32px;border-radius:50%;border:0;background:#241316;color:#fff;cursor:pointer;font-size:14px}
+.wl-hi{text-align:center;font-size:22px;font-weight:800;margin:4px 0 8px}
+.wl-card{background:#06091a;border:1px solid #1d2340;border-radius:24px;padding:22px 18px 16px;text-align:center}.wl-card small{font-size:13px;color:#d8dbe8}.wl-card .big{font-size:42px;font-weight:800;letter-spacing:-.02em;line-height:1.15;margin:4px 0;color:#fff}.wl-card .sub{font-size:13.5px;color:#d8dbe8}.wl-card .sub b{color:#fff}
+.wl-art{margin:16px 0 6px;display:flex;justify-content:center}.wl-card .ft{display:flex;justify-content:space-between;font-size:11.5px;color:#8f94ad;margin-top:10px}.wl-card .ft b{color:#fff;letter-spacing:.12em}
+.wl-st{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.wl-st div{background:#170b0d;border:1px solid #2c1719;border-radius:14px;padding:10px;text-align:center}.wl-st b{display:block;font-size:18px}.wl-st small{font-size:11px;color:#a99597}
+.wl-pr,.wl-nx{background:#2a1517;border-radius:14px;padding:10px 12px;font-size:13px;margin-bottom:8px}.wl-nx{background:#1a0e10;color:#c9b7b9}.wl-nx b{color:#ff8a91}
+.wl-btns{display:flex;gap:8px;margin-top:12px}.wl-btns button{flex:1;border:0;border-radius:999px;padding:13px;font:800 14px inherit;font-family:inherit;background:#241316;color:#fff;cursor:pointer}.wl-btns .p{background:#ff2d3a}
+.wl-sum .wl-seg{display:flex;background:#1f0f11;border-radius:12px;padding:3px;gap:3px;margin:10px 0}.wl-seg button{flex:1;border:0;background:none;font:700 12.5px inherit;font-family:inherit;padding:8px 0;border-radius:9px;color:#a99597;cursor:pointer}.wl-seg button.on{background:#ff2d3a;color:#fff}
+.wl-tot{text-align:center;background:#170b0d;border:1px solid #2c1719;border-radius:18px;padding:14px}.wl-tot small{font-size:12px;color:#a99597}.wl-tot .big{font-size:32px;font-weight:800;color:#fff;line-height:1.2}.wl-tot .eq{font-size:13px;color:#e8d9da}.wl-tot .eq b{color:#fff}
+.wl-row{display:flex;justify-content:center;flex-wrap:wrap;gap:3px;margin:8px 0 2px}.wl-tot .dl{font-size:12px;margin-top:4px}.wl-tot .dl.up{color:#4cd28a}.wl-tot .dl.dn{color:#ff8a91}
+.wl-bars{display:flex;align-items:flex-end;gap:6px;height:118px;margin:12px 0 4px;padding:0 2px}.wl-bars>div{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}.wl-bars span{font-size:9.5px;color:#a99597;height:12px}.wl-bars i{display:block;width:100%;border-radius:5px;background:#2a1517}.wl-bars i.on{background:#5a2a2e}.wl-bars i.hi{background:#ff2d3a}.wl-bars em{font-style:normal;font-size:10.5px;color:#a99597;height:14px}
+.wl-bars.many{gap:2px}.wl-bars.many i{border-radius:2px}
+.wl-fun{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.wl-fun div{background:#170b0d;border:1px solid #2c1719;border-radius:14px;padding:10px 12px}.wl-fun small{display:block;font-size:11px;color:#a99597}.wl-fun b{display:block;font-size:19px;color:#fff}.wl-fun em{display:block;font-style:normal;font-size:11.5px;color:#ffb0b5;margin-top:2px}
 </style>
 </head>
 <body>
@@ -5273,14 +5290,17 @@ function wrSessRender(){var o=woLoad(),S=_wrS;if(!S)return;var pg=S.pid?o.progs.
   showModal('<div class="modal-title">'+woE(pg?pg.name:x.name)+' <button class="modal-x" onclick="closeModal()" aria-label="ปิด">×</button></div>'+strip+'<div class="wf">'+hd+dots+chips+body+'</div>'+foot+extra);
   var m=document.querySelector('#overlay .modal');if(m)m.classList.add('wrs-modal');if(S.rest)wrRestTick();}
 function wrSessSave(){var o=woLoad(),S=_wrS;if(!S)return;if(!Array.isArray(o.lifts))o.lifts=[];var pr=[],n=0;
+  var wlRecs=[];
   S.ex.forEach(function(e){var x=wrExObj(o,e.id);if(!x)return;var sets=e.sets.filter(function(st){return st.dn;}).map(function(st){return x.type==='time'?{s:+st.s||0,f:st.f||2}:{w:+st.w||0,r:+st.r||0,f:st.f||2};}).filter(function(st){return st.r>0||st.s>0;});
     if(!sets.length)return;var L=wrLifts(o,x.id),prev=L.reduce(function(m,l){return Math.max(m,wrBest(x,l));},0),rec={id:woUid('lf'),date:S.date,ex:x.id,pg:S.pid||'',sets:sets};
-    if(L.length&&wrBest(x,rec)>prev+0.01)pr.push(x.name);o.lifts.push(rec);n++;});
+    if(L.length&&wrBest(x,rec)>prev+0.01)pr.push(x.name);o.lifts.push(rec);wlRecs.push(rec);n++;});
   if(!n){showToast('ยังไม่มีเซ็ตที่กรอก');return;}
   if(S.pid&&S.ord&&S.ord.length>=2){if(!Array.isArray(o.ordLog))o.ordLog=[];o.ordLog=o.ordLog.filter(function(r){return !(r.pg===S.pid&&r.d===S.date);});o.ordLog.push({pg:S.pid,d:S.date,ids:S.ord.slice()});o.ordLog=o.ordLog.slice(-60);}
   var pg=S.pid?o.progs.filter(function(p){return p.id===S.pid;})[0]:null,min=Math.max(1,+S.min||Math.round((Date.now()-S.t0)/60000));
   if(pg)o.logs.push({id:woUid('lg'),date:S.date,kind:'prog',name:pg.name,progId:pg.id,min:min,at:new Date().toISOString()});
   woSave(o);try{localStorage.removeItem(WR_SESS);}catch(e){}_wrS=null;closeModal();renderWorkout();
+  try{var bw=wlBw(o),kg=0,ns=0,nr=0;wlRecs.forEach(function(r){kg+=wlRecKg(o,r,bw);(r.sets||[]).forEach(function(st){ns++;nr+=+st.r||0;});});
+    if(kg>0){wlDone({kg:kg,min:min,sets:ns,reps:nr,pr:pr,title:pg?pg.name:(wrExObj(o,wlRecs[0].ex)||{}).name,next:wlNext(kg)});return;}}catch(e){}
   showToast(pr.length?'🏆 สถิติใหม่: '+pr.slice(0,3).join(', '):'บันทึกแล้ว · '+n+' ท่า');}
 function wrSpark(vals,w,h,col){if(vals.length<2)return '';var mn=Math.min.apply(null,vals),mx=Math.max.apply(null,vals),r=mx-mn||1;
   var pts=vals.map(function(v,i){return (i*(w-4)/(vals.length-1)+2).toFixed(1)+','+(h-2-(v-mn)/r*(h-4)).toFixed(1);});
@@ -5318,6 +5338,80 @@ function wrProg(o){var L=(o.lifts||[]),cut=addDays(TODAY_STR,-90),by={};L.forEac
       :'<p class="wr-mut">ยังไม่มีบันทึกน้ำหนัก — กด “เริ่ม” ที่โปรแกรมของวันนี้ แล้วใส่น้ำหนัก × ครั้ง ของแต่ละเซ็ต ระบบจะแสดงกราฟความก้าวหน้าที่นี่</p>')+'</div>';}
 
 /* ===== Workout แบบ A · Bento (8 ธ.ค. canvas "Workout · เลย์เอาต์ใหม่" WL1) ===== */
+/* ===== ยอดยกรวม เทียบของไทย (12 ธ.ค. แบบ A, canvas page "Workout · ยอดยกรวม", board LF1) wl* =====
+   kg = Σ น้ำหนัก×ครั้ง · ท่า bodyweight (w=0) = น้ำหนักตัวล่าสุด × สัดส่วนต่อท่า (WL_BWF) × ครั้ง · ท่าจับเวลาไม่นับ kg (นับเป็นนาทีแทน) */
+var WL_BWF=[['pull-up',1],['pullup',1],['chin',1],['dip',0.9],['push',0.65],['squat',0.7],['lunge',0.7],['split',0.7],['step',0.6],['burpee',0.5],['sit-up',0.35],['situp',0.35],['crunch',0.3],['back extension',0.4],['jack',0],['knee',0],['plank',0]];
+function wlBwF(n){n=String(n||'').toLowerCase();for(var i=0;i<WL_BWF.length;i++)if(n.indexOf(WL_BWF[i][0])>=0)return WL_BWF[i][1];return 0.5;}
+function wlBw(o){for(var i=0;i<180;i++){var w=+woH(o,addDays(TODAY_STR,-i)).weight;if(w>30)return w;}return 70;}
+function wlRecKg(o,r,bw){var x=wrExObj(o,r.ex),f=x?wlBwF(x.name):0.5;return (r.sets||[]).reduce(function(t,st){if(st.s)return t;var w=+st.w||0,n=+st.r||0;return t+(w>0?w*n:bw*f*n);},0);}
+function wlAgg(o,a,b){var bw=wlBw(o),R={kg:0,sets:0,reps:0,push:0,plank:0,days:{},n:0};
+  (o.lifts||[]).forEach(function(r){if(r.date<a||r.date>b)return;var x=wrExObj(o,r.ex),nm=String(x?x.name:'').toLowerCase(),k=wlRecKg(o,r,bw);R.kg+=k;R.days[r.date]=(R.days[r.date]||0)+k;
+    (r.sets||[]).forEach(function(st){R.sets++;R.reps+=+st.r||0;if(nm.indexOf('push')>=0)R.push+=+st.r||0;if(nm.indexOf('plank')>=0)R.plank+=+st.s||0;});});
+  R.n=Object.keys(R.days).length;var km=0,ak=0,a0=a<addDays(TODAY_STR,-400)?addDays(TODAY_STR,-400):a;for(var d=a0;d<=b&&d<=TODAY_STR;d=addDays(d,1)){var f=woH(o,d).fb||{};km+=+f.km||0;ak+=+f.akcal||0;}R.km=km;R.akcal=ak;return R;}
+var WL_ILL={
+ jug:'<svg viewBox="0 0 120 110"><rect x="32" y="20" width="56" height="80" rx="12" fill="#7fb6e8"/><rect x="48" y="8" width="24" height="14" rx="4" fill="#3d7be0"/><rect x="40" y="44" width="40" height="26" rx="6" fill="#cfe3f7"/></svg>',
+ fridge:'<svg viewBox="0 0 120 120"><rect x="34" y="6" width="52" height="108" rx="8" fill="#cfd6e3"/><rect x="34" y="44" width="52" height="4" fill="#9aa4b6"/><rect x="76" y="18" width="4" height="18" rx="2" fill="#7d8799"/><rect x="76" y="58" width="4" height="26" rx="2" fill="#7d8799"/></svg>',
+ moto:'<svg viewBox="0 0 150 100"><circle cx="34" cy="70" r="20" fill="none" stroke="#1f2433" stroke-width="8"/><circle cx="116" cy="70" r="20" fill="none" stroke="#1f2433" stroke-width="8"/><path d="M34 70 62 44h36l18 26" stroke="#3d7be0" stroke-width="9" fill="none" stroke-linejoin="round"/><path d="M58 36h30q6 0 6 6v6H54z" fill="#3d7be0"/><path d="M98 44l8-18h12" stroke="#1f2433" stroke-width="5" fill="none" stroke-linecap="round"/></svg>',
+ tuk:'<svg viewBox="0 0 190 120"><path d="M30 40h110l20 30v22H30z" fill="#e0902a"/><path d="M24 30h130q8 0 8 8v4H24z" fill="#2f9e6e"/><rect x="40" y="46" width="36" height="24" rx="3" fill="#fde9c7"/><rect x="84" y="46" width="40" height="24" rx="3" fill="#fde9c7"/><rect x="150" y="56" width="18" height="26" rx="4" fill="#c97b1e"/><rect x="20" y="78" width="160" height="8" rx="3" fill="#c97b1e"/><circle cx="50" cy="96" r="13" fill="#1f2433"/><circle cx="50" cy="96" r="5" fill="#fde9c7"/><circle cx="140" cy="96" r="13" fill="#1f2433"/><circle cx="140" cy="96" r="5" fill="#fde9c7"/></svg>',
+ eleph:'<svg viewBox="0 0 200 130"><ellipse cx="100" cy="72" rx="62" ry="40" fill="#8f97a8"/><circle cx="150" cy="56" r="30" fill="#9aa2b2"/><path d="M168 72c10 10 12 30 4 44" stroke="#9aa2b2" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M132 40c-18-6-26 10-20 30 8 4 18 2 22-6z" fill="#7d8597"/><circle cx="160" cy="50" r="3.5" fill="#1f2433"/><path d="M164 70q8 2 10 10" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none"/><rect x="52" y="96" width="18" height="28" rx="6" fill="#8f97a8"/><rect x="78" y="96" width="18" height="28" rx="6" fill="#8f97a8"/><rect x="112" y="96" width="18" height="28" rx="6" fill="#8f97a8"/><rect x="134" y="96" width="18" height="28" rx="6" fill="#8f97a8"/></svg>',
+ pickup:'<svg viewBox="0 0 200 110"><path d="M14 52h86l14-26h40q10 0 16 10l14 18v26H14z" fill="#d94a4a"/><path d="M120 32h30q6 0 9 6l8 14h-47z" fill="#fde2e2"/><rect x="14" y="70" width="170" height="10" rx="3" fill="#a83434"/><circle cx="50" cy="84" r="14" fill="#1f2433"/><circle cx="50" cy="84" r="6" fill="#fde2e2"/><circle cx="150" cy="84" r="14" fill="#1f2433"/><circle cx="150" cy="84" r="6" fill="#fde2e2"/></svg>',
+ bus:'<svg viewBox="0 0 230 110"><rect x="8" y="14" width="206" height="72" rx="10" fill="#4a86c8"/><rect x="8" y="70" width="206" height="16" rx="4" fill="#3b6fa8"/><g fill="#cfe3f7"><rect x="20" y="24" width="34" height="30" rx="4"/><rect x="60" y="24" width="34" height="30" rx="4"/><rect x="100" y="24" width="34" height="30" rx="4"/><rect x="152" y="24" width="34" height="30" rx="4"/><rect x="140" y="24" width="8" height="54" rx="2"/><rect x="190" y="24" width="18" height="30" rx="4"/></g><path d="M24 50 40 26M64 50 80 26M104 50 120 26" stroke="#fff" stroke-opacity=".5" stroke-width="4"/><circle cx="52" cy="88" r="13" fill="#1f2b3d"/><circle cx="52" cy="88" r="6" fill="#cfe3f7"/><circle cx="176" cy="88" r="13" fill="#1f2b3d"/><circle cx="176" cy="88" r="6" fill="#cfe3f7"/></svg>',
+ train:'<svg viewBox="0 0 240 110"><rect x="10" y="16" width="220" height="66" rx="16" fill="#e8ecf2"/><rect x="10" y="60" width="220" height="10" fill="#2f9e6e"/><g fill="#5b6b82"><rect x="26" y="28" width="40" height="24" rx="4"/><rect x="78" y="28" width="40" height="24" rx="4"/><rect x="130" y="28" width="40" height="24" rx="4"/><rect x="182" y="28" width="34" height="24" rx="4"/></g><rect x="30" y="84" width="40" height="8" rx="4" fill="#3b4250"/><rect x="170" y="84" width="40" height="8" rx="4" fill="#3b4250"/><rect x="0" y="96" width="240" height="4" fill="#3b4250"/></svg>',
+ plane:'<svg viewBox="0 0 240 110"><path d="M20 56q0-12 16-12h150q30 0 40 12-10 12-40 12H36q-16 0-16-12z" fill="#e8ecf2"/><path d="M110 56 70 98h22l52-42zM110 56 76 18h20l46 38z" fill="#c4ccd8"/><path d="M28 56 14 26h14l22 22z" fill="#d94a4a"/><g fill="#5b6b82"><circle cx="150" cy="54" r="3"/><circle cx="162" cy="54" r="3"/><circle cx="174" cy="54" r="3"/><circle cx="186" cy="54" r="3"/></g><path d="M206 50q10 2 14 6" stroke="#5b6b82" stroke-width="4" fill="none"/></svg>'};
+var WL_CMP=[['jug','ถังน้ำ 20 ลิตร',20,'ถัง'],['fridge','ตู้เย็น',60,'ตู้'],['moto','มอเตอร์ไซค์',110,'คัน'],['tuk','ตุ๊กตุ๊ก',350,'คัน'],['eleph','ลูกช้าง',1000,'ตัว'],['pickup','รถกระบะ',2000,'คัน'],['eleph','ช้างโต',5000,'ตัว'],['bus','รถเมล์',12000,'คัน'],['train','ตู้รถไฟฟ้า BTS',35000,'ตู้'],['plane','เครื่องบิน A320',42000,'ลำ']];
+function wlCmp(kg){var c=WL_CMP[0];WL_CMP.forEach(function(x){if(kg>=x[2]*0.95)c=x;});var n=kg/c[2],nt=n<1.5?'1':(n<3?(Math.round(n*10)/10).toString():String(Math.round(n)));return {ic:c[0],name:c[1],unit:c[3],n:n,txt:c[1]+' '+nt+' '+c[3]};}
+function wlIll(k,w){return '<span class="wl-ill" style="width:'+w+'px">'+(WL_ILL[k]||WL_ILL.bus)+'</span>';}
+var WL_KM=[['รอบสวนลุมฯ',2.5],['สุวรรณภูมิ → สยาม',30],['กรุงเทพ → อยุธยา',75],['กรุงเทพ → พัทยา',147],['กรุงเทพ → หัวหิน',195],['กรุงเทพ → โคราช',260],['กรุงเทพ → เชียงใหม่',685]];
+function wlKm(km){var c=null;WL_KM.forEach(function(x){if(km>=x[1]*0.9)c=x;});if(!c)return '';var n=km/c[1];return '= '+c[0]+(n>=1.8?' × '+Math.round(n):'');}
+function wlNum(n){return Math.round(n).toLocaleString('en-US');}
+// --- การ์ดหลังเล่นจบ ---
+var _wlLast=null;
+function wlDone(D){wlClose();_wlLast=D;var C=wlCmp(D.kg),ov=document.createElement('div');ov.id='wl-ov';ov.className='wl-ov';
+  ov.innerHTML='<div class="wl-sh" role="dialog" aria-label="สรุปการออกกำลังกาย"><div class="wl-top"><span>วันนี้ · '+woE(D.title||'ออกกำลังกาย')+'</span><button type="button" onclick="wlClose()" aria-label="ปิด">✕</button></div>'
+    +'<div class="wl-hi">เยี่ยมมาก! 💪</div><div class="wl-card"><small>วันนี้ยกไปทั้งหมด</small><div class="big">'+wlNum(D.kg)+' kg</div><div class="sub">เท่ากับยก <b>'+C.txt+'!</b></div><div class="wl-art">'+wlIll(C.ic,240)+'</div>'
+    +'<div class="ft"><b>KHUMTONE</b><span>'+fmtShort(TODAY_STR)+'</span></div></div>'
+    +'<div class="wl-st"><div><b>'+D.min+'</b><small>นาที</small></div><div><b>'+D.sets+'</b><small>เซ็ต</small></div><div><b>'+D.reps+'</b><small>ครั้ง</small></div></div>'
+    +(D.pr&&D.pr.length?'<div class="wl-pr">🏆 สถิติใหม่ <b>'+D.pr.slice(0,3).map(woE).join(', ')+'</b></div>':'')
+    +(D.next?'<div class="wl-nx">อีก <b>'+wlNum(D.next.left)+' kg</b> จะถึง '+woE(D.next.name)+'</div>':'')
+    +'<div class="wl-btns"><button type="button" onclick="wlClose()">เสร็จ</button><button type="button" class="p" onclick="wlShare()">แชร์สตอรี่</button></div></div>';
+  document.body.appendChild(ov);}
+function wlClose(){var o=document.getElementById('wl-ov');if(o)o.remove();}
+function wlNext(kg){for(var i=0;i<WL_CMP.length;i++)if(WL_CMP[i][2]>kg)return {name:WL_CMP[i][1],left:WL_CMP[i][2]-kg};return null;}
+// --- แชร์เป็นรูปสตอรี่ 1080×1920 ---
+function wlShare(){var D=_wlLast;if(!D)return;var C=wlCmp(D.kg),cv=document.createElement('canvas');cv.width=1080;cv.height=1920;var x=cv.getContext('2d'),F="'IBM Plex Sans Thai',sans-serif";
+  var g=x.createLinearGradient(0,0,0,1920);g.addColorStop(0,'#2a0d10');g.addColorStop(1,'#0e0607');x.fillStyle=g;x.fillRect(0,0,1080,1920);
+  var rr=function(X,Y,W,H,R){x.beginPath();x.moveTo(X+R,Y);x.arcTo(X+W,Y,X+W,Y+H,R);x.arcTo(X+W,Y+H,X,Y+H,R);x.arcTo(X,Y+H,X,Y,R);x.arcTo(X,Y,X+W,Y,R);x.closePath();};
+  rr(140,520,800,880,56);x.fillStyle='#06091a';x.fill();x.textAlign='center';x.fillStyle='#d8dbe8';x.font='500 44px '+F;x.fillText('วันนี้ยกไปทั้งหมด',540,640);
+  x.fillStyle='#fff';x.font='800 130px '+F;x.fillText(wlNum(D.kg)+' kg',540,790);x.fillStyle='#d8dbe8';x.font='500 44px '+F;x.fillText('เท่ากับยก '+C.txt+'!',540,870);
+  x.textAlign='left';x.fillStyle='#fff';x.font='800 36px '+F;x.fillText('KHUMTONE',200,1340);x.textAlign='right';x.fillStyle='#8f94ad';x.font='500 34px '+F;x.fillText(D.min+' นาที · '+D.sets+' เซ็ต',880,1340);
+  x.textAlign='center';x.fillStyle='#f4ecec';x.font='700 46px '+F;x.fillText((D.title||'')+' · '+fmtShort(TODAY_STR),540,1520);
+  var img=new Image(),svg=WL_ILL[C.ic]||WL_ILL.bus;svg=svg.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="600" height="300" ');
+  img.onload=function(){x.drawImage(img,240,930,600,300);cv.toBlob(function(b){if(!b){showToast('สร้างรูปไม่สำเร็จ');return;}var file=new File([b],'khumtone-workout.png',{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:'ยอดยกวันนี้'}).catch(function(){});}
+    else{var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='khumtone-workout.png';document.body.appendChild(a);a.click();setTimeout(function(){a.remove();},500);showToast('บันทึกรูปแล้ว');}},'image/png');};
+  img.onerror=function(){showToast('สร้างรูปไม่สำเร็จ');};img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);}
+// --- การ์ดสรุปยอดยก (สัปดาห์ / เดือน / ทั้งหมด) ---
+var _wlPer='week';
+function wlPer(p){_wlPer=p;renderWorkout();}
+function wlSumHtml(o){var t=TODAY_STR,a,b,pa,pb,lab,bars=[],bl=[];
+  if(_wlPer==='week'){a=woWeekStart(t);b=addDays(a,6);pa=addDays(a,-7);pb=addDays(a,-1);lab='สัปดาห์นี้ ('+fmtShort(a)+' – '+fmtShort(b)+')';}
+  else if(_wlPer==='month'){a=t.slice(0,8)+'01';var nm=new Date(+t.slice(0,4),+t.slice(5,7),0).getDate();b=t.slice(0,8)+String(nm).padStart(2,'0');var pm=new Date(+t.slice(0,4),+t.slice(5,7)-2,1);pa=pm.getFullYear()+'-'+String(pm.getMonth()+1).padStart(2,'0')+'-01';pb=addDays(a,-1);lab='เดือนนี้';}
+  else{a='2000-01-01';b=t;lab='ทั้งหมด';}
+  var R=wlAgg(o,a,b),P=pa?wlAgg(o,pa,pb):null,C=wlCmp(R.kg),cnt=Math.min(10,Math.max(1,Math.floor(C.n)));
+  if(_wlPer==='week'){for(var i=0;i<7;i++){var d=addDays(a,i);bars.push(R.days[d]||0);bl.push(['จ','อ','พ','พฤ','ศ','ส','อา'][i]);}}
+  else if(_wlPer==='month'){for(var d2=a;d2<=b;d2=addDays(d2,1)){bars.push(R.days[d2]||0);bl.push(+d2.slice(8)%5===1?String(+d2.slice(8)):'');}}
+  else{for(var k=5;k>=0;k--){var md=new Date(+t.slice(0,4),+t.slice(5,7)-1-k,1),ms=md.getFullYear()+'-'+String(md.getMonth()+1).padStart(2,'0');var s=0;Object.keys(R.days).forEach(function(dd){if(dd.slice(0,7)===ms)s+=R.days[dd];});bars.push(s);bl.push(['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'][md.getMonth()]);}}
+  var mx=Math.max.apply(null,bars.concat([1])),hi=_wlPer==='week'?(new Date(t+'T00:00:00+07:00').getDay()+6)%7:(_wlPer==='month'?+t.slice(8)-1:bars.length-1);
+  var dl=P&&P.kg>0?Math.round((R.kg-P.kg)/P.kg*100):null;
+  var seg='<div class="wl-seg" role="tablist">'+[['week','สัปดาห์'],['month','เดือน'],['all','ทั้งหมด']].map(function(x){return '<button type="button" role="tab" aria-selected="'+(_wlPer===x[0])+'" class="'+(_wlPer===x[0]?'on':'')+'" onclick="wlPer(\''+x[0]+'\')">'+x[1]+'</button>';}).join('')+'</div>';
+  var fun=[];fun.push('<div><small>Push-up รวม</small><b>'+wlNum(R.push)+'</b><em>ครั้ง</em></div>');fun.push('<div><small>Plank รวม</small><b>'+Math.round(R.plank/60)+'</b><em>นาที</em></div>');
+  if(R.km>0)fun.push('<div><small>เดินจาก Fitbit</small><b>'+(Math.round(R.km*10)/10)+' กม.</b><em>'+(wlKm(R.km)||'&nbsp;')+'</em></div>');
+  if(R.akcal>0)fun.push('<div><small>เผาผลาญจากการขยับ</small><b>'+wlNum(R.akcal)+'</b><em>kcal = ข้าวมันไก่ '+Math.max(1,Math.round(R.akcal/600))+' จาน</em></div>');
+  return '<div class="woe-card wl-sum"><div class="wr-ch">'+woTile('dumb','heart',30,16)+'<b>สรุปยอดยก</b></div>'+seg
+    +'<div class="wl-tot"><small>'+lab+'</small><div class="big">'+wlNum(R.kg)+' kg</div>'+(R.kg>0?'<div class="eq">= <b>'+C.txt+'</b></div><div class="wl-row">'+Array(cnt+1).join(wlIll(C.ic,cnt>5?30:44))+'</div>':'<div class="eq">ยังไม่มีบันทึกน้ำหนักในช่วงนี้ — กด “เริ่ม + บันทึกน้ำหนัก”</div>')
+    +(dl!=null?'<div class="dl '+(dl>=0?'up':'dn')+'">'+(dl>=0?'▲ ':'▼ ')+Math.abs(dl)+'% จาก'+(_wlPer==='week'?'สัปดาห์':'เดือน')+'ก่อน</div>':'')+'</div>'
+    +'<div class="wl-bars'+(bars.length>12?' many':'')+'">'+bars.map(function(v,i){return '<div><span>'+(v&&bars.length<=12?(v>=1000?(Math.round(v/100)/10)+'k':Math.round(v)):'')+'</span><i style="height:'+Math.max(3,Math.round(v/mx*80))+'px" class="'+(i===hi?'hi':(v?'on':''))+'"></i><em>'+bl[i]+'</em></div>';}).join('')+'</div>'
+    +'<div class="wl-fun">'+fun.join('')+'</div></div>';}
 /* ลำดับท่าตามที่เล่นจริง (12 ธ.ค. แบบ A) — wrSetDone จด S.ord (ท่าที่กดเสร็จเซ็ตแรก ตามลำดับ) → wrSessSave เก็บ o.ordLog [{pg,d,ids}] (sync) · เรียนจาก 8 ครั้งล่าสุดของโปรแกรมนั้น (≥2 ครั้งถึงใช้) · โหมด localStorage wo_ord_mode auto|prog */
 function wrOrdLearn(o,pg){var L=(o.ordLog||[]).filter(function(r){return r.pg===pg.id&&Array.isArray(r.ids)&&r.ids.length>1;}).slice(-8),sc={},cnt={};
   L.forEach(function(r){r.ids.forEach(function(id,i){sc[id]=(sc[id]||0)+i/(r.ids.length-1);cnt[id]=(cnt[id]||0)+1;});});
@@ -5389,7 +5483,7 @@ function wmmPick(m){_wmmSel=(_wmmSel===m?'':m);var el=document.getElementById('w
 function woLibHtml(o){
   if(woPack1(o)|woPack2(o)|woPack3(o))woSave(o);
   try{document.body.classList.toggle('wr-hero-open',localStorage.getItem('wo_hero_open')==='1');}catch(e){}
-  return wrSlim(o)+'<div class="wb-r1">'+wrHero(o)+wrStats(o)+'</div><div class="wb-r2">'+wrTodayA(o)+'<div class="wb-side">'+wrProg(o)+wrBadges(o)+'</div></div>'+wpWeek(o)+wmmHtml(o)+wrProgs(o)+wrLib(o);
+  return wrSlim(o)+'<div class="wb-r1">'+wrHero(o)+wrStats(o)+'</div><div class="wb-r2">'+wrTodayA(o)+'<div class="wb-side">'+wlSumHtml(o)+wrProg(o)+wrBadges(o)+'</div></div>'+wpWeek(o)+wmmHtml(o)+wrProgs(o)+wrLib(o);
 }
 function woLibHtmlOld(o){
   return wpCoach(o)+wpWeek(o)+'<div class="wo-grid two lib"><section class="wo-col"><div class="wo-h"><b>คลังท่าออกกำลัง</b><button type="button" class="wo-btn" onclick="woExDlg()">+ เพิ่มท่า</button></div><div class="wo-exg">'

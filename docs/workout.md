@@ -215,3 +215,11 @@ Workout `wo*` and the separate GAS project "KHUMTONE Health" (`gas/health-sync.g
   - `wrOrdLearn` averages the normalised position over the last 8 sessions of that program. `wrOrdItems` applies the order when the mode is `auto` (localStorage `wo_ord_mode`) and there are ≥2 sessions.
   - Today's card shows numbered rows (`.wb-no`, first = `.f`) with the tag "เรียงตามที่คุณเล่นจริง · n ครั้งล่าสุด". The `wrOrdToggle` button switches to program order (ตามโปรแกรม) and back.
   - `wrSess` starts sessions in the same order.
+
+## ยอดยกรวม แบบ Hevy (`wl*`, 12 ธ.ค. 2026 — mockup LF แบบ A)
+- **ปริมาณยก (volume)** = Σ น้ำหนัก × ครั้ง ของทุกเซ็ตใน `o.lifts`. ถ้าเป็นท่า bodyweight (w=0) จะประมาณจากน้ำหนักตัวด้วย `wlBw()` (ค่าล่าสุดจาก `woH`, ถ้าไม่มีใช้ 70) × ค่าตัวคูณในตาราง `WL_BWF` (push-up 0.64, pull-up 1.0, dip 0.9, squat 0.7, plank 0, ...). ตัวที่คำนวณคือ `wlRecKg`.
+- `wlAgg(o,a,b)` → {kg, sets, reps, push, plank, days, km (ระยะทางจาก Fitbit), akcal (kcal จากการขยับ)}.
+- ตัวเปรียบเทียบ `WL_CMP` (20 กก. ถังน้ำ → 42,000 กก. เครื่องบิน) ผ่าน `wlCmp(kg)` → {txt,ic}. ถ้าคูณได้ไม่ถึง 1.5 ใช้คำว่า "1 คัน". `wlNext(kg)` = ต้องยกอีกเท่าไรจะถึงระดับถัดไป. รูปประกอบเป็น SVG ในตาราง `WL_ILL`.
+- **การ์ดหลังเล่นเสร็จ** `wlDone(D)` (`#wl-ov`): `wrSessSave` เรียกเมื่อ kg>0 แทน toast แบบเดิม. แสดงนาที/เซ็ต/ครั้ง, สถิติใหม่ (PR) และระดับถัดไป. ปุ่ม "แชร์สตอรี่" `wlShare()` วาด canvas ขนาด 1080×1920 แล้วส่งให้ `navigator.share` (ถ้าแชร์ไม่ได้จะดาวน์โหลด PNG แทน). `wlDone` จะปิดการ์ดเก่าก่อนเปิดใหม่เสมอ.
+- **การ์ดสรุป** `wlSumHtml(o)` อยู่บนสุดของ `.wb-side` (ใน `woLibHtml`). สลับช่วงด้วย `wlPer('week'|'month'|'all')` (`_wlPer`): มียอดรวม, ตัวเปรียบเทียบ, % เทียบกับช่วงก่อน, กราฟแท่ง (สัปดาห์ 7 แท่ง / เดือนเป็นรายวัน / ทั้งหมด 6 เดือน), และช่องเล็ก push-up, plank, ระยะเดิน Fitbit (`WL_KM`), kcal เทียบเป็นข้าวมันไก่ (จานละ 600 kcal). ลูป Fitbit ย้อนหลังได้ไม่เกิน 400 วัน.
+- smoke: `workout lifted total`.
