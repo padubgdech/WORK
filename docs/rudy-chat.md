@@ -11,3 +11,10 @@ Floating Rudy chat panel `rc*`.
   All-day / multi-day events (3 Nov): Gemini returns `allDay` + `endDate`; card shows range; confirm → new GAS action
   `addAllDayEvent` (dashboard-extra.gs: name, date, endDate inclusive → CalendarApp.getDefaultCalendar().createAllDayEvent).
   Events without a clock time are all-day. Greeting is computed live in `rcRender` (not stored).
+
+- **Model chain (12 Dec 2026):** new `gas/gemini-chain.gs` → `geminiGenerate_(payload)` tries `gemini-4-hydrogen` → `gemini-3.8-flash` →
+  `gemini-3.5-flash-lite` (free tier: 20/20/500 per day). Quota/5xx/404/slow (>25 s) → model skipped via Script Property `gemskip_<model>`
+  (daily 429 → until Pacific midnight ≈ 15:00 TH; per-minute 429 → 65 s). Last model always tried. Thinking models get
+  `thinkingConfig.thinkingLevel:'low'` (retried without it on a 400 about thinking). `askGemini` (รหัส.gs — Rudy LINE + `askRudy`) and
+  `aiReadBooking_` both use it. Editor tools: `gemListModels`, `gemStatus`, `gemResetSkips`, `gemTest`. Last model used: property `gem_last`.
+  Frontend: `api()` timeout 65 s for `askRudy`; Rudy panel / workout / trip suggestion timers 70 s.

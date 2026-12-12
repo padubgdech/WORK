@@ -1,4 +1,4 @@
-// dashboard-ai.gs — อ่านรูปใบจอง (ตั๋วเครื่องบิน / ที่พัก / รถไฟ / ตั๋ว / ใบเสร็จ) ด้วย Gemini แล้วตอบเป็น JSON
+// dashboard-ai.gs — อ่านรูปใบจอง (ตั๋วเครื่องบิน / ที่พัก / รถไฟ / ตั๋ว / ใบเสร็จ) ด้วย Gemini แล้วตอบเป็น JSON (รุ่นไล่ตาม gemini-chain.gs)
 // เรียกจาก dashboard: POST ?action=readBooking  body {image:"data:image/jpeg;base64,...", ctx:{trip,start,end,today,cur,stops:[...]}}
 // hook: handleDashboardPost_ (dashboard-upload.gs) ส่ง action=readBooking มาที่ handleDashboardAi_(e)
 // คีย์ Gemini: Script Property GEMINI_API_KEY ก่อน ถ้าไม่มีจะหาใน CONFIG (ชื่อที่มีคำว่า gemini)
@@ -28,8 +28,6 @@ return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentS
 function aiReadBooking_(dataUrl, ctx) {
 var m = String(dataUrl).match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
 if (!m) return { ok: false, error: 'not an image' };
-var key = aiGeminiKey_();
-if (!key) return { ok: false, error: 'no gemini key' };
 var prompt = 'You read travel booking screenshots (flight e-tickets, hotel/Airbnb confirmations, train/bus tickets, activity tickets, car rental, travel insurance, receipts). '
 + 'Trip context: ' + JSON.stringify(ctx) + '. Use the trip year for dates without a year. '
 + 'Return ONLY JSON: {"items":[{"type":"flight|hotel|train|car|ticket|ins|other",'
@@ -44,14 +42,9 @@ var payload = {
 contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: m[1], data: m[2] } }] }],
 generationConfig: { temperature: 0.1, responseMimeType: 'application/json' }
 };
-var res = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(key), {
-method: 'post', contentType: 'application/json', payload: JSON.stringify(payload), muteHttpExceptions: true
-});
-var code = res.getResponseCode();
-if (code !== 200) return { ok: false, error: 'gemini ' + code, detail: String(res.getContentText()).slice(0, 300) };
-var j = JSON.parse(res.getContentText());
-var txt = '';
-try { txt = j.candidates[0].content.parts.map(function (p) { return p.text || ''; }).join(''); } catch (e2) {}
+var g = geminiGenerate_(payload);
+if (!g.ok) return { ok: false, error: 'gemini ' + (g.code || '') + ' ' + String(g.error || '').slice(0, 200) };
+var txt = g.text;
 var data = null;
 try { data = JSON.parse(txt); } catch (e3) { var mm = String(txt).match(/\{[\s\S]*\}/); if (mm) { try { data = JSON.parse(mm[0]); } catch (e4) {} } }
 if (!data || !data.items) return { ok: false, error: 'bad ai reply', raw: String(txt).slice(0, 300) };

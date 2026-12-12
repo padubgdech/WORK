@@ -2528,7 +2528,7 @@ function api(p,cb){
   var sk=authSess();if(sk&&p.action!=='authLine')p._s=sk;
   var url=GAS+'?'+Object.keys(p).map(function(k){return k+'='+encodeURIComponent(p[k]);}).join('&');
   var s=document.createElement('script');
-  var to=setTimeout(function(){window[n]=function(){};if(s.parentNode)s.parentNode.removeChild(s);if(cb)cb(null);},25000);
+  var to=setTimeout(function(){window[n]=function(){};if(s.parentNode)s.parentNode.removeChild(s);if(cb)cb(null);},p.action==='askRudy'?65000:25000);
   window[n]=function(d){clearTimeout(to);delete window[n];if(s.parentNode)s.parentNode.removeChild(s);
     if(d&&d.auth===false&&LIFF_ID&&p.action!=='authLine'&&p.action!=='authLogout'){authLost(function(){api(p,cb);},sk||'');return;}
     if(cb)cb(d);};
@@ -4041,7 +4041,7 @@ function woAiRun(){if(_woAiBusy)return;var o=woLoad(),ref=woRefDay(o),rows=[];
   var prompt='You are Rudy, a friendly Thai fitness coach. Analyze 7 days of watch data (date,steps,exerciseMin,sleepH,deep%,rem%,bedtime,restingHR,HRV): '+rows.join(';')
     +'. Goals: steps '+(g.steps||8000)+', exercise '+(g.min||30)+' min/day, sleep 7h. Readiness '+(R?R.score:'?')+'/100. Reply ONLY JSON in Thai: {"summary":"1-2 sentences","good":["..."],"warn":["..."],"tips":["specific actions for today"]} max 3 items each, use the numbers.';
   _woAiBusy=true;renderWorkout();
-  var done=false,to=setTimeout(function(){if(done)return;done=true;_woAiBusy=false;showToast('Rudy ตอบช้าไป ลองใหม่อีกครั้ง');renderWorkout();},40000);
+  var done=false,to=setTimeout(function(){if(done)return;done=true;_woAiBusy=false;showToast('Rudy ตอบช้าไป ลองใหม่อีกครั้ง');renderWorkout();},70000);
   api({action:'askRudy',prompt:encodeURIComponent(prompt)},function(r){if(done)return;done=true;clearTimeout(to);_woAiBusy=false;
     var js=null;try{var raw=String(r&&r.reply||'');var m=raw.match(/\{[\s\S]*\}/);js=JSON.parse(m?m[0]:raw);}catch(e){}
     if(js&&js.summary){try{localStorage.setItem('wo_ai_v1',JSON.stringify({k:woAiKey(ref),d:TODAY_STR,js:js}));}catch(e){}}else showToast('Rudy วิเคราะห์ไม่สำเร็จ ลองใหม่');
@@ -4430,7 +4430,7 @@ function woInsAiRun(){if(_woInsAi)return;var o=woLoad(),end=woRefDay(o),n=_woHN,
   ['steps','sleep','min','rhr','hrv'].forEach(function(k){var C=woCmp(woSeriesOf(o,k,days),woSeriesOf(o,k,prev),WO_MX[k]);if(C.a!=null)parts.push(k+'='+(Math.round(C.a*10)/10)+(C.b!=null?'(prev '+(Math.round(C.b*10)/10)+')':''));});
   var late=0,cnt=0;days.forEach(function(d){var f=woFb(d);if(f.sl&&f.sl.st){cnt++;if(woTmin(f.sl.st)>=24*60)late++;}});
   var prompt='You are Rudy, a friendly Thai fitness coach. Period: last '+n+' days ending '+end+'. Averages: '+parts.join(', ')+'. Late bedtimes after midnight: '+late+'/'+cnt+'. Goals: steps '+(o.goal.steps||8000)+', exercise '+(o.goal.min||30)+'min/day, sleep 7h. Reply ONLY JSON in Thai: {"headline":"1 short sentence with the main change","summary":"2 sentences","next":"1 concrete goal for the next period"}';
-  _woInsAi=true;renderWorkout();var done=false,to=setTimeout(function(){if(done)return;done=true;_woInsAi=false;showToast('Rudy ตอบช้าไป ลองใหม่อีกครั้ง');renderWorkout();},40000);
+  _woInsAi=true;renderWorkout();var done=false,to=setTimeout(function(){if(done)return;done=true;_woInsAi=false;showToast('Rudy ตอบช้าไป ลองใหม่อีกครั้ง');renderWorkout();},70000);
   api({action:'askRudy',prompt:encodeURIComponent(prompt)},function(r){if(done)return;done=true;clearTimeout(to);_woInsAi=false;var js=null;try{var raw=String(r&&r.reply||'');var mm=raw.match(/\{[\s\S]*\}/);js=JSON.parse(mm?mm[0]:raw);}catch(e){}
     if(js&&(js.summary||js.headline)){var c={};try{c=JSON.parse(localStorage.getItem('wo_ai_ins_v1')||'{}')||{};}catch(e){}c[n]={d:TODAY_STR,end:end,js:js};try{localStorage.setItem('wo_ai_ins_v1',JSON.stringify(c));}catch(e){}}else showToast('Rudy วิเคราะห์ไม่สำเร็จ ลองใหม่');renderWorkout();});}
 function woInsHero(end,n){var c=null;try{c=(JSON.parse(localStorage.getItem('wo_ai_ins_v1')||'{}')||{})[n];}catch(e){}
@@ -7451,7 +7451,7 @@ function tpRudyAsk(fresh){
   var catW={famous:'famous sights',food:'local food, street food and markets',cafe:'cafes',nature:'nature, parks and viewpoints',culture:'temples and museums',shop:'shopping areas'}[_tpRCat]||'a good mix of sights, food and experiences';
   var prompt='Suggest 6 places in '+city+(ctry?', '+ctry:'')+' for a '+days+'-day stay, focus: '+catW+'.'+(have.length?' Skip: '+have.join('; ')+'.':'')
     +' Put nearby places on the same day (day 1..'+days+'). Reply ONLY a JSON array: [{"name":"name as on OpenStreetMap (English or local)","th":"Thai name","type":"Thai category 1-2 words","why":"Thai reason under 50 chars","day":1}]';
-  var fin=false,to=setTimeout(function(){if(fin)return;fin=true;_tpRBusy=false;var b=document.getElementById('tps-rb-l');if(b)b.innerHTML='<div class="tp-rb-e">Rudy ตอบช้า — ลองกด ✨ แนะนำ อีกครั้ง</div>';},30000);
+  var fin=false,to=setTimeout(function(){if(fin)return;fin=true;_tpRBusy=false;var b=document.getElementById('tps-rb-l');if(b)b.innerHTML='<div class="tp-rb-e">Rudy ตอบช้า — ลองกด ✨ แนะนำ อีกครั้ง</div>';},70000);
   api({action:'askRudy',prompt:encodeURIComponent(prompt)},function(r){
     if(fin)return;fin=true;clearTimeout(to);_tpRBusy=false;
     var a=null;try{var raw=String(r&&r.reply||'');var m=raw.match(/\[[\s\S]*\]/);a=JSON.parse(m?m[0]:raw);}catch(e){}
@@ -9123,7 +9123,7 @@ function rcSend(){
     +' Read the Thai message and reply with ONLY one JSON object, no markdown: {"type":"task|event|note|query|find|chat","name":"short Thai title","date":"YYYY-MM-DD or empty","endDate":"YYYY-MM-DD last day or empty","allDay":true|false,"startTime":"HH:MM or empty","endTime":"","priority":"High|Medium|Low","location":"","note":"extra detail or note content","queryDate":"YYYY-MM-DD","reply":"short Thai reply"}.'
     +' Rules: meeting/appointment/นัด/trip/ไปเที่ยว/ลา/holiday or a clock time -> event (บ่ายสอง=14:00, สองทุ่ม=20:00, 10 โมง=10:00). A day range like "13 ถึง 23" or "13-23" -> date=first day, endDate=last day. No clock time -> allDay true. Day numbers without a month mean the next such date on/after today. To-do -> task (no date given -> empty date). จด/note/บันทึก/ไอเดีย -> note (name=title, note=full content). Asking what is scheduled or what to do -> query with queryDate. Asking to find/look up something written in notes (หา/ค้น/จดไว้/ใน note/โน้ต...มีอะไร) -> find with name=the Thai search keywords only. Otherwise chat with a helpful reply. ด่วน/urgent -> High, default Medium. Resolve พรุ่งนี้/มะรืน/ศุกร์นี้/สัปดาห์หน้า from today.'
     +'\nMessage: '+text;
-  var fin=false,to=setTimeout(function(){if(fin)return;fin=true;_rcBusy=false;rcPush({who:'bot',text:'ขอโทษครับ ตอบช้าไป ลองส่งใหม่อีกครั้งนะครับ'});},30000);
+  var fin=false,to=setTimeout(function(){if(fin)return;fin=true;_rcBusy=false;rcPush({who:'bot',text:'ขอโทษครับ ตอบช้าไป ลองส่งใหม่อีกครั้งนะครับ'});},70000);
   api({action:'askRudy',prompt:encodeURIComponent(prompt)},function(r){
     if(fin)return;fin=true;clearTimeout(to);_rcBusy=false;
     var js=null;try{var raw=String(r&&r.reply||'');var m=raw.match(/\{[\s\S]*\}/);js=JSON.parse(m?m[0]:raw);}catch(e){}
