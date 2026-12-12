@@ -9,7 +9,8 @@ Personal task dashboard for Dech (KHUMTONE). Thai UI. Read this before changing 
   It is also the Rudy LINE bot (webhook in `doPost`, triggers `processMessage` every minute, `morningRoutine`, `eveningReview`).
 - **Dashboard deployment:** the one whose URL contains `AKfycbzUocf5...FrnjvFc4eHA` (same as `GAS` in index.html).
   When deploying: Manage deployments → pick THAT deployment → pencil → Version: New version. Never "New deployment" (URL would change).
-  Other active deployments (versions 183–188, 19, 20, 64) belong to the LINE bot — don't touch.
+  The RUDY LINE channel's webhook ALSO points to this deployment (checked 12 Dec 2026 in LINE Developers → RUDY → Messaging API), so `doPost`
+  changes go live with it. Other active deployments (versions 183–188, 19, 20, 64) are old — don't touch.
 - **Data:** Notion database (Tasks), properties: Task (title), Priority, Status, Action Date, End Date, Note, Repeat (select Daily/Weekly/Monthly), Pinned (checkbox).
 - `gas/*.gs` in this repo = copies of the files added to the GAS project (keep in sync).
 

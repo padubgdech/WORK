@@ -21,3 +21,6 @@ Dashboard actions installed in the LINE/Rudy Apps Script project. Read before ch
 - **Version 202 (12 Dec 2026): Rudy agent.** New file `rudy-agent.gs`; route `rudyAgent` in dashboard-extra.gs; hook in `processMessage` (รหัส.gs,
   just above `// ที่เหลือเหมือนเดิม` / `detectIntent`). `geminiGenerate_` got `opt.raw` (function-call replies). Tested live: calendar question (Hydrogen 5.4 s),
   note search (3.8 Flash 16 s), add task + mark done (test task "ทดสอบ Rudy agent" left as Done in Notion). Details: `docs/rudy-chat.md`.
+- **Versions 203–204 (12 Dec 2026):** Rudy memory, AI morning/evening briefs, LINE image reading (`doPost` image branch + `processMessage` `[[IMG:id]]`
+  branch, see `docs/rudy-chat.md`), guard that retries with 3.8 Flash/Hydrogen when Lite claims an action without calling a tool. The RUDY channel's
+  webhook URL is the dashboard deployment (AKfycbzUocf5…), so the doPost change is live with v203+.
