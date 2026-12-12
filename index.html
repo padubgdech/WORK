@@ -2275,6 +2275,11 @@ body.pg-training .avatar{background:#1f1012;color:#e8c9cb;border-color:#3a1f1f}
 .wl-bars{display:flex;align-items:flex-end;gap:6px;height:118px;margin:12px 0 4px;padding:0 2px}.wl-bars>div{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}.wl-bars span{font-size:9.5px;color:#a99597;height:12px}.wl-bars i{display:block;width:100%;border-radius:5px;background:#2a1517}.wl-bars i.on{background:#5a2a2e}.wl-bars i.hi{background:#ff2d3a}.wl-bars em{font-style:normal;font-size:10.5px;color:#a99597;height:14px}
 .wl-bars.many{gap:2px}.wl-bars.many i{border-radius:2px}
 .wl-fun{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.wl-fun div{background:#170b0d;border:1px solid #2c1719;border-radius:14px;padding:10px 12px}.wl-fun small{display:block;font-size:11px;color:#a99597}.wl-fun b{display:block;font-size:19px;color:#fff}.wl-fun em{display:block;font-style:normal;font-size:11.5px;color:#ffb0b5;margin-top:2px}
+.wr-live{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin:0 0 12px;padding:12px 14px;border-radius:16px;border:1px solid rgba(255,59,71,.45);background:linear-gradient(90deg,rgba(255,59,71,.16),rgba(255,59,71,.04));color:inherit;font:inherit;cursor:pointer}
+.wr-live .dot{width:10px;height:10px;border-radius:50%;background:#ff3b47;box-shadow:0 0 0 0 rgba(255,59,71,.6);animation:wrLive 1.6s infinite;flex:none}
+.wr-live div{flex:1;min-width:0}.wr-live b{display:block;font-size:14px}.wr-live small{display:block;font-size:12px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wr-live span{font-size:12px;font-weight:700;color:#ff6b73;flex:none}
+@keyframes wrLive{70%{box-shadow:0 0 0 8px rgba(255,59,71,0)}100%{box-shadow:0 0 0 0 rgba(255,59,71,0)}}
 </style>
 </head>
 <body>
@@ -3839,7 +3844,8 @@ function woSyncObj(o){var cut=addDays(TODAY_STR,-180),h={};Object.keys(o.health)
   return {ex:o.ex,progs:o.progs,goal:o.goal,pack1:o.pack1||0,pack2:o.pack2||0,lifts:(o.lifts||[]).filter(function(l){return l.date>=addDays(TODAY_STR,-730);}),exHide:(o.exHide||[]).slice(-300),ordLog:(o.ordLog||[]).slice(-60),logs:o.logs.filter(function(l){return l.date>=cut&&!l.ext;}),health:h,ts:o.ts};}
 function woPush(){if(typeof nxPutKey!=='function'||(typeof _nxSync!=='undefined'&&_nxSync.off))return;var d=woLoad();try{nxPutKey('workout__all',JSON.stringify(woSyncObj(d)),d.ts||Date.now(),function(){});}catch(e){}}
 function woPull(){if(Date.now()-_woPulled<15000||typeof nxGetKeys!=='function'||(typeof _nxSync!=='undefined'&&_nxSync.off))return;_woPulled=Date.now();
-  try{nxGetKeys(['workout__all','health__fitbit','health__fitbit_ex','health__apple','workout__wmorder','health__body','health__evolt','workout__ord_ev','workout__ord_sec','health__checkup','health__eye','health__fbready','workout__plan'],function(st,got){if(st!=='ok'||!got)return;
+  try{nxGetKeys(['workout__all','health__fitbit','health__fitbit_ex','health__apple','workout__wmorder','health__body','health__evolt','workout__ord_ev','workout__ord_sec','health__checkup','health__eye','health__fbready','workout__plan','workout__sess'],function(st,got){if(st!=='ok'||!got)return;
+    try{wrSessAdopt(got.workout__sess);}catch(e){}
     try{var gp=got.workout__plan&&JSON.parse(got.workout__plan.html||'null'),lp=wpLoad();if(gp&&gp.d&&(gp._ts||0)>(lp._ts||0)){localStorage.setItem(WP_KEY,JSON.stringify(gp));var pg5=woPage();if(pg5&&!document.querySelector('#overlay.open')&&!_woP)renderWorkout();}}catch(e){}
     ['ev','sec'].forEach(function(nm){try{var g=got['workout__ord_'+nm],gv2=g&&JSON.parse(g.html||'null'),lv2=JSON.parse(localStorage.getItem('wo_ord_'+nm)||'null');if(gv2&&gv2.ids&&(gv2.ts||0)>((lv2&&lv2.ts)||0)){localStorage.setItem('wo_ord_'+nm,JSON.stringify(gv2));var pg3=woPage();if(pg3&&!document.querySelector('#overlay.open')&&!_woP)renderWorkout();}}catch(e){}});
     try{var gb=got.health__fbready&&JSON.parse(got.health__fbready.html||'null'),lb=woFbr();if(gb&&(gb._ts||0)>(lb._ts||0)){localStorage.setItem('wo_fbready',JSON.stringify(gb));_woFbrCal=null;}}catch(e){}
@@ -5236,11 +5242,35 @@ function wrBest(x,l){var b=0;(l.sets||[]).forEach(function(st){var v=x&&x.type==
 function wrBestTxt(x,l){var best=null,bv=0;(l.sets||[]).forEach(function(st){var v=x&&x.type==='time'?(+st.s||0):(+st.w>0?(+st.w)*(1+(+st.r||0)/30):(+st.r||0));if(v>bv){bv=v;best=st;}});if(!best)return '—';return x&&x.type==='time'?best.s+' วิ':(+best.w>0?best.w+' กก. × '+best.r:best.r+' ครั้ง');}
 function wrUnit(x,l){return x&&x.type==='time'?'วินาที':(l&&l.some(function(q){return (q.sets||[]).some(function(st){return +st.w>0;});})?'กก. (1RM ประมาณ)':'ครั้ง');}
 function wrSess(pid,exId){var o=woLoad(),pg=pid?o.progs.filter(function(p){return p.id===pid;})[0]:null,d=null;try{d=JSON.parse(localStorage.getItem(WR_SESS)||'null');}catch(e){}
-  if(d&&d.date===TODAY_STR&&d.pid===(pid||null)&&(pid||d.one===exId)){_wrS=d;}
+  var live=d&&d.date===TODAY_STR&&!d.fin&&Array.isArray(d.ex)&&d.rudy&&d.ex.some(function(e){return e.sets.some(function(q){return q.dn;});});
+  if(live){_wrS=d;var want=pg?pg.items.map(function(it){return it.ex;}):[exId];want.forEach(function(id){if(!d.ex.some(function(e){return e.id===id;})){var x=wrExObj(o,id);if(x){var L=wrLifts(o,id),last=L[L.length-1],n=Math.max(1,+x.sets||3),sets=last?last.sets.map(function(st){return {w:+st.w||0,r:+st.r||0,s:+st.s||0,dn:0,f:0};}):[];while(sets.length<n)sets.push({w:0,r:+x.reps||10,s:+x.sec||30,dn:0,f:0});d.ex.push({id:id,sets:sets});}}});
+    if(exId&&!pg){var k=d.ex.findIndex(function(e){return e.id===exId;});if(k>=0)d.cur=k;}}
+  else if(d&&d.date===TODAY_STR&&d.pid===(pid||null)&&(pid||d.one===exId)){_wrS=d;}
   else{var its=pg?wrOrdItems(o,pg).items:[{ex:exId,sets:3}];_wrS={pid:pid||null,one:pid?null:exId,date:TODAY_STR,t0:Date.now(),ex:its.map(function(it){var x=wrExObj(o,it.ex);if(!x)return null;var L=wrLifts(o,x.id),last=L[L.length-1],n=Math.max(1,+it.sets||+x.sets||3);
       var sets=last?last.sets.map(function(st){return {w:+st.w||0,r:+st.r||0,s:+st.s||0,dn:0,f:0};}):[];while(sets.length<n)sets.push({w:sets.length?sets[sets.length-1].w:0,r:sets.length?sets[sets.length-1].r:(+it.reps||+x.reps||10),s:sets.length?sets[sets.length-1].s:(+it.sec||+x.sec||30),dn:0,f:0});return {id:x.id,sets:sets.slice(0,Math.max(n,sets.length))};}).filter(Boolean)};}
   wrSessRender();}
-function wrSessKeep(){try{localStorage.setItem(WR_SESS,JSON.stringify(_wrS));}catch(e){}}
+function wrSessKeep(){if(_wrS)_wrS.ts=Date.now();try{localStorage.setItem(WR_SESS,JSON.stringify(_wrS));}catch(e){}wrSessPush();}
+/* ===== เซสชันที่กำลังเล่น sync กับ Rudy (12 ธ.ค.) — key workout__sess · ส่งรูปเครื่องเล่นใน LINE → Rudy บันทึกเซ็ตถัดไป (gas/rudy-agent.gs rw*) ===== */
+var _wrPushT=null,_wrPollT=null;
+function wrSessPush(none){clearTimeout(_wrPushT);_wrPushT=setTimeout(function(){if(typeof nxPutKey!=='function')return;var v=none?{none:1,ts:Date.now()}:_wrS;if(!v)return;try{nxPutKey('workout__sess',JSON.stringify(v),v.ts||Date.now(),function(){});}catch(e){}},none?0:1200);}
+function wrSessEnd(){try{localStorage.removeItem(WR_SESS);}catch(e){}_wrS=null;try{localStorage.setItem('wo_sess_end',String(Date.now()));}catch(e){}wrSessPush(1);}
+function wrSessDiscard(){wrSessEnd();closeModal();renderWorkout();}
+function wrSessLocal(){try{return JSON.parse(localStorage.getItem(WR_SESS)||'null');}catch(e){return null;}}
+function wrSessAdopt(g){var r=null;try{r=g&&JSON.parse(g.html||'null');}catch(e){}if(!r||!r.ts)return;var l=wrSessLocal(),lt=Math.max((l&&l.ts)||0,+localStorage.getItem('wo_sess_end')||0);
+  if(r.ts<=lt){if(l&&l.ts>r.ts)wrSessPush();return;}
+  var open=!!document.querySelector('#overlay.open .wrs-modal');
+  if(r.none||r.done){if(l){try{localStorage.removeItem(WR_SESS);}catch(e){}if(open){_wrS=null;closeModal();}renderWorkout();}return;}
+  if(!Array.isArray(r.ex))return;var o=woLoad(),add=0;(r.newEx||[]).forEach(function(x){if(x&&x.id&&!o.ex.some(function(e){return e.id===x.id;})){o.ex.push({id:x.id,name:x.name,type:x.type==='time'?'time':'reps',reps:+x.reps||10,sets:+x.sets||3,sec:+x.sec||30,cat:x.cat||'mach',desc:'เพิ่มจาก Rudy'});add=1;}});if(add)woSave(o);
+  try{localStorage.setItem(WR_SESS,JSON.stringify(r));}catch(e){}
+  if(r.fin){_wrS=r;wrSessSave();return;}
+  if(open){var nb=0,ob=0;r.ex.forEach(function(e){nb+=e.sets.filter(function(q){return q.dn;}).length;});if(_wrS)_wrS.ex.forEach(function(e){ob+=e.sets.filter(function(q){return q.dn;}).length;});_wrS=r;wrSessRender();if(nb>ob)showToast('📷 Rudy บันทึกเซ็ตให้แล้ว');}
+  else renderWorkout();}
+function wrSessPull(){if(typeof nxGetKeys!=='function'||(typeof _nxSync!=='undefined'&&_nxSync.off))return;try{nxGetKeys(['workout__sess'],function(st,got){if(st==='ok'&&got)wrSessAdopt(got.workout__sess);});}catch(e){}}
+function wrSessPoll(){clearInterval(_wrPollT);_wrPollT=setInterval(function(){if(!document.querySelector('#overlay.open .wrs-modal')){clearInterval(_wrPollT);return;}if(!document.hidden)wrSessPull();},6000);}
+function wrSessOpen(){var d=wrSessLocal();if(!d||!Array.isArray(d.ex))return;_wrS=d;wrSessRender();wrSessPull();}
+function wrLiveHtml(o){var d=wrSessLocal();if(!d||!Array.isArray(d.ex)||d.date!==TODAY_STR||d.fin)return '';var dn=0,tot=0,rd=0;d.ex.forEach(function(e){tot+=e.sets.length;e.sets.forEach(function(q){if(q.dn){dn++;if(q.rd)rd++;}});});if(!dn)return '';
+  var pg=d.pid?o.progs.filter(function(p){return p.id===d.pid;})[0]:null,e=d.ex[d.cur||0],x=e&&wrExObj(o,e.id);
+  return '<button type="button" class="wr-live" onclick="wrSessOpen()"><i class="dot"></i><div><b>กำลังเล่นอยู่'+(pg?' · '+woE(pg.name):'')+'</b><small>'+dn+'/'+tot+' เซ็ต'+(x?' · ล่าสุด '+woE(x.name):'')+(rd?' · 📷 จาก Rudy '+rd+' เซ็ต':'')+'</small></div><span>เปิดต่อ →</span></button>';}
 /* ===== หน้าบันทึกแบบ D (8 ธ.ค.) — ทีละเซ็ต: ค่าเริ่ม = ครั้งก่อน, ปรับ − / + · เลือกความรู้สึก · เสร็จเซ็ต → จับเวลาพักอัตโนมัติ · แนะนำน้ำหนักครั้งหน้า ===== */
 var WR_FEEL=[['ง่าย','เหลือแรง 3+'],['พอดี','เหลือ 1–2'],['หนักมาก','หมดแรง']],_wrTick=null;
 function wrCurEx(){var S=_wrS;if(S.cur==null)S.cur=0;return S.ex[S.cur];}
@@ -5268,7 +5298,7 @@ function wrSugg(x,e){var dn=e.sets.filter(function(q){return q.dn;});if(!dn.leng
 function wrSessRender(){var o=woLoad(),S=_wrS;if(!S)return;var pg=S.pid?o.progs.filter(function(p){return p.id===S.pid;})[0]:null;if(S.cur==null)S.cur=0;if(S.cur>=S.ex.length)S.cur=S.ex.length-1;
   var e=S.ex[S.cur],x=wrExObj(o,e.id);if(!x){closeModal();return;}var tm=x.type==='time',bw=x.cat==='bw'||x.cat==='cardio',ci=wrCi(e),st=e.sets[ci],L=wrLifts(o,x.id),last=L[L.length-1],u=woExImgU(x);
   var totS=0,dnS=0;S.ex.forEach(function(q){totS+=q.sets.length;dnS+=q.sets.filter(function(z){return z.dn;}).length;});
-  var strip=pg&&S.ex.length>1?'<div class="wf-strip">'+S.ex.map(function(q,k){var xx=wrExObj(o,q.id),uu=xx&&woExImgU(xx),all=q.sets.length&&q.sets.every(function(z){return z.dn;});return '<button type="button" class="'+(k===S.cur?'on':'')+(all?' ok':'')+'" onclick="wrGoEx('+k+')" aria-label="'+woE(xx?xx.name:'')+'">'+(uu?'<img src="'+uu+'" alt="">':'<span>'+(k+1)+'</span>')+(all?'<i>'+woI('check',10)+'</i>':'')+'</button>';}).join('')+'</div>':'';
+  var strip=S.ex.length>1?'<div class="wf-strip">'+S.ex.map(function(q,k){var xx=wrExObj(o,q.id),uu=xx&&woExImgU(xx),all=q.sets.length&&q.sets.every(function(z){return z.dn;});return '<button type="button" class="'+(k===S.cur?'on':'')+(all?' ok':'')+'" onclick="wrGoEx('+k+')" aria-label="'+woE(xx?xx.name:'')+'">'+(uu?'<img src="'+uu+'" alt="">':'<span>'+(k+1)+'</span>')+(all?'<i>'+woI('check',10)+'</i>':'')+'</button>';}).join('')+'</div>':'';
   var dots='<div class="wf-dots"><span>'+(st?'เซ็ต '+(ci+1)+'/'+e.sets.length:'ครบ '+e.sets.length+' เซ็ต')+'</span>'+e.sets.map(function(q,k){return '<i class="'+(q.dn?'d':k===ci?'c':'')+'"></i>';}).join('')+'</div>';
   var sg=wrStepSlug(x);var hd='<div class="wf-hd">'+(sg?'<button type="button" class="wf-pair" onclick="wrExView(\''+x.id+'\',1)" aria-label="ดูท่าเริ่มและท่าสุด"><span class="wst-an sm"><img src="img/ex/steps/'+sg+'-1.jpg" alt=""><img class="b" src="img/ex/steps/'+sg+'-2.jpg" alt=""></span></button>':u?'<img src="'+u+'" alt="">':'<span class="wf-fig">'+woFig(x.pic||'jack',34)+'</span>')+'<div><b>'+woE(x.name)+'</b><small>'+(pg?'ท่า '+(S.cur+1)+'/'+S.ex.length+' · ':'')+(last?'ครั้งก่อน '+last.sets.map(function(q){return tm?q.s+'วิ':(+q.w>0?q.w+'×'+q.r:q.r);}).join(', '):'ยังไม่เคยบันทึก — ตั้งค่าเริ่มต้นได้เลย')+'</small></div><button type="button" class="wf-info" onclick="wrExView(\''+x.id+'\',1)" aria-label="วิธีเล่นและข้อควรระวัง">'+woI('info',18)+'</button></div>';
   var body='';
@@ -5284,21 +5314,22 @@ function wrSessRender(){var o=woLoad(),S=_wrS;if(!S)return;var pg=S.pid?o.progs.
     body=(sg?'<div class="wf-sug">'+woI('trend',14)+woE(sg)+'</div>':'')
       +(pg&&nx>=0?'<button type="button" class="wf-cta" onclick="wrGoEx('+nx+')">ท่าถัดไป: '+woE((wrExObj(o,S.ex[nx].id)||{}).name||'')+' →</button>':'<button type="button" class="wf-cta" onclick="wrSessSave()">'+woI('check',18)+'บันทึกการออกกำลัง</button>')
       +'<button type="button" class="wf-cta2" onclick="wrAddSet()">+ เพิ่มอีกเซ็ต</button>';}
-  var chips=e.sets.filter(function(q){return q.dn;}).length?'<div class="wf-done">'+e.sets.map(function(q,k){return q.dn?'<button type="button" onclick="wrEditSet('+k+')" title="แตะเพื่อแก้">'+woI('check',11)+(tm?q.s+' วิ':((+q.w?q.w+'×':'')+q.r))+' · '+WR_FEEL[(q.f||2)-1][0]+'</button>':'';}).join('')+'</div>':'';
-  var foot='<div class="wf-foot"><span>'+dnS+'/'+totS+' เซ็ต</span>'+(pg?'<button type="button" onclick="closeModal();woPlay(\''+pg.id+'\')">'+woI('clock',13)+'โหมดจับเวลา</button>':'')+(dnS?'<button type="button" class="sv" onclick="wrSessSave()">จบ & บันทึก</button>':'')+'<button type="button" onclick="localStorage.removeItem(WR_SESS);_wrS=null;closeModal()">ทิ้ง</button></div>';
+  var chips=e.sets.filter(function(q){return q.dn;}).length?'<div class="wf-done">'+e.sets.map(function(q,k){return q.dn?'<button type="button"'+(q.rd?' class="rd" title="บันทึกจากรูปใน LINE · แตะเพื่อแก้"':' title="แตะเพื่อแก้"')+' onclick="wrEditSet('+k+')">'+(q.rd?'📷':woI('check',11))+(tm?q.s+' วิ':((+q.w?q.w+'×':'')+q.r))+' · '+WR_FEEL[(q.f||2)-1][0]+'</button>':'';}).join('')+'</div>':'';
+  var foot='<div class="wf-foot"><span>'+dnS+'/'+totS+' เซ็ต</span>'+(pg?'<button type="button" onclick="closeModal();woPlay(\''+pg.id+'\')">'+woI('clock',13)+'โหมดจับเวลา</button>':'')+(dnS?'<button type="button" class="sv" onclick="wrSessSave()">จบ & บันทึก</button>':'')+'<button type="button" onclick="wrSessDiscard()">ทิ้ง</button></div>';
   var extra='';if(!pg){extra='<b class="wrx-h" style="display:block;margin-top:16px">ความก้าวหน้า</b>'+wrExProgHtml(o,x)+wrExGuideHtml(x,false);}
   showModal('<div class="modal-title">'+woE(pg?pg.name:x.name)+' <button class="modal-x" onclick="closeModal()" aria-label="ปิด">×</button></div>'+strip+'<div class="wf">'+hd+dots+chips+body+'</div>'+foot+extra);
-  var m=document.querySelector('#overlay .modal');if(m)m.classList.add('wrs-modal');if(S.rest)wrRestTick();}
+  var m=document.querySelector('#overlay .modal');if(m)m.classList.add('wrs-modal');if(S.rest)wrRestTick();wrSessPoll();}
 function wrSessSave(){var o=woLoad(),S=_wrS;if(!S)return;if(!Array.isArray(o.lifts))o.lifts=[];var pr=[],n=0;
   var wlRecs=[];
   S.ex.forEach(function(e){var x=wrExObj(o,e.id);if(!x)return;var sets=e.sets.filter(function(st){return st.dn;}).map(function(st){return x.type==='time'?{s:+st.s||0,f:st.f||2}:{w:+st.w||0,r:+st.r||0,f:st.f||2};}).filter(function(st){return st.r>0||st.s>0;});
-    if(!sets.length)return;var L=wrLifts(o,x.id),prev=L.reduce(function(m,l){return Math.max(m,wrBest(x,l));},0),rec={id:woUid('lf'),date:S.date,ex:x.id,pg:S.pid||'',sets:sets};
+    if(!sets.length)return;var L=wrLifts(o,x.id),prev=L.reduce(function(m,l){return Math.max(m,wrBest(x,l));},0),rec={id:woUid('lf'),date:S.date,ex:x.id,pg:S.pid||'',sets:sets,sid:S.t0||0};
+    if(S.t0&&o.lifts.some(function(l){return l.sid===S.t0&&l.ex===x.id;}))return;
     if(L.length&&wrBest(x,rec)>prev+0.01)pr.push(x.name);o.lifts.push(rec);wlRecs.push(rec);n++;});
-  if(!n){showToast('ยังไม่มีเซ็ตที่กรอก');return;}
+  if(!n){if(S.fin){wrSessEnd();renderWorkout();return;}showToast('ยังไม่มีเซ็ตที่กรอก');return;}
   if(S.pid&&S.ord&&S.ord.length>=2){if(!Array.isArray(o.ordLog))o.ordLog=[];o.ordLog=o.ordLog.filter(function(r){return !(r.pg===S.pid&&r.d===S.date);});o.ordLog.push({pg:S.pid,d:S.date,ids:S.ord.slice()});o.ordLog=o.ordLog.slice(-60);}
   var pg=S.pid?o.progs.filter(function(p){return p.id===S.pid;})[0]:null,min=Math.max(1,+S.min||Math.round((Date.now()-S.t0)/60000));
   if(pg)o.logs.push({id:woUid('lg'),date:S.date,kind:'prog',name:pg.name,progId:pg.id,min:min,at:new Date().toISOString()});
-  woSave(o);try{localStorage.removeItem(WR_SESS);}catch(e){}_wrS=null;closeModal();renderWorkout();
+  woSave(o);wrSessEnd();closeModal();renderWorkout();
   try{var bw=wlBw(o),kg=0,ns=0,nr=0;wlRecs.forEach(function(r){kg+=wlRecKg(o,r,bw);(r.sets||[]).forEach(function(st){ns++;nr+=+st.r||0;});});
     if(kg>0){wlDone({kg:kg,min:min,sets:ns,reps:nr,pr:pr,title:pg?pg.name:(wrExObj(o,wlRecs[0].ex)||{}).name,next:wlNext(kg)});return;}}catch(e){}
   showToast(pr.length?'🏆 สถิติใหม่: '+pr.slice(0,3).join(', '):'บันทึกแล้ว · '+n+' ท่า');}
@@ -5483,7 +5514,7 @@ function wmmPick(m){_wmmSel=(_wmmSel===m?'':m);var el=document.getElementById('w
 function woLibHtml(o){
   if(woPack1(o)|woPack2(o)|woPack3(o))woSave(o);
   try{document.body.classList.toggle('wr-hero-open',localStorage.getItem('wo_hero_open')==='1');}catch(e){}
-  return wrSlim(o)+'<div class="wb-r1">'+wrHero(o)+wrStats(o)+'</div><div class="wb-r2">'+wrTodayA(o)+'<div class="wb-side">'+wlSumHtml(o)+wrProg(o)+wrBadges(o)+'</div></div>'+wpWeek(o)+wmmHtml(o)+wrProgs(o)+wrLib(o);
+  return wrLiveHtml(o)+wrSlim(o)+'<div class="wb-r1">'+wrHero(o)+wrStats(o)+'</div><div class="wb-r2">'+wrTodayA(o)+'<div class="wb-side">'+wlSumHtml(o)+wrProg(o)+wrBadges(o)+'</div></div>'+wpWeek(o)+wmmHtml(o)+wrProgs(o)+wrLib(o);
 }
 function woLibHtmlOld(o){
   return wpCoach(o)+wpWeek(o)+'<div class="wo-grid two lib"><section class="wo-col"><div class="wo-h"><b>คลังท่าออกกำลัง</b><button type="button" class="wo-btn" onclick="woExDlg()">+ เพิ่มท่า</button></div><div class="wo-exg">'

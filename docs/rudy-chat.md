@@ -34,3 +34,5 @@ Floating Rudy chat panel `rc*`.
     `api-data.line.me/v2/bot/message/<id>/content`, sent as `inline_data`, always Hydrogen-first. Without a caption Rudy summarises + proposes and asks; history keeps the extracted data so "ทำเลย" works next message.
   - Briefs: `rudyBriefPush_('morning'|'evening')` at the top of `morningRoutine` / `eveningReview` (before the existing Flex). One Gemini call with real data
     (today/overdue/next 7 days/events, or done/open/tomorrow), pushed to LINE and added to `rudy_hist` so "เลื่อนตามที่แนะนำ" works. Off switch `RUDY_BRIEF_OFF=1`. Test: `rudyBriefTest`.
+
+- 12 ธ.ค. 2026: ส่งรูปเครื่องเล่น/น้ำหนักใน LINE → บันทึกเซ็ตถัดไปของเซสชันออกกำลัง (เครื่องมือ log_workout_set ฯลฯ) — รายละเอียดใน docs/workout.md

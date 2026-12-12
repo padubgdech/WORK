@@ -105,7 +105,7 @@ var ev = (d.events || []).slice(0, 15).map(function (e) { return { title: e.titl
 return { today: keep(d.tasks || d.today), overdue: keep(d.overdue), events_today: ev };
 }
 
-function rudySystem_(src) {
+function rudySystem_(src, wctx) {
 var now = new Date();
 var tz = 'Asia/Bangkok';
 var wd = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'][+Utilities.formatDate(now, tz, 'u') % 7];
@@ -124,10 +124,12 @@ return 'คุณคือ Rudy ผู้ช่วยส่วนตัว (ผ�
 + '- ความจำระยะยาว: ถ้าคุณเดชบอกให้จำ หรือเล่าข้อมูลที่ใช้ได้นาน (ชื่อ/เบอร์ของคนหรือร้าน ซัพพลายเออร์ forwarder ข้อตกลง วิธีทำงานที่ชอบ) ให้เรียก remember เป็นประโยคสั้นที่อ่านเข้าใจได้เอง · บอกให้ลืม → forget · ถามว่าจำอะไรไว้ → ตอบจากรายการด้านล่าง · ห้ามจำรหัสผ่าน เลขบัญชี เลขบัตร หรือเรื่องสุขภาพ\n'
 + '- ถ้ามีรูปแนบ: บอกสั้นๆ ว่าเป็นรูปอะไร ดึงข้อมูลสำคัญออกมา (ชื่อ/บริษัท วันที่ ยอดเงิน เลขที่เอกสาร กำหนดส่ง/จ่าย) ถ้ามีข้อความสั่งมาด้วยให้ทำตามนั้นเลย ถ้าไม่มี ให้เสนอว่าจะทำอะไรได้ (เช่น เพิ่มงานจ่ายเงินพร้อมวันครบกำหนด ลงนัด จำข้อมูลติดต่อ) แล้วถามว่าให้ทำเลยไหม ใส่ข้อมูลที่อ่านได้ไว้ในคำตอบด้วย เพื่อให้ทำต่อได้เมื่อคุณเดชตอบ\n'
 + '- เตือน: "เตือน…/อย่าลืม…ตอน…" → set_reminder · "เตือนอีก 10 นาที/1 ชม." หลังข้อความแจ้งเตือน → set_reminder เรื่องเดิมเวลาใหม่ · "ปลุก…" → set_alarm · ถ้า set_alarm ตอบ sendNow:true ให้บอกว่าแตะลิงก์ ' + RUDY_SC_LINK_ + ' เพื่อส่งเข้า iPhone ตอนนี้ (ไม่งั้นจะส่งเองรอบ 21:00)\n'
++ '- ออกกำลังกาย: ถ้ารูปเป็นเครื่องเล่นในยิม ดัมเบล บาร์/แผ่นน้ำหนัก หรือหน้าจอเครื่อง = คุณเดชกำลังบันทึกเซ็ต ให้เรียก log_workout_set ทันทีไม่ต้องถาม · ชื่อท่าเลือกจากรายการ session/exercises ด้านล่างที่ตรงกับเครื่องที่สุด (ท่าที่อยู่ในเซสชันก่อน) ถ้าไม่มีจริงๆ ส่ง new_exercise=true พร้อมชื่อท่าภาษาอังกฤษ · น้ำหนัก: weight stack = ตัวเลขแผ่นที่เสียบหมุดอยู่ (หรือแผ่นบนสุดที่ยกขึ้น), ดัมเบล = ตัวเลขบนดัมเบล (ข้างละ), บาร์ = แผ่นทั้งหมด + บาร์ 20 กก. · lb → กก. ×0.4536 ปัดทีละ 0.5 · อ่านน้ำหนักไม่ออก = ไม่ส่ง weight_kg (ใช้ค่าที่วางแผนไว้) แล้วบอกว่าอ่านไม่ชัด · ไม่บอกจำนวนครั้ง = ไม่ส่ง reps (ใช้ค่าที่วางแผนไว้) · ตอบสั้นบรรทัดเดียว: ท่า เซ็ตที่เท่าไร/ทั้งหมด น้ำหนัก×ครั้ง แล้วต่อด้วยค่า next ที่เครื่องมือคืนมา\n'
++ '- ข้อความสั้นหลังบันทึกเซ็ต เช่น "12" "12 ครั้ง" "50 กิโล" "หนักมาก" = แก้เซ็ตล่าสุด → edit_last_set (หนักมาก=feel 3, ง่าย=feel 1) · "ผิด/ยกเลิกเซ็ต" → undo_last_set · "จบ/เสร็จแล้ว/พอแล้ว" ระหว่างเล่น → finish_workout · พิมพ์บอกเซ็ตเอง เช่น "ลากหลัง 40 กิโล 12 ครั้ง" → log_workout_set ได้เหมือนกัน\n'
 + '- ช่องทาง: ' + (src === 'line' ? 'LINE' : 'แชตในเว็บแดชบอร์ด') + '\n\n'
 + 'เตือนที่ตั้งไว้: ' + rudyNtfText_() + '\n\n'
 + 'ความจำระยะยาว (id ใช้กับ forget):\n' + rudyMemText_() + '\n\n'
-+ 'ข้อมูลตอนนี้ (id ใช้กับเครื่องมือได้เลย):\n' + JSON.stringify(snap);
++ 'ข้อมูลตอนนี้ (id ใช้กับเครื่องมือได้เลย):\n' + JSON.stringify(snap) + (wctx || '');
 }
 
 function rudyTools_() {
@@ -157,6 +159,14 @@ endDate: D('วันสุดท้าย สำหรับนัดทั้�
 { name: 'cancel_reminder', description: 'ยกเลิกเตือนที่ตั้งไว้ตาม id', parameters: { type: 'OBJECT', properties: { id: S('id') }, required: ['id'] } },
 { name: 'set_alarm', description: 'ตั้งนาฬิกาปลุกบน iPhone (ผ่านคำสั่งลัด Rudy Alarms)', parameters: { type: 'OBJECT', properties: { date: D('วันที่ปลุก (ไม่ใส่ = ครั้งถัดไปของเวลานั้น)'), time: S('HH:MM'), label: S('ชื่อการปลุก'), repeat: { type: 'STRING', enum: ['', 'daily', 'weekdays'], description: 'ทำซ้ำ' } }, required: ['time'] } },
 { name: 'cancel_alarm', description: 'ลบนาฬิกาปลุกตาม id', parameters: { type: 'OBJECT', properties: { id: S('id') }, required: ['id'] } },
+{ name: 'log_workout_set', description: 'บันทึกเซ็ตถัดไปของท่าในเซสชันออกกำลังที่กำลังเล่น (ถ้ายังไม่มีเซสชันจะเริ่มให้จากโปรแกรมของวันนี้ที่มีท่านี้) ใช้เมื่อได้รูปเครื่องเล่น/น้ำหนัก หรือคุณเดชพิมพ์บอกเซ็ต', parameters: { type: 'OBJECT', properties: {
+exercise: S('ชื่อท่าตามรายการ (หรือชื่อใหม่ถ้า new_exercise)'), weight_kg: { type: 'NUMBER', description: 'น้ำหนัก กก. (ไม่ใส่ = ใช้ค่าที่วางแผน, 0 = น้ำหนักตัว)' },
+reps: { type: 'INTEGER', description: 'จำนวนครั้ง (ไม่ใส่ = ค่าที่วางแผน)' }, seconds: { type: 'INTEGER', description: 'วินาที สำหรับท่าจับเวลา' },
+feel: { type: 'INTEGER', description: '1 ง่าย 2 พอดี 3 หนักมาก' }, new_exercise: { type: 'BOOLEAN', description: 'true = เพิ่มเป็นท่าใหม่เพราะไม่มีในรายการ' } }, required: ['exercise'] } },
+{ name: 'edit_last_set', description: 'แก้เซ็ตล่าสุดที่บันทึก (ของท่าปัจจุบัน)', parameters: { type: 'OBJECT', properties: { weight_kg: { type: 'NUMBER' }, reps: { type: 'INTEGER' }, seconds: { type: 'INTEGER' }, feel: { type: 'INTEGER', description: '1 ง่าย 2 พอดี 3 หนักมาก' } } } },
+{ name: 'undo_last_set', description: 'ยกเลิกเซ็ตล่าสุดที่บันทึก', parameters: { type: 'OBJECT', properties: {} } },
+{ name: 'finish_workout', description: 'จบเซสชันออกกำลังวันนี้ (แอปจะบันทึกลงประวัติและขึ้นการ์ดสรุป)', parameters: { type: 'OBJECT', properties: {} } },
+{ name: 'get_workout_session', description: 'ดูเซสชันออกกำลังที่กำลังเล่น + รายชื่อท่า/โปรแกรม', parameters: { type: 'OBJECT', properties: {} } },
 { name: 'read_my_data', description: 'อ่านข้อมูลแดชบอร์ดตาม key เช่น trip__all (ทริป), journal__all (บันทึกประจำวัน), workout__all (ออกกำลังกาย), health__checkup, health__eye, health__body, nx__idx (สารบัญโน้ต), nx_<id> (โน้ตหนึ่งหน้า) หรือ id งาน (โน้ตของงาน)', parameters: { type: 'OBJECT', properties: { key: S('key'), offset: { type: 'INTEGER', description: 'อ่านต่อจากตัวอักษรที่ (ค่าเริ่ม 0)' } }, required: ['key'] } }
 ] }];
 }
@@ -173,6 +183,11 @@ function rudyExec_(name, a) {
 a = a || {};
 var re = /^\d{4}-\d{2}-\d{2}$/;
 var enc = encodeURIComponent;
+if (name === 'log_workout_set') return rwLog_(a);
+if (name === 'edit_last_set') return rwEdit_(a, false);
+if (name === 'undo_last_set') return rwEdit_(a, true);
+if (name === 'finish_workout') return rwFinish_();
+if (name === 'get_workout_session') { var L0 = rwLib_(); return rwSummary_(L0, rwGetSess_()); }
 if (name === 'get_tasks') {
 var r, sc = a.scope;
 if (sc === 'overdue') r = rudyCall_({ action: 'getOverdueTasks' });
@@ -337,7 +352,9 @@ var contents = hist.map(function (h) { return { role: h.r === 'u' ? 'user' : 'mo
 var uparts = [{ text: msg || 'ส่งรูปนี้มา (ไม่มีข้อความ)' }];
 if (opt.image) uparts.push({ inline_data: { mime_type: opt.image.mime, data: opt.image.data } });
 contents.push({ role: 'user', parts: uparts });
-var base = { systemInstruction: { parts: [{ text: rudySystem_(opt.src) }] }, tools: rudyTools_(), generationConfig: { temperature: 0.4 } };
+_rwRows_ = null;
+var wctx = (opt.image || String(msg).length <= 20 || /เซ็ต|เซท|set|ครั้ง|กิโล|กก|kg|ท่า|เล่น|ยิม|gym|ออกกำลัง|จบ|เครื่อง|ดัมเบล|บาร์/i.test(msg)) ? rwPromptCtx_() : '';
+var base = { systemInstruction: { parts: [{ text: rudySystem_(opt.src, wctx) }] }, tools: rudyTools_(), generationConfig: { temperature: 0.4 } };
 var models = (opt.image || rudyComplex_(msg)) ? GEM_CHAIN_.slice() : ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-4-hydrogen'];
 var reply = '', used = '', wrote = false, nCalls = 0;
 var start = contents.length;
@@ -368,7 +385,7 @@ return { functionResponse: { name: fc.name, response: { result: out } } };
 contents.push({ role: 'user', parts: resp });
 }
 // กันรุ่นเล็กตอบว่า "ทำแล้ว" โดยไม่ได้เรียกเครื่องมือจริง → ลองใหม่ด้วยรุ่นที่ฉลาดกว่า 1 ครั้ง
-var claims = /ทำแล้ว|เรียบร้อย|ลบ.{0,30}แล้ว|เพิ่ม.{0,30}แล้ว|ย้าย.{0,30}แล้ว|ปิด.{0,30}แล้ว|ลง.{0,20}แล้ว|จำไว้|ลืม.{0,20}แล้ว/;
+var claims = /บันทึกเซ็ต|ทำแล้ว|เรียบร้อย|ลบ.{0,30}แล้ว|เพิ่ม.{0,30}แล้ว|ย้าย.{0,30}แล้ว|ปิด.{0,30}แล้ว|ลง.{0,20}แล้ว|จำไว้|ลืม.{0,20}แล้ว/;
 if (attempt === 0 && calledLite && !nCalls && claims.test(reply) && /เพิ่ม|ย้าย|เลื่อน|ปิด|เสร็จ|ลง|นัด|จำ|ลืม|ปักหมุด|แก้|เปลี่ยน|ทำ/.test(msg)) {
 Logger.log('rudyAgent: lite claimed an action without tools, retrying');
 contents = contents.slice(0, start);
@@ -477,4 +494,188 @@ _dxInternal_ = prev;
 function rudyBriefTest() {
 Logger.log('--- morning ---\n' + rudyBrief_('morning'));
 Logger.log('--- evening ---\n' + rudyBrief_('evening'));
+}
+
+// ===== บันทึกเซ็ตออกกำลังจากรูป (12 ธ.ค. 2026) =====
+// เซสชันที่กำลังเล่นอยู่ sync ผ่าน key workout__sess (แอปเขียนทุกครั้งที่กดเซ็ต · Rudy เขียนเมื่อได้รูป/ข้อความ)
+// รูปแบบเดียวกับ localStorage wo_sess_v1: {pid,one,date,t0,cur,ex:[{id,sets:[{w,r,s,dn,f}]}],rest,ord,rudy,fin,newEx,ts}
+// {none:1,ts} = ไม่มีเซสชัน · fin:1 = Rudy สั่งจบ → แอปบันทึกให้ (wrSessSave) ตอนเปิดครั้งถัดไป
+var _rwRows_ = null;
+function rwKvGet_(key) {
+if (!_rwRows_) _rwRows_ = noteSheet_().getDataRange().getValues();
+var data = _rwRows_;
+for (var r = 1; r < data.length; r++) if (String(data[r][0]) === key) { try { return JSON.parse(String(data[r][1])); } catch (e) { return null; } }
+return null;
+}
+function rwKvPut_(key, obj) {
+var ts = Date.now();
+obj.ts = ts;
+var s = JSON.stringify(obj);
+var lock = LockService.getScriptLock();
+lock.waitLock(10000);
+try {
+var sh = noteSheet_(), data = sh.getDataRange().getValues(), row = -1;
+for (var r = 1; r < data.length; r++) if (String(data[r][0]) === key) { row = r + 1; break; }
+if (row > 0) sh.getRange(row, 2, 1, 2).setValues([[s, ts]]); else sh.appendRow([key, s, ts]);
+} finally { lock.releaseLock(); }
+_rwRows_ = null;
+return ts;
+}
+function rwLib_() {
+var o = rwKvGet_('workout__all') || {};
+return { ex: o.ex || [], progs: o.progs || [], lifts: o.lifts || [], ordLog: o.ordLog || [] };
+}
+function rwEx_(L, id) { for (var i = 0; i < L.ex.length; i++) if (L.ex[i].id === id) return L.ex[i]; return null; }
+function rwName_(L, S, id) { var x = rwEx_(L, id); if (x) return x.name; var n = (S.newEx || []).filter(function (e) { return e.id === id; })[0]; return n ? n.name : id; }
+function rwNorm_(s) { return String(s || '').toLowerCase().replace(/[\s\-_().]/g, ''); }
+// หาท่าจากชื่อ: ตรงเป๊ะ > ชื่อมีคำค้น/คำค้นมีชื่อ (ในเซสชันก่อน) 
+function rwFind_(L, S, q) {
+var n = rwNorm_(q);
+if (!n) return null;
+var pool = L.ex.concat(S ? (S.newEx || []) : []);
+for (var i = 0; i < pool.length; i++) if (pool[i].id === q || rwNorm_(pool[i].name) === n) return pool[i];
+var inS = {};
+if (S) S.ex.forEach(function (e) { inS[e.id] = 1; });
+var hit = pool.filter(function (x) { var m = rwNorm_(x.name); return m && (m.indexOf(n) >= 0 || n.indexOf(m) >= 0); });
+hit.sort(function (a, b) { return (inS[b.id] ? 1 : 0) - (inS[a.id] ? 1 : 0); });
+return hit[0] || null;
+}
+function rwLast_(L, id) {
+var a = L.lifts.filter(function (l) { return l.ex === id; }).sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+return a[a.length - 1] || null;
+}
+function rwExEntry_(L, id, n, reps, sec) {
+var x = rwEx_(L, id) || {}, last = rwLast_(L, id);
+n = Math.max(1, +n || +x.sets || 3);
+var sets = last ? last.sets.map(function (st) { return { w: +st.w || 0, r: +st.r || 0, s: +st.s || 0, dn: 0, f: 0 }; }) : [];
+while (sets.length < n) {
+var p = sets[sets.length - 1];
+sets.push({ w: p ? p.w : 0, r: p ? p.r : (+reps || +x.reps || 10), s: p ? p.s : (+sec || +x.sec || 30), dn: 0, f: 0 });
+}
+return { id: id, sets: sets };
+}
+function rwOrdItems_(L, pg) {
+var logs = L.ordLog.filter(function (r) { return r.pg === pg.id && r.ids && r.ids.length > 1; }).slice(-8);
+if (logs.length < 2) return pg.items;
+var sc = {}, cnt = {};
+logs.forEach(function (r) { r.ids.forEach(function (id, i) { sc[id] = (sc[id] || 0) + i / (r.ids.length - 1); cnt[id] = (cnt[id] || 0) + 1; }); });
+var its = pg.items.map(function (it, i) { var c = cnt[it.ex] || 0; return { it: it, i: i, k: c ? sc[it.ex] / c : i / Math.max(1, pg.items.length - 1) + 0.001 }; });
+its.sort(function (a, b) { return a.k - b.k || a.i - b.i; });
+return its.map(function (x) { return x.it; });
+}
+function rwNewSess_(L, pg, exId) {
+var S = { pid: pg ? pg.id : null, one: pg ? null : exId, date: rudyToday_(), t0: Date.now(), cur: 0, ex: [], rudy: 1 };
+if (pg) rwOrdItems_(L, pg).forEach(function (it) { if (rwEx_(L, it.ex)) S.ex.push(rwExEntry_(L, it.ex, it.sets, it.reps, it.sec)); });
+return S;
+}
+// โปรแกรมของวันนี้ตามแผน (workout__plan) ที่มีท่านี้ > โปรแกรมไหนก็ได้ที่มีท่านี้
+function rwPickProg_(L, exId) {
+var has = function (p) { return p && (p.items || []).some(function (it) { return it.ex === exId; }); };
+try {
+var plan = rwKvGet_('workout__plan') || {}, td = rudyToday_(), items = (plan.d || {})[td];
+if (!items && plan.tpl && (!plan.tplFrom || plan.tplFrom <= td)) items = plan.tpl[new Date(td + 'T12:00:00+07:00').getDay()];
+var ids = (items || []).filter(function (it) { return it.k === 'prog'; }).map(function (it) { return it.pid; });
+for (var i = 0; i < ids.length; i++) { var p = L.progs.filter(function (q) { return q.id === ids[i]; })[0]; if (has(p)) return p; }
+} catch (e) {}
+return L.progs.filter(has)[0] || null;
+}
+function rwGetSess_() {
+var S = rwKvGet_('workout__sess');
+if (!S || S.none || S.done || !Array.isArray(S.ex) || S.date !== rudyToday_()) return null;
+return S;
+}
+function rwSummary_(L, S) {
+if (!S) return { active: false, exercises: L.ex.map(function (x) { return x.name + (x.type === 'time' ? ' (วินาที)' : ''); }).slice(0, 80), programs: L.progs.map(function (p) { return p.name; }) };
+var pg = S.pid ? L.progs.filter(function (p) { return p.id === S.pid; })[0] : null;
+return {
+active: true, program: pg ? pg.name : '', finishing: !!S.fin, current: S.ex[S.cur || 0] ? rwName_(L, S, S.ex[S.cur || 0].id) : '',
+session: S.ex.map(function (e) {
+var x = rwEx_(L, e.id) || {};
+return rwName_(L, S, e.id) + ': ' + e.sets.map(function (st) { return (st.dn ? '✓' : '·') + (x.type === 'time' ? st.s + 'วิ' : (+st.w ? st.w + 'กก.×' : '') + st.r); }).join(' ');
+}),
+other_exercises: L.ex.filter(function (x) { return !S.ex.some(function (e) { return e.id === x.id; }); }).map(function (x) { return x.name; }).slice(0, 60)
+};
+}
+function rwSetTxt_(x, st) { return x && x.type === 'time' ? st.s + ' วิ' : (+st.w ? st.w + ' กก. × ' : '') + st.r + ' ครั้ง'; }
+function rwLog_(a) {
+var L = rwLib_(), S = rwGetSess_();
+if (S && S.fin) S = null;
+var x = rwFind_(L, S, a.exercise);
+if (!x) {
+if (!a.new_exercise) return { ok: false, error: 'ไม่พบท่า "' + a.exercise + '" ในรายการ — เลือกจาก exercises/other_exercises หรือส่ง new_exercise=true เพื่อเพิ่มท่าใหม่', list: rwSummary_(L, S) };
+x = { id: 'rx' + Date.now().toString(36), name: String(a.exercise).slice(0, 40), type: +a.seconds > 0 ? 'time' : 'reps', reps: 10, sets: 3, sec: 30, cat: +a.weight_kg > 0 ? 'mach' : 'bw' };
+}
+var isNew = !rwEx_(L, x.id);
+if (!S) { S = rwNewSess_(L, isNew ? null : rwPickProg_(L, x.id), x.id); }
+if (isNew) { S.newEx = (S.newEx || []).filter(function (e) { return e.id !== x.id; }); S.newEx.push(x); }
+var k = -1;
+S.ex.forEach(function (e, i) { if (e.id === x.id) k = i; });
+if (k < 0) { S.ex.push(isNew ? { id: x.id, sets: [{ w: 0, r: 10, s: 30, dn: 0, f: 0 }, { w: 0, r: 10, s: 30, dn: 0, f: 0 }, { w: 0, r: 10, s: 30, dn: 0, f: 0 }] } : rwExEntry_(L, x.id)); k = S.ex.length - 1; }
+var e = S.ex[k], ci = -1;
+for (var i = 0; i < e.sets.length; i++) if (!e.sets[i].dn) { ci = i; break; }
+if (ci < 0) { var p = e.sets[e.sets.length - 1] || {}; e.sets.push({ w: p.w || 0, r: p.r || 10, s: p.s || 30, dn: 0, f: 0 }); ci = e.sets.length - 1; }
+var st = e.sets[ci];
+if (a.weight_kg != null && a.weight_kg !== '' && isFinite(+a.weight_kg)) st.w = Math.round(+a.weight_kg * 100) / 100;
+if (+a.reps > 0) st.r = Math.round(+a.reps);
+if (+a.seconds > 0) st.s = Math.round(+a.seconds);
+st.dn = 1; st.ed = 1; st.rd = 1; st.f = +a.feel >= 1 && +a.feel <= 3 ? +a.feel : (st.f || 2);
+S.cur = k;
+if (S.pid) { S.ord = S.ord || []; if (S.ord.indexOf(x.id) < 0) S.ord.push(x.id); }
+var pg = S.pid ? L.progs.filter(function (q) { return q.id === S.pid; })[0] : null, rest = pg && +pg.rest ? +pg.rest : 90;
+var left = e.sets.filter(function (q) { return !q.dn; });
+S.rest = left.length ? { end: Date.now() + rest * 1000, tot: rest } : null;
+S.rudy = 1;
+rwKvPut_('workout__sess', S);
+var xo = rwEx_(L, x.id) || x, nextTxt = '';
+if (left.length) nextTxt = 'เซ็ตต่อไป ' + rwSetTxt_(xo, left[0]) + ' · พัก ' + rest + ' วิ';
+else {
+var nx = S.ex.filter(function (q) { return q.sets.some(function (z) { return !z.dn; }); })[0];
+nextTxt = nx ? 'ท่านี้ครบแล้ว ท่าถัดไป: ' + rwName_(L, S, nx.id) : 'ครบทุกท่าแล้ว — พิมพ์ "จบ" เพื่อบันทึก';
+}
+rudyAct_('บันทึกเซ็ต ' + (ci + 1) + '/' + e.sets.length + ' ' + x.name + ' ' + rwSetTxt_(xo, st), true);
+return { ok: true, exercise: x.name, set_no: ci + 1, total_sets: e.sets.length, logged: rwSetTxt_(xo, st), next: nextTxt, new_exercise: isNew, program: pg ? pg.name : '' };
+}
+function rwEdit_(a, undo) {
+var L = rwLib_(), S = rwGetSess_();
+if (!S) return { ok: false, error: 'ไม่มีเซสชันที่กำลังเล่นวันนี้' };
+var e = S.ex[S.cur || 0], ci = -1;
+if (!e) return { ok: false, error: 'no exercise' };
+for (var i = 0; i < e.sets.length; i++) if (e.sets[i].dn) ci = i;
+if (ci < 0) return { ok: false, error: 'ท่านี้ยังไม่มีเซ็ตที่บันทึก' };
+var st = e.sets[ci], x = rwEx_(L, e.id) || {};
+if (undo) { st.dn = 0; S.rest = null; }
+else {
+if (a.weight_kg != null && a.weight_kg !== '' && isFinite(+a.weight_kg)) st.w = Math.round(+a.weight_kg * 100) / 100;
+if (+a.reps > 0) st.r = Math.round(+a.reps);
+if (+a.seconds > 0) st.s = Math.round(+a.seconds);
+if (+a.feel >= 1 && +a.feel <= 3) st.f = +a.feel;
+}
+rwKvPut_('workout__sess', S);
+var lab = (undo ? 'ยกเลิกเซ็ต ' : 'แก้เซ็ต ') + (ci + 1) + ' ' + rwName_(L, S, e.id) + (undo ? '' : ' → ' + rwSetTxt_(x, st));
+rudyAct_(lab, true);
+return { ok: true, done: lab };
+}
+function rwFinish_() {
+var L = rwLib_(), S = rwGetSess_();
+if (!S) return { ok: false, error: 'ไม่มีเซสชันที่กำลังเล่นวันนี้' };
+var n = 0;
+S.ex.forEach(function (e) { n += e.sets.filter(function (q) { return q.dn; }).length; });
+if (!n) return { ok: false, error: 'ยังไม่มีเซ็ตที่บันทึก' };
+S.fin = 1;
+S.min = Math.max(1, Math.round((Date.now() - (+S.t0 || Date.now())) / 60000));
+S.rest = null;
+rwKvPut_('workout__sess', S);
+var kg = 0;
+S.ex.forEach(function (e) { var x = rwEx_(L, e.id) || {}; if (x.type === 'time') return; e.sets.forEach(function (q) { if (q.dn) kg += (+q.w || 0) * (+q.r || 0); }); });
+rudyAct_('จบการออกกำลัง ' + n + ' เซ็ต', true);
+return { ok: true, sets: n, minutes: S.min, kg_with_weights: Math.round(kg), note: 'บันทึกลงประวัติเมื่อเปิดแอปแดชบอร์ดครั้งถัดไป (จะขึ้นการ์ดสรุปยอดยก)' };
+}
+function rwPromptCtx_() {
+try {
+var L = rwLib_(), S = rwGetSess_();
+return '\n\nออกกำลังกายวันนี้ (ใช้กับ log_workout_set): ' + JSON.stringify(rwSummary_(L, S));
+} catch (e) { return ''; }
+}
+function rwTest() {
+Logger.log(JSON.stringify(rwSummary_(rwLib_(), rwGetSess_())).slice(0, 1500));
 }

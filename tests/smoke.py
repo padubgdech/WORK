@@ -29,7 +29,9 @@ def gas(route):
     if a=='rudyAgent':d={"agent":1,"ok":True,"reply":"เรียบร้อยค่ะ AGENTOK","acts":[{"ok":True,"label":"เพิ่มงาน: ทดสอบ (พรุ่งนี้)"},{"ok":False,"label":"ย้ายงาน X"}],"model":"gemini-4-hydrogen","wrote":True}
     if a=='getNoteHtml':
         ids=q.get('ids',[''])[0].split(',');d={"ok":True,"noteHtml":True,"notes":{"health__fitbit":{"html":json.dumps(FB),"ts":3000}} if 'health__fitbit' in ids else {}}
+        if 'workout__sess' in ids and SESS.get('v'):d["notes"]["workout__sess"]={"html":SESS['v'],"ts":json.loads(SESS['v'])['ts']}
     route.fulfill(status=200,content_type='application/javascript',body=cb+'('+json.dumps(d)+')')
+SESS={}
 fails=[]
 def bad(m):fails.append(m);print('  ✗',m)
 # 1) syntax
@@ -144,6 +146,19 @@ with sync_playwright() as p:
                   o=woLoad();o.lifts=JSON.parse(bak);localStorage.setItem(WO_KEY,JSON.stringify(o));goTab('main',document.querySelector('.tab[data-tab=main]'));
                   return parseInt(big.replace(/,/g,''))>=2000&&bm>=28&&ba===6&&t.indexOf('รถเมล์ 1 คัน')>=0&&t.indexOf('Squat')>=0&&w<=innerWidth?'ok':JSON.stringify({big,bm,ba,t:t.slice(0,80),w});})()""")
                 if r!='ok':bad('%d: workout lifted total: %s'%(W,r))
+                # เซสชันจาก Rudy (ส่งรูปใน LINE) → แอปเห็นแถบ "กำลังเล่นอยู่" + เซ็ต 📷 · Rudy สั่งจบ → แอปบันทึกให้
+                SESS['v']=pg.evaluate("""(()=>{var o=woLoad(),x=o.ex.filter(function(e){return e.type!=='time';})[0];return JSON.stringify({pid:null,one:x.id,date:TODAY_STR,t0:123456,cur:0,rudy:1,ts:4102444800000,ex:[{id:x.id,sets:[{w:50,r:10,dn:1,f:2},{w:50,r:9,dn:1,f:2,rd:1},{w:50,r:9,dn:0,f:0}]}]});})()""")
+                r=pg.evaluate("""(async()=>{_nxSync.off=false;goTab('training',document.querySelector('.tab[data-tab=training]'));wrSessPull();await new Promise(r=>setTimeout(r,600));
+                  var lv=document.querySelector('.wr-live');if(!lv)return 'no live banner';if(lv.textContent.indexOf('📷')<0)return 'no rudy mark '+lv.textContent;
+                  wrSessOpen();await new Promise(r=>setTimeout(r,300));var m=document.querySelector('#overlay.open .wrs-modal');if(!m)return 'no session modal';var ch=m.querySelector('.wf-done');if(!ch||!ch.querySelector('button.rd'))return 'no 📷 chip '+(ch?ch.textContent:m.textContent.slice(0,200));closeModal();return 'ok';})()""")
+                if r!='ok':bad('%d: rudy workout session: %s'%(W,r))
+                v=json.loads(SESS['v']);v['fin']=1;v['min']=40;v['ts']=4102444900000;SESS['v']=json.dumps(v)
+                r=pg.evaluate("""(async()=>{_nxSync.off=false;wrSessPull();await new Promise(r=>setTimeout(r,700));var o=woLoad(),n=(o.lifts||[]).filter(function(l){return l.sid===123456;}).length,ov=!!document.getElementById('wl-ov');wlClose();
+                  var live=!!document.querySelector('.wr-live'),ls=localStorage.getItem(WR_SESS);wrSessPull();await new Promise(r=>setTimeout(r,500));var n2=(woLoad().lifts||[]).filter(function(l){return l.sid===123456;}).length;
+                  o=woLoad();o.lifts=o.lifts.filter(function(l){return l.sid!==123456;});localStorage.setItem(WO_KEY,JSON.stringify(o));goTab('main',document.querySelector('.tab[data-tab=main]'));
+                  return n===1&&n2===1&&ov&&!live&&!ls?'ok':JSON.stringify({n,n2,ov,live,ls:!!ls});})()""")
+                SESS.clear()
+                if r!='ok':bad('%d: rudy workout finish: %s'%(W,r))
                 r=pg.evaluate("""(()=>{var d=tpLoad(),sp=[];for(var k=0;k<7;k++)sp.push({id:'p'+k,name:k==3?'ดูพระอาทิตย์ตก':'ที่ '+k,date:'2027-01-01',time:k==6?'':('1'+k+':00'),lat:7,lng:100});
                   d.trips=[{id:'tt1',name:'T',start:'2027-01-01',end:'2027-01-02',stops:[{id:'s1',name:'A',date:'2027-01-01',days:1,lat:7,lng:100,spots:sp}],exp:[],pack:[],book:[]}];d.cur='tt1';tpStore(d,true);
                   var b=document.querySelector('.tab[data-tab=trip]');goTab('trip',b);var n=document.querySelectorAll('.tp-st .tp-stl-r').length,hl=document.querySelectorAll('.tp-stl-r.hl').length;
