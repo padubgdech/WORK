@@ -9164,6 +9164,7 @@ var NTF_T={ev:['#2f7de1','#e3effd','<rect x="4" y="5.5" width="16" height="14.5"
  task:['#e0475b','#fde8eb','<rect x="4.5" y="4.5" width="15" height="15" rx="3.5"/><path d="m8.5 12 2.5 2.5 4.5-5"/>'],
  rem:['#6A2BF0','#efe9ff','<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'],
  trip:['#e0902a','#fdf0de','<path d="M10.5 13.5 4 11l1.5-1.5 7 .5 4-4.5c.8-.8 2.2-.8 2.5-.5s.3 1.7-.5 2.5L14 11.5l.5 7L13 20l-2.5-6.5z"/>'],
+ wo:['#16794a','#e2f5ea','<circle cx="13.5" cy="4.5" r="1.8"/><path d="m9 20 2.5-5 3 2.5V21M7 11l3-3 3.5 1.5 2 3 3 .5M10 8l-2 6"/>'],
  alarm:['#0e8f8f','#ddf4f3','<circle cx="12" cy="13" r="7"/><path d="M12 9.5V13l2.3 1.6M4.5 5.5 7 3.5M19.5 5.5 17 3.5"/>']};
 var NTF_REP={'':'ครั้งเดียว',daily:'ทุกวัน',weekdays:'จันทร์–ศุกร์',weekly:'ทุกสัปดาห์',monthly:'ทุกเดือน'};
 var _ntf={d:null,view:'today',busy:false};
@@ -9256,10 +9257,20 @@ function ntfSetHtml(d){
     +card('task','งานครบกำหนดวันนี้ยังไม่เสร็จ',s.task&&s.task.on,ch('task.time',s.task&&s.task.time,[['09:00','09:00'],['12:00','12:00'],['16:00','16:00'],['18:00','18:00']]))
     +card('rem','เตือนที่ตั้งเอง / ผ่าน Rudy',s.rem&&s.rem.on,'')
     +card('trip','ทริป',s.trip&&s.trip.on,'<div class="ntf-chips">'+bl('trip.checkin',s.trip&&s.trip.checkin,'เช็กอินเที่ยวบิน 24 ชม.')+bl('trip.pack',s.trip&&s.trip.pack,'ของยังไม่แพ็ก (คืนก่อนเดินทาง)')+'</div>')
+    +card('wo','ออกกำลังกาย',s.wo&&s.wo.on,'<div style="font-size:11.5px;color:#8a879a;margin-top:6px">เตือนถ้าวันนี้มีแผนแต่ยังไม่ได้เล่น เวลา</div>'+ch('wo.time',s.wo&&s.wo.time,[['17:00','17:00'],['18:00','18:00'],['19:00','19:00'],['20:00','20:00']]).replace('</div>',bl('wo.sync',s.wo&&s.wo.sync,'Fitbit ไม่ sync เกิน 2 วัน')+'</div>'))
     +card('alarm','นาฬิกาปลุก iPhone',s.alarm&&s.alarm.on,'')
     +'<div class="ntf-card"><div class="hd"><span class="ntf-ic" style="--c:#4b3bc9;--bg:#f0eef6">'+ntfSvg('<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',16)+'</span><b>ห้ามรบกวน</b>'+tg('quiet.on',s.quiet&&s.quiet.on)+'</div>'
-    +(s.quiet&&s.quiet.on?'<div class="ntf-q">'+sel('quiet.from',s.quiet.from)+' ถึง '+sel('quiet.to',s.quiet.to)+'<span>· เก็บไว้ส่งตอนเช้า ยกเว้นนัด</span></div>':'')+'</div>';
+    +(s.quiet&&s.quiet.on?'<div class="ntf-q">'+sel('quiet.from',s.quiet.from)+' ถึง '+sel('quiet.to',s.quiet.to)+'<span>· เก็บไว้ส่งตอนเช้า ยกเว้นนัด</span></div>':'')+'</div>'
+    +'<div class="ntf-hint" id="ntf-quota">'+ntfQuotaHtml()+'</div>';
 }
+function ntfQuotaHtml(){
+  var q=_ntf.quota;if(!q){setTimeout(ntfQuotaLoad,0);return 'กำลังเช็กโควตา LINE…';}
+  if(q.error||q.used==null)return 'เช็กโควตา LINE ไม่ได้';
+  var lim=q.limit||0,pct=lim?Math.min(100,Math.round(q.used/lim*100)):0,r=q.reply||{};
+  return '<b>โควตา LINE เดือนนี้</b><div style="height:8px;border-radius:4px;background:#e6e3ee;margin:6px 0;overflow:hidden"><div style="height:100%;width:'+pct+'%;background:'+(pct>85?'#e0475b':pct>60?'#e0902a':'#34c759')+'"></div></div>'
+    +'ส่งแบบ push ไปแล้ว <b>'+q.used+'</b>'+(lim?' / '+lim:'')+' ข้อความ'+(r.reply!=null?' · ตอบแชตแบบฟรี (reply) '+(r.reply||0)+' ครั้ง'+(r.fail?' (ไม่ทัน '+r.fail+')':''):'');
+}
+function ntfQuotaLoad(){if(_ntf.qBusy)return;_ntf.qBusy=true;api({action:'ntfQuota'},function(r){_ntf.qBusy=false;_ntf.quota=(r&&r.ok&&r.quota)||{error:1};var e=document.getElementById('ntf-quota');if(e)e.innerHTML=ntfQuotaHtml();});}
 function ntfSetV(path,val){
   var d=_ntf.d;if(!d)return;var a=path.split('.'),s=d.settings;s[a[0]]=s[a[0]]||{};s[a[0]][a[1]]=val;ntfRender();
   var o={};o[a[0]]={};o[a[0]][a[1]]=val;

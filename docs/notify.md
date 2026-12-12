@@ -29,3 +29,15 @@
   - ⏰ view: alarms with toggle/delete, add form, and the Shortcut set-up steps with a copy-URL button.
   - ⚙︎ view: B-style cards with chips per type, plus quiet-hours selects.
 - `sc.html` = "send alarms to iPhone now" page.
+
+**12 Dec evening additions:**
+- **`wo` type (exercise).** At `wo.time` (default 18:00): if today's `workout__plan` has non-rest items and there is no log ≥5 min in
+  `workout__all` and no Fitbit session, send a reminder. Also once a day at 09:00: Fitbit not synced for ≥2 days (based on the newest
+  `health__fitbit.days` entry). Settings card shows time chips and the Fitbit chip; the timeline shows "เช็กแผนออกกำลังกาย".
+- **LINE quota saver.**
+  - `doPost` stores `pending_reply` (replyToken) for text and image messages.
+  - `processMessage` moves it into the global `_replyTok`.
+  - `pushToSelf` first tries `ntfTryReply_` (Reply API, free). If the token has expired, it falls back to push.
+  - Monthly stats go in `ntf_reply_stats`.
+  - Action `ntfQuota` returns `{limit, used, reply}`. The usage comes from LINE's `/v2/bot/message/quota` + `/quota/consumption`.
+  - The settings view shows a usage bar (`#ntf-quota`).

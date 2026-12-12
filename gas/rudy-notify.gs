@@ -3,10 +3,13 @@
 // ประเภท: ev นัดใกล้ถึง · task งานครบกำหนดวันนี้ยังไม่เสร็จ · rem เตือนที่ตั้งเอง (Rudy/แดชบอร์ด) · trip เช็กอินเที่ยวบิน 24 ชม. / ของยังไม่แพ็กคืนก่อนเดินทาง
 // ปลุก (alarm): เก็บไว้ให้คำสั่งลัด iPhone "Rudy Alarms" ดึงไปสร้างนาฬิกาปลุก (doGet action=ntfAlarms&k=<NTF_ALARM_KEY> — ผ่าน authGuard_ ด้วยคีย์)
 // Script Properties: ntf_set ตั้งค่า · ntf_rem เตือนที่ตั้งไว้ · ntf_alarm ปลุก · ntf_log ประวัติ (50) · ntf_sent กันส่งซ้ำ · ntf_q ที่พักไว้ช่วงห้ามรบกวน
+// wo ออกกำลังกาย: ถึงเวลา wo.time แล้ววันนี้มีแผน (workout__plan) แต่ยังไม่มีบันทึก (workout__all logs / Fitbit) · Fitbit ไม่ sync ≥2 วัน (เตือนวันละครั้ง 09:00)
 // ห้ามรบกวน: เก็บไว้ส่งตอนหมดช่วง ยกเว้นนัด (ev) · ปิดทั้งระบบชั่วคราว: NTF_OFF = 1
+// ประหยัดโควตา LINE: doPost เก็บ replyToken → processMessage ตั้ง _replyTok → pushToSelf ลอง reply ก่อน (ฟรี) ไม่ได้ค่อย push · สถิติ ntf_reply_stats
 
-var NTF_DEF_ = { ev: { on: true, lead: 30, travel: true }, task: { on: true, time: '16:00' }, rem: { on: true }, trip: { on: true, checkin: true, pack: true }, alarm: { on: true }, quiet: { on: true, from: '22:00', to: '07:00' } };
-var NTF_IC_ = { ev: '📅', task: '✅', rem: '⏰', trip: '✈️', alarm: '⏰' };
+var NTF_DEF_ = { ev: { on: true, lead: 30, travel: true }, task: { on: true, time: '16:00' }, rem: { on: true }, trip: { on: true, checkin: true, pack: true }, alarm: { on: true }, wo: { on: true, time: '18:00', sync: true }, quiet: { on: true, from: '22:00', to: '07:00' } };
+var NTF_IC_ = { ev: '📅', task: '✅', rem: '⏰', trip: '✈️', alarm: '⏰', wo: '🏃' };
+var _replyTok = '';
 
 function ntfP_() { return PropertiesService.getScriptProperties(); }
 function ntfGet_(k, def) { try { var v = ntfP_().getProperty(k); return v ? JSON.parse(v) : def; } catch (e) { return def; } }
@@ -32,6 +35,70 @@ function ntfMsg_(text, quick) {
 var m = { type: 'text', text: String(text).slice(0, 4900) };
 if (quick && quick.length) m.quickReply = { items: quick.slice(0, 13).map(function (q) { return { type: 'action', action: { type: 'message', label: String(q).slice(0, 20), text: String(q).slice(0, 300) } }; }) };
 return m;
+}
+
+// ---------- ตอบด้วย reply token (ไม่นับโควตา push) ----------
+function ntfTryReply_(text, quick) {
+if (!_replyTok) return false;
+var tok = _replyTok; _replyTok = '';
+var ok = false;
+try {
+var res = UrlFetchApp.fetch('https://api.line.me/v2/bot/message/reply', { method: 'post', contentType: 'application/json', headers: { Authorization: 'Bearer ' + CONFIG.LINE_ACCESS_TOKEN }, payload: JSON.stringify({ replyToken: tok, messages: [ntfMsg_(text, quick)] }), muteHttpExceptions: true });
+ok = res.getResponseCode() === 200;
+} catch (e) {}
+try {
+var m = Utilities.formatDate(new Date(), 'Asia/Bangkok', 'yyyy-MM'), st = ntfGet_('ntf_reply_stats', {});
+if (st.m !== m) st = { m: m, reply: 0, fail: 0 };
+st[ok ? 'reply' : 'fail']++;
+ntfPut_('ntf_reply_stats', st);
+} catch (e) {}
+return ok;
+}
+function ntfQuota_() {
+try {
+var h = { headers: { Authorization: 'Bearer ' + CONFIG.LINE_ACCESS_TOKEN }, muteHttpExceptions: true };
+var q = JSON.parse(UrlFetchApp.fetch('https://api.line.me/v2/bot/message/quota', h).getContentText() || '{}');
+var c = JSON.parse(UrlFetchApp.fetch('https://api.line.me/v2/bot/message/quota/consumption', h).getContentText() || '{}');
+return { type: q.type || '', limit: q.value || null, used: c.totalUsage != null ? c.totalUsage : null, reply: ntfGet_('ntf_reply_stats', {}) };
+} catch (e) { return { error: String(e) }; }
+}
+
+// ---------- ออกกำลังกาย ----------
+function ntfStore_(keys) {
+var out = {};
+try {
+var rows = noteSheet_().getDataRange().getValues();
+for (var i = 1; i < rows.length; i++) if (keys.indexOf(rows[i][0]) >= 0) { try { out[rows[i][0]] = JSON.parse(rows[i][1]); } catch (e) {} }
+} catch (e) {}
+return out;
+}
+function ntfWoItems_(s, now, mark) {
+var out = [], needPlan = now.hm >= s.wo.time && !mark('woq:' + now.d, true), needSync = s.wo.sync && now.hm >= '09:00' && !mark('fbs:' + now.d, true);
+if (!needPlan && !needSync) return out;
+var st = ntfStore_(['workout__plan', 'workout__all', 'health__fitbit', 'health__fitbit_ex']);
+if (needPlan) {
+mark('woq:' + now.d);
+var plan = ((st.workout__plan || {}).d || {})[now.d] || [];
+plan = plan.filter(function (x) { return x.k !== 'rest'; });
+if (plan.length) {
+var wa = st.workout__all || {}, logs = (wa.logs || []).filter(function (l) { return l.date === now.d && (+l.min || 0) >= 5; });
+var fx = (((st.health__fitbit_ex || {}).ex) || ((st.health__fitbit || {}).ex) || []).filter(function (x) { return x.date === now.d && (+x.min || 0) >= 5; });
+if (!logs.length && !fx.length) {
+var names = plan.map(function (x) { if (x.k === 'prog') { var pg = (wa.progs || []).filter(function (p) { return p.id === x.pid; })[0]; return (pg ? pg.name : 'โปรแกรม') + (x.min ? ' ' + x.min + ' นาที' : ''); } return ({ walk: 'เดินเร็ว', run: 'วิ่ง', bike: 'ปั่นจักรยาน' }[x.k] || x.k) + (x.min ? ' ' + x.min + ' นาที' : ''); });
+out.push({ k: 'wo', t: 'วันนี้ยังไม่ได้ออกกำลังกายตามแผน', s: names.join(', '), q: ['เตือนอีก 1 ชม.'] });
+}
+}
+}
+if (needSync) {
+var days = Object.keys(((st.health__fitbit || {}).days) || {}).filter(function (d) { var x = st.health__fitbit.days[d]; return x && (x.steps || x.sleep || x.hr); }).sort();
+var lastD = days.length ? days[days.length - 1] : '';
+mark('fbs:' + now.d);
+if (lastD && lastD < addDaysStr_(now.d, -2)) {
+var n = Math.round((ntfMs_(now.d) - ntfMs_(lastD)) / 86400000);
+out.push({ k: 'wo', t: 'Fitbit ไม่ได้ sync มา ' + n + ' วัน', s: 'ข้อมูลล่าสุด ' + rudyFmt_(lastD) + ' · เปิดแอป Fitbit ให้ sync แล้วค่อยเปิดแอป Health Connect/Google' });
+}
+}
+return out;
 }
 
 // ---------- เตือนที่ตั้งเอง ----------
@@ -127,7 +194,7 @@ _dxInternal_ = true;
 try {
 var s = ntfSettings_(), now = ntfNow_();
 var sent = ntfGet_('ntf_sent', {}), items = [];
-var mark = function (key) { if (sent[key]) return false; sent[key] = now.ms; return true; };
+var mark = function (key, peek) { if (sent[key]) return peek ? true : false; if (peek) return false; sent[key] = now.ms; return true; };
 // 1) นัด
 if (s.ev.on) {
 var evs = CalendarApp.getDefaultCalendar().getEvents(new Date(now.ms), new Date(now.ms + 3 * 3600000));
@@ -162,6 +229,8 @@ if (changed) ntfPut_('ntf_rem', rems.filter(function (rm) { return !rm.gone; }))
 }
 // 4) ทริป
 if (s.trip.on) ntfTripItems_(s, now, mark).forEach(function (x) { items.push(x); });
+// 5) ออกกำลังกาย
+if (s.wo.on) ntfWoItems_(s, now, mark).forEach(function (x) { items.push(x); });
 // ห้ามรบกวน: พักไว้ (ยกเว้นนัด)
 var q = ntfGet_('ntf_q', []);
 var quiet = ntfInQuiet_(now.hm, s.quiet);
@@ -238,6 +307,7 @@ var dow = new Date(d + 'T12:00:00+07:00').getDay();
 var hit = a.rep ? (a.rep === 'daily' || (a.rep === 'weekdays' && dow > 0 && dow < 6)) : a.d === d;
 if (hit) out.push({ k: 'alarm', ms: ntfMs_(d, a.hm), t: 'ปลุก ' + a.hm + ' · ' + a.label, s: a.sent ? 'ส่งเข้า iPhone แล้ว' : 'รอส่งเข้า iPhone', id: a.id });
 });
+if (s.wo.on) { try { var pl = ((ntfStore_(['workout__plan']).workout__plan || {}).d || {})[d] || []; pl = pl.filter(function (x) { return x.k !== 'rest'; }); if (pl.length) out.push({ k: 'wo', ms: ntfMs_(d, s.wo.time), t: 'เช็กแผนออกกำลังกาย (' + pl.length + ' รายการ)', s: 'ถ้ายังไม่ได้เล่นจะเตือน' }); } catch (e) {} }
 out.forEach(function (x) { x.hm = ntfHm_(x.ms); x.past = x.ms < now.ms; });
 out.sort(function (a, b) { return a.ms - b.ms; });
 return out;
@@ -253,6 +323,7 @@ return { ok: true, settings: ntfSettings_(), log: log.slice().reverse(), unread:
 today: ntfUpcoming_(now.d), tomorrow: ntfUpcoming_(addDaysStr_(now.d, 1)), rems: ntfGet_('ntf_rem', []), alarms: ntfGet_('ntf_alarm', []),
 hasKey: !!ntfP_().getProperty('NTF_ALARM_KEY'), now: now.d + ' ' + now.hm };
 }
+if (a === 'ntfQuota') return { ok: true, quota: ntfQuota_() };
 if (a === 'ntfCount') { var lg = ntfGet_('ntf_log', []); return { ok: true, unread: lg.filter(function (x) { return !x.read; }).length }; }
 if (a === 'ntfRead') { var l2 = ntfGet_('ntf_log', []); l2.forEach(function (x) { x.read = true; }); ntfPut_('ntf_log', l2); return { ok: true }; }
 if (a === 'ntfSet') {
