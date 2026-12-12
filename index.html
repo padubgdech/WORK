@@ -2529,7 +2529,7 @@ function api(p,cb){
   var sk=authSess();if(sk&&p.action!=='authLine')p._s=sk;
   var url=GAS+'?'+Object.keys(p).map(function(k){return k+'='+encodeURIComponent(p[k]);}).join('&');
   var s=document.createElement('script');
-  var to=setTimeout(function(){window[n]=function(){};if(s.parentNode)s.parentNode.removeChild(s);if(cb)cb(null);},p.action==='askRudy'?65000:25000);
+  var to=setTimeout(function(){window[n]=function(){};if(s.parentNode)s.parentNode.removeChild(s);if(cb)cb(null);},(p.action==='askRudy'||p.action==='rudyAgent')?65000:25000);
   window[n]=function(d){clearTimeout(to);delete window[n];if(s.parentNode)s.parentNode.removeChild(s);
     if(d&&d.auth===false&&LIFF_ID&&p.action!=='authLine'&&p.action!=='authLogout'){authLost(function(){api(p,cb);},sk||'');return;}
     if(cb)cb(d);};
