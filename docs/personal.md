@@ -2,7 +2,7 @@
 
 - Tab `personal` (after Journal; label "Personal", mobile short name ส่วนตัว, goes into the "เพิ่มเติม" sheet on phones). Page `#page-personal`, rendered by `psRender()`.
 - **Data: real personal data lives ONLY in the sync key `personal__archive`** (+ localStorage `ps_v1`). Never put it in code or tests — the repo is public.
-  Shape: `{ts, birth:'YYYY-MM-DD', quote, chapters:[{id,t,sub,a(age range),dt(period text),bl:[bullets],mind,ic,col,cur}], paths:[{id,n,from:'YYYY-MM',to:'YYYY-MM'|''}], awards:[{id,e,t,y}]}`.
+  Shape: `{ts, birth:'YYYY-MM-DD', quote, chapters:[{id,t,sub,a(age range),dt(period text),bl:[bullets],mind,ic,col,cur}], paths:[{id,n,from:'YYYY-MM',to:'YYYY-MM'|''}], awards:[{id,ic,t,y}] (ic ∈ PS_AW: trophy medal cap globe cert star rocket; old `e` emoji mapped via PS_AWE)}`.
   Newer `ts` wins (`psPull` on render; `psSave` → `nxPutKey`). First import was done from the live tab with `psMerge({...})`.
 - Layout:
   - Age card `psAge(birth)`: years/months/days, days to the next birthday. Quote. "แก้ไข" → `psInfoDlg`.
