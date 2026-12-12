@@ -128,6 +128,14 @@ with sync_playwright() as p:
                   localStorage.removeItem('wo_ord_mode');o.ordLog=[];localStorage.setItem(WO_KEY,JSON.stringify(o));goTab('main',document.querySelector('.tab[data-tab=main]'));
                   return first===lastEx&&tag&&f&&first2===prog0?'ok':JSON.stringify({first,lastEx,tag,f,first2,prog0});})()""")
                 if r!='ok':bad('%d: workout bodyweight-first/order: %s'%(W,r))
+                r=pg.evaluate("""(async()=>{var a=psAge('2000-01-15','2026-12-12');if(!a||a.y!==26||a.m!==10||a.d!==27||a.toNext!==34)return 'age '+JSON.stringify(a);
+                  localStorage.removeItem('ps_v1');goTab('personal',document.querySelector('.tab[data-tab=personal]'));await new Promise(r=>setTimeout(r,300));if(!document.querySelector('#page-personal .ps-empty'))return 'no empty';
+                  psMerge({birth:'2000-01-15',quote:'ทดสอบ',chapters:[{t:'บท A',a:'18–20',dt:'2018',bl:['x','y'],ic:'cap',col:'#3d7be0'},{t:'บท B',a:'20–22',cur:true,mind:'m'}],paths:[{n:'ที่ 1',from:'2018-01',to:'2019-12'},{n:'ที่ 2',from:'2020-01',to:''}],awards:[{e:'🏆',t:'รางวัลทดสอบ',y:'2020'}]});
+                  psRender();await new Promise(r=>setTimeout(r,200));var ch=document.querySelectorAll('.ps-ch').length,cur=document.querySelectorAll('.ps-ch.cur').length,du=document.querySelectorAll('.ps-du').length,on=document.querySelectorAll('.ps-du.on').length,aw=document.querySelectorAll('.ps-aw').length,dt=(document.querySelector('.ps-du b')||{}).textContent;
+                  var n=document.querySelector('.ps-age .n').textContent;if(innerWidth<761){psView('dur');if(document.querySelector('.ps-main').offsetHeight||!document.querySelector('.ps-dub').offsetHeight)return 'mobile dur view';psView('tl');}
+                  var over=document.documentElement.scrollWidth>innerWidth+1;document.querySelector('.ps-card').click();await new Promise(r=>setTimeout(r,200));var dlg=!!document.getElementById('ps-t');closeModal();localStorage.removeItem('ps_v1');goTab('main',document.querySelector('.tab[data-tab=main]'));
+                  return ch==2&&cur==1&&du==2&&on==1&&aw==1&&dt==='2 ปี'&&n.indexOf('26')===0&&dlg&&!over?'ok':JSON.stringify({ch,cur,du,on,aw,dt,n,dlg,over});})()""")
+                if r!='ok':bad('%d: personal tab: %s'%(W,r))
                 r=pg.evaluate("""(()=>{var d=tpLoad(),sp=[];for(var k=0;k<7;k++)sp.push({id:'p'+k,name:k==3?'ดูพระอาทิตย์ตก':'ที่ '+k,date:'2027-01-01',time:k==6?'':('1'+k+':00'),lat:7,lng:100});
                   d.trips=[{id:'tt1',name:'T',start:'2027-01-01',end:'2027-01-02',stops:[{id:'s1',name:'A',date:'2027-01-01',days:1,lat:7,lng:100,spots:sp}],exp:[],pack:[],book:[]}];d.cur='tt1';tpStore(d,true);
                   var b=document.querySelector('.tab[data-tab=trip]');goTab('trip',b);var n=document.querySelectorAll('.tp-st .tp-stl-r').length,hl=document.querySelectorAll('.tp-stl-r.hl').length;
