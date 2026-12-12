@@ -296,3 +296,10 @@ Logger.log(JSON.stringify({ ok: r.ok, model: r.model, ms: r.ms, acts: r.acts, er
 Logger.log(String(r.reply || '').slice(0, 600));
 }
 function rudyHistClear() { PropertiesService.getScriptProperties().deleteProperty('rudy_hist'); Logger.log('cleared'); }
+
+function rudySearchTest() {
+var rows = rudyRows_();
+Logger.log('rows=' + rows.length + ' keys=' + rows.map(function (r) { return String(r[0]).slice(0, 24) + ':' + String(r[1]).length; }).join(', ').slice(0, 1500));
+var r = rudySearch_('GCL');
+Logger.log('GCL hits=' + r.count + ' ' + (r.hits || []).map(function (h) { return h.key; }).join(', '));
+}

@@ -18,3 +18,6 @@ Dashboard actions installed in the LINE/Rudy Apps Script project. Read before ch
   `geminiGenerate_(payload)` (Hydrogen → 3.8 Flash → 3.5 Flash Lite, see `docs/rudy-chat.md`); `dashboard-ai.gs` too. Model IDs verified
   with `gemListModels`. The LINE bot needed no deployment change: `doPost` only queues, replies come from the `processMessage`
   time trigger, and triggers always run the latest saved code. First test: Hydrogen 4.3 s; 3.8 Flash and Hydrogen sometimes 503 "high demand" → fell back to Lite.
+- **Version 202 (12 Dec 2026): Rudy agent.** New file `rudy-agent.gs`; route `rudyAgent` in dashboard-extra.gs; hook in `processMessage` (รหัส.gs,
+  just above `// ที่เหลือเหมือนเดิม` / `detectIntent`). `geminiGenerate_` got `opt.raw` (function-call replies). Tested live: calendar question (Hydrogen 5.4 s),
+  note search (3.8 Flash 16 s), add task + mark done (test task "ทดสอบ Rudy agent" left as Done in Notion). Details: `docs/rudy-chat.md`.
