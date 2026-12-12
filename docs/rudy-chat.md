@@ -18,3 +18,12 @@ Floating Rudy chat panel `rc*`.
   `thinkingConfig.thinkingLevel:'low'` (retried without it on a 400 about thinking). `askGemini` (รหัส.gs — Rudy LINE + `askRudy`) and
   `aiReadBooking_` both use it. Editor tools: `gemListModels`, `gemStatus`, `gemResetSkips`, `gemTest`. Last model used: property `gem_last`.
   Frontend: `api()` timeout 65 s for `askRudy`; Rudy panel / workout / trip suggestion timers 70 s.
+- **Rudy agent (12 Dec 2026):** `gas/rudy-agent.gs` — Gemini function calling. Tools: `get_tasks` (date/overdue/active/completed + query),
+  `get_events` (range), `add_task` (date/endDate/priority/note/repeat/pin), `update_task` (done/move/clear_dates/priority/name/pinned),
+  `add_event` (timed or all-day), `search_my_data` / `read_my_data` (note-html Sheet = all synced keys: notes nx_*, journal, trip, workout, health; HTML stripped).
+  No delete tools. Every request gets a snapshot (today/overdue tasks with ids + today's events) from `getMainData_` cache. Up to 5 tool rounds;
+  model pinned after the first reply (thought signatures). Routing: short/simple → Lite first; long/question/multi-command → Hydrogen first (`rudyComplex_`).
+  Shared history web+LINE in Script Property `rudy_hist` (10 turns). Internal calls run with `_dxInternal_=true` (passes `authGuard_`), then `dxMainDirty_()` after writes.
+  Web: route `rudyAgent` (dashboard-extra.gs) → `{agent:1, ok, reply, acts:[{ok,label}], model, wrote}`; frontend `rcAgent` for free text (chips งาน/นัดหมาย keep
+  the old confirm card via `rcLegacy`); falls back to `rcLegacy` if `!r.agent||!r.ok`. Bubble shows action rows (`.rc-act`, `.bad` = failed) + model label; `rcAgentRefresh` reloads data.
+  LINE: `processMessage` calls `rudyAgentLine_(userMessage)` just before `detectIntent`; null → old flow. Kill switch: Script Property `RUDY_AGENT_OFF=1`.

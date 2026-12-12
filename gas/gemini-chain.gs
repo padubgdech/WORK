@@ -43,6 +43,7 @@ return parts.filter(function (p) { return p.text && !p.thought; }).map(function 
 }
 
 // payload = body ของ generateContent (contents, generationConfig, ...) · opt.models = รายการรุ่น (ไม่ใส่ = GEM_CHAIN_)
+// opt.raw = คืน content ของคำตอบด้วย (ใช้กับ function calling: คำตอบที่มีแต่ functionCall ถือว่าสำเร็จ)
 // คืน {ok, text, model, ms} หรือ {ok:false, error, code}
 function geminiGenerate_(payload, opt) {
 opt = opt || {};
@@ -67,11 +68,13 @@ r = gemFetch_(model, key, body);
 }
 if (r.code === 200) {
 var txt = gemText_(r.data);
-if (txt) {
+var c0 = r.data && r.data.candidates && r.data.candidates[0];
+var hasCall = !!(opt.raw && c0 && c0.content && (c0.content.parts || []).some(function (p) { return p.functionCall; }));
+if (txt || hasCall) {
 if (r.ms > GEM_SLOW_MS_ && !isLast) gemSkip_(model, 30 * 60000, 'slow ' + r.ms + 'ms');
 GEM_LAST_ = { model: model, ms: r.ms, ts: Date.now() };
 try { PropertiesService.getScriptProperties().setProperty('gem_last', JSON.stringify(GEM_LAST_)); } catch (e) {}
-return { ok: true, text: txt, model: model, ms: r.ms };
+return { ok: true, text: txt, model: model, ms: r.ms, content: opt.raw && c0 ? c0.content : undefined };
 }
 last = { ok: false, error: 'empty reply (' + model + ')', code: 200 };
 Logger.log('Gemini empty ' + model + ': ' + String(r.raw).slice(0, 300));

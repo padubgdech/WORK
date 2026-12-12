@@ -20,6 +20,7 @@ def gas(route):
     q=urllib.parse.parse_qs(urllib.parse.urlparse(route.request.url).query);a=q.get('action',[''])[0];cb=q.get('callback',['cb'])[0];d={"ok":True}
     if a=='getMainData':d=MAIN
     if a=='askRudy':d={"reply":"ทดสอบ"}
+    if a=='rudyAgent':d={"agent":1,"ok":True,"reply":"เรียบร้อยค่ะ AGENTOK","acts":[{"ok":True,"label":"เพิ่มงาน: ทดสอบ (พรุ่งนี้)"},{"ok":False,"label":"ย้ายงาน X"}],"model":"gemini-4-hydrogen","wrote":True}
     if a=='getNoteHtml':
         ids=q.get('ids',[''])[0].split(',');d={"ok":True,"noteHtml":True,"notes":{"health__fitbit":{"html":json.dumps(FB),"ts":3000}} if 'health__fitbit' in ids else {}}
     route.fulfill(status=200,content_type='application/javascript',body=cb+'('+json.dumps(d)+')')
@@ -95,6 +96,12 @@ with sync_playwright() as p:
                   var still=[].concat(todayTasks,overdueTasks).some(function(x){return x.id===id;}),nd=noDateTasks.some(function(x){return x.id===id&&!x.actionDate;});goTab('training',document.querySelector('.tab[data-tab=training]'));
                   return sent&&sent.action==='dropTaskDate'&&sent.id===id&&!still&&nd?'ok':'sent='+JSON.stringify(sent)+' still='+still+' nd='+nd;})()""")
                 if r!='ok':bad('%d: task drop: %s'%(W,r))
+                r=pg.evaluate("""(async()=>{rcClear();var i=document.getElementById('rc-input');if(!i){rcOpen();i=document.getElementById('rc-input');}if(!i)return 'no rc-input';
+                  var rf=0,o=window.rcAgentRefresh;window.rcAgentRefresh=function(){rf++;};i.value='เพิ่มงานทดสอบพรุ่งนี้';rcSend();
+                  for(var k=0;k<40&&!document.querySelector('.rc-act');k++)await new Promise(r=>setTimeout(r,100));window.rcAgentRefresh=o;
+                  var a=document.querySelectorAll('.rc-act').length,b=document.querySelectorAll('.rc-act.bad').length,t=(document.getElementById('rc-log')||{}).textContent||'';
+                  var ok=a==2&&b==1&&t.indexOf('AGENTOK')>=0&&t.indexOf('Hydrogen')>=0&&rf==1;rcClear();return ok?'ok':'acts='+a+' bad='+b+' rf='+rf+' txt='+t.slice(-120);})()""")
+                if r!='ok':bad('%d: rudy agent chat: %s'%(W,r))
                 r=pg.evaluate("""(()=>{var d=tpLoad(),sp=[];for(var k=0;k<7;k++)sp.push({id:'p'+k,name:k==3?'ดูพระอาทิตย์ตก':'ที่ '+k,date:'2027-01-01',time:k==6?'':('1'+k+':00'),lat:7,lng:100});
                   d.trips=[{id:'tt1',name:'T',start:'2027-01-01',end:'2027-01-02',stops:[{id:'s1',name:'A',date:'2027-01-01',days:1,lat:7,lng:100,spots:sp}],exp:[],pack:[],book:[]}];d.cur='tt1';tpStore(d,true);
                   var b=document.querySelector('.tab[data-tab=trip]');goTab('trip',b);var n=document.querySelectorAll('.tp-st .tp-stl-r').length,hl=document.querySelectorAll('.tp-stl-r.hl').length;

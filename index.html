@@ -1093,6 +1093,7 @@ body.wo-playing{overflow:hidden}
 .rc-log{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px;font-size:13px;line-height:1.6}
 .rc-m{max-width:84%;padding:9px 12px;white-space:pre-line;word-break:break-word}
 .rc-bot{align-self:flex-start;background:#f2f1ee;color:#111;border-radius:16px 16px 16px 4px}
+.rc-acts{display:flex;flex-direction:column;gap:4px;margin:0 0 7px;white-space:normal}.rc-act{font-size:12.5px;line-height:1.35;background:#fff;border:1px solid #e3e1db;border-radius:8px;padding:5px 8px;color:#16794a}.rc-act.bad{color:#b42318}.rc-mdl{display:block;font-size:10.5px;color:#9a978f;margin-top:5px;white-space:normal}
 .rc-me{align-self:flex-end;background:#111;color:#fff;border-radius:16px 16px 4px 16px}
 .rc-card{align-self:flex-start;width:88%;background:#fff;border:.5px solid #e2e0da;border-radius:16px 16px 16px 4px;padding:11px 12px;display:flex;flex-direction:column;gap:7px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
 .rc-k{font-size:11px;font-weight:700}
@@ -9018,6 +9019,7 @@ function rcRender(){
     if(m.card){h+=rcCardHtml(m.card,i);return;}
     if(m.found){h+=rcFoundHtml(m.found);return;}
     if(m.ai){h+=rcAiHtml(m.ai,i);return;}
+    if(m.ag){h+=rcAgHtml(m.ag);return;}
     h+='<div class="rc-m rc-bot">'+escH(m.text)+'</div>';
   });
   if(_rcBusy)h+='<div class="rc-typing" aria-label="Rudy กำลังพิมพ์"><i></i><i></i><i></i></div>';
@@ -9116,6 +9118,33 @@ function rcSend(){
   var mode=_rcMode;_rcMode='';document.querySelectorAll('.rc-chip[data-m]').forEach(function(x){x.classList.remove('on');});inp.placeholder='เช่น “นัดคุยโรงงานพรุ่งนี้บ่ายสอง”';
   if(mode==='note'){rcNoteCard(text);return;} // จด note ไม่ต้องถาม AI
   if(mode==='find'){rcFindNotes(text);return;} // ค้น note ในเครื่อง ไม่ต้องถาม AI
+  if(!mode){rcAgent(text);return;} // พิมพ์อิสระ → Rudy agent (เรียกเครื่องมือเองได้) · เลือกชิปงาน/นัด = การ์ดยืนยันแบบเดิม
+  rcLegacy(text,mode);
+}
+// Rudy agent (12 ธ.ค.) — GAS rudy-agent.gs: เพิ่ม/ย้าย/ปิดงาน ลงนัด ค้นข้อมูลเองได้ · ถ้า GAS ยังไม่รองรับ/AI ล่ม → ใช้ rcLegacy
+var RC_MDL={'gemini-4-hydrogen':'Hydrogen','gemini-3.8-flash':'3.8 Flash','gemini-3.5-flash-lite':'Flash Lite'};
+function rcAgent(text){
+  _rcBusy=true;rcRender();
+  var fin=false,to=setTimeout(function(){if(fin)return;fin=true;_rcBusy=false;rcPush({who:'bot',text:'ขอโทษครับ ตอบช้าไป ลองส่งใหม่อีกครั้งนะครับ'});},70000);
+  api({action:'rudyAgent',msg:text},function(r){
+    if(fin)return;fin=true;clearTimeout(to);_rcBusy=false;
+    if(!r||!r.agent||!r.ok){rcLegacy(text,'');return;}
+    rcPush({who:'bot',ag:{text:String(r.reply||''),acts:r.acts||[],model:r.model||''}});
+    if(r.wrote)rcAgentRefresh();
+  });
+}
+function rcAgentRefresh(){
+  try{if(typeof loadMainData==='function')loadMainData();}catch(e){}
+  try{calCache.e={};calCache.t={};calInvalidate();loadMonthTasks(true);var pc=document.getElementById('page-cal');if(pc&&pc.classList.contains('show'))renderCal();}catch(e){}
+}
+function rcAgHtml(a){
+  var h='<div class="rc-m rc-bot">';
+  if(a.acts&&a.acts.length)h+='<div class="rc-acts">'+a.acts.map(function(x){return '<div class="rc-act'+(x.ok?'':' bad')+'">'+(x.ok?'✓ ':'! ')+escH(x.label)+'</div>';}).join('')+'</div>';
+  h+=escH(a.text);
+  if(a.model)h+='<span class="rc-mdl">'+escH(RC_MDL[a.model]||a.model)+'</span>';
+  return h+'</div>';
+}
+function rcLegacy(text,mode){
   _rcBusy=true;rcRender();
   var d=new Date(TODAY_STR+'T00:00:00+07:00'),wd=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][d.getDay()];
   var prompt='You are Rudy, a Thai personal task assistant. Today is '+TODAY_STR+' ('+wd+'), Asia/Bangkok.'
