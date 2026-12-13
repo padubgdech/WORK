@@ -2280,6 +2280,27 @@ body.pg-training .avatar{background:#1f1012;color:#e8c9cb;border-color:#3a1f1f}
 .wr-live div{flex:1;min-width:0}.wr-live b{display:block;font-size:14px}.wr-live small{display:block;font-size:12px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wr-live span{font-size:12px;font-weight:700;color:#ff6b73;flex:none}
 @keyframes wrLive{70%{box-shadow:0 0 0 8px rgba(255,59,71,0)}100%{box-shadow:0 0 0 0 rgba(255,59,71,0)}}
+.ps-tm{display:inline-flex;margin-left:auto;background:#f1eff5;border-radius:999px;padding:2px}.ps-tm button{white-space:nowrap;border:0;background:none;font:600 11.5px inherit;font-family:inherit;color:#6f6c7e;padding:5px 11px;border-radius:999px;cursor:pointer}.ps-tm button.on{background:#fff;color:#17151f;box-shadow:0 1px 3px rgba(23,21,31,.12)}
+.ps-tm+.ps-add{margin-left:8px!important}
+.ps-yr{display:grid;grid-template-columns:52px 30px minmax(0,1fr);gap:0 8px}
+.ps-yr .ag{font-size:13px;font-weight:800;padding-top:5px;text-align:right;color:#17151f}.ps-yr .ag i{display:block;font-style:normal;font-size:10px;color:#9a97a8;font-weight:500;white-space:nowrap}
+.ps-yr .ln{position:relative}.ps-yr .ln:before{content:'';position:absolute;left:14px;top:0;bottom:0;width:2px;background:#ebe8f0}.ps-yr:last-child .ln:before{bottom:calc(100% - 15px)}
+.ps-yr .dot{position:relative;display:block;width:14px;height:14px;margin:7px 0 0 8px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #e3e0ea}
+.ps-yr.cur .dot{width:30px;height:30px;margin:0;border:0;display:flex;align-items:center;justify-content:center}.ps-yr.cur .dot b{color:#fff;font-size:9px;font-weight:700}
+.ps-yr.cur .ag{color:#8a2a2e}
+.ps-yc{position:relative;background:#fff;border:1px solid #ece9f2;border-radius:16px;padding:11px 40px 11px 14px;margin-bottom:10px}.ps-yr.cur .ps-yc{border-color:#e9c8ca;background:#fffafa}
+.ps-yc .chs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:7px}.ps-yc .chs:last-child{margin-bottom:0}
+.ps-ychip{display:inline-flex;align-items:center;gap:5px;max-width:100%;border:0;border-radius:999px;padding:4px 9px;font:600 11.5px inherit;font-family:inherit;cursor:pointer;color:var(--c);background:color-mix(in srgb,var(--c) 12%,#fff)}
+.ps-ychip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ps-ychip em{font-style:normal;font-size:10px;background:var(--c);color:#fff;border-radius:999px;padding:1px 6px}
+.ps-yc ul{list-style:none;margin:0;padding:0}.ps-yc li{display:flex;align-items:flex-start;gap:8px;font-size:13px;line-height:1.45;padding:3px 0;color:#2b2937}
+.ps-yc li[role=button]{cursor:pointer;border-radius:8px}.ps-yc li[role=button]:hover{background:#f7f5fa}
+.ps-yc li .m{flex:none;width:34px;font-size:11px;color:#9a97a8;padding-top:1px}.ps-yc li>i{flex:none;width:7px;height:7px;border-radius:50%;margin-top:6px}.ps-yc li .ps-awi{width:18px;height:18px;border-radius:6px;flex:none;margin-top:1px}
+.ps-yc li.k-en .t{color:#7d7a8c}.ps-yc li.k-me .t{font-weight:600}
+.ps-yc .none{font-size:12px;color:#9a97a8}
+.ps-yc .add{position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:50%;border:1px dashed #d6d2e0;background:none;color:#8a8798;font-size:15px;line-height:1;cursor:pointer}.ps-yc .add:hover{border-color:#6A2BF0;color:#6A2BF0}
+.ps-yr.gap .ag{font-size:11px;font-weight:600;color:#b3b0c0}.ps-yr.gap .dot{width:8px;height:8px;margin:10px 0 0 11px;border:0;background:#dcd8e4;box-shadow:none}
+.ps-yg{border:0;background:none;text-align:left;font:500 11.5px inherit;font-family:inherit;color:#b3b0c0;padding:6px 0 12px;cursor:pointer}.ps-yg:hover{color:#6A2BF0}
+@media(max-width:760px){.ps-main>.ps-h{flex-wrap:wrap;row-gap:8px}.ps-main>.ps-h .ps-tm{order:9;flex:1 0 100%;margin-left:0}.ps-main>.ps-h .ps-tm button{flex:1}.ps-main>.ps-h .ps-add{margin-left:auto!important}.ps-yr{grid-template-columns:44px 30px minmax(0,1fr);gap:0 6px}.ps-yc li .m{width:30px}}
 </style>
 </head>
 <body>
@@ -9381,7 +9402,7 @@ function psAwIc(k,s){var t=PS_AW[k]||PS_AW.trophy;return '<span class="ps-awi" s
 var PS_COL=['#7c8aa5','#3d7be0','#2f9e6e','#e0902a','#c0507a','#6A2BF0','#8a2a2e','#0e8f8f','#17151f'];
 function psSvg(k,s){return '<svg width="'+(s||15)+'" height="'+(s||15)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(PS_IC[k]||PS_IC.star)+'</svg>';}
 function psUid(){return 'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
-function psLoad(){var o=null;try{o=JSON.parse(localStorage.getItem(PS_KEY)||'null');}catch(e){}o=o||{};['chapters','paths','awards'].forEach(function(k){if(!Array.isArray(o[k]))o[k]=[];});return o;}
+function psLoad(){var o=null;try{o=JSON.parse(localStorage.getItem(PS_KEY)||'null');}catch(e){}o=o||{};['chapters','paths','awards','events'].forEach(function(k){if(!Array.isArray(o[k]))o[k]=[];});return o;}
 function psSave(o){o.ts=Date.now();try{localStorage.setItem(PS_KEY,JSON.stringify(o));}catch(e){}if(typeof nxPutKey==='function'&&!(typeof _nxSync!=='undefined'&&_nxSync.off)){try{nxPutKey('personal__archive',JSON.stringify(o),o.ts,function(){});}catch(e){}}}
 function psPull(){if(Date.now()-_psPulled<15000||typeof nxGetKeys!=='function')return;_psPulled=Date.now();
   try{nxGetKeys(['personal__archive'],function(st,got){if(st!=='ok'||!got||!got.personal__archive)return;var r=null;try{r=JSON.parse(got.personal__archive.html||'null');}catch(e){}
@@ -9401,14 +9422,57 @@ function psRender(){
     :'<small>MY LIFE ARCHIVE</small><div class="n" style="font-size:22px">ใส่วันเกิดเพื่อนับอายุ</div>';
   var h='<div class="ps" data-v="'+_psV+'"><div class="ps-age">'+age+(o.quote?'<q>'+escH(o.quote)+'</q>':'')+'<button type="button" class="ed" onclick="psInfoDlg()">แก้ไข</button></div>'
     +'<div class="ps-chips" role="tablist">'+[['tl','ไทม์ไลน์'],['dur','ระยะเวลา'],['aw','ความสำเร็จ']].map(function(c){return '<button type="button" role="tab" aria-selected="'+(_psV===c[0])+'" class="'+(_psV===c[0]?'on':'')+'" onclick="psView(\''+c[0]+'\')">'+c[1]+'</button>';}).join('')+'</div>'
-    +'<div class="ps-g"><div class="ps-main"><div class="ps-h">'+psSvg('star',16)+' MY LIFE ARCHIVE<small>'+o.chapters.length+' บท</small><button type="button" class="ps-add" onclick="psChDlg()">+ เพิ่มบท</button></div>'
-    +(o.chapters.length?o.chapters.map(function(c){var col=c.col||PS_COL[0];return '<div class="ps-ch'+(c.cur?' cur':'')+'"><div class="ag">'+escH(c.a||'')+(c.a?'<i>ปี</i>':'')+'</div><div class="ln"><span class="dot" style="background:'+col+'">'+psSvg(c.ic||'star',15)+'</span></div>'
+    +'<div class="ps-g"><div class="ps-main"><div class="ps-h">'+psSvg('star',16)+' MY LIFE ARCHIVE'+(_psTm==='yr'?'':'<small>'+o.chapters.length+' บท</small>')+''
+      +'<div class="ps-tm" role="group" aria-label="มุมมองไทม์ไลน์"><button type="button" class="'+(_psTm==='age'?'on':'')+'" aria-pressed="'+(_psTm==='age')+'" onclick="psTm(\'age\')">ตามอายุ</button><button type="button" class="'+(_psTm==='yr'?'on':'')+'" aria-pressed="'+(_psTm==='yr')+'" onclick="psTm(\'yr\')">ตามปี</button></div>'
+      +(_psTm==='yr'?'<button type="button" class="ps-add" onclick="psEvDlg()">+ เหตุการณ์</button>':'<button type="button" class="ps-add" onclick="psChDlg()">+ เพิ่มบท</button>')+'</div>'
+    +(_psTm==='yr'?psYrHtml(o):o.chapters.length?o.chapters.map(function(c){var col=c.col||PS_COL[0];return '<div class="ps-ch'+(c.cur?' cur':'')+'"><div class="ag">'+escH(c.a||'')+(c.a?'<i>ปี</i>':'')+'</div><div class="ln"><span class="dot" style="background:'+col+'">'+psSvg(c.ic||'star',15)+'</span></div>'
       +'<button type="button" class="ps-card" data-id="'+c.id+'" onclick="psChDlg(this.dataset.id)"><div class="t"><b>'+escH(c.t||'')+'</b>'+(c.cur?'<em class="ps-cur">บทปัจจุบัน</em>':'')+'<span>'+escH(c.dt||'')+'</span></div>'+(c.sub?'<div class="sub">'+escH(c.sub)+'</div>':'')
       +((c.bl||[]).length?'<ul>'+c.bl.map(function(b){return '<li>'+escH(b)+'</li>';}).join('')+'</ul>':'')+(c.mind?'<div class="mind">“'+escH(c.mind)+'”</div>':'')+'</button></div>';}).join('')
       :'<div class="ps-empty">ยังไม่มีบทชีวิต — กด “+ เพิ่มบท” เพื่อเริ่มบันทึกเส้นทางของคุณ</div>')+'</div>'
     +'<div class="ps-side">'+psDurHtml(o)+psAwHtml(o)+'</div></div></div>';
   el.innerHTML=h;
 }
+/* ===== มุมมองตามปี (13 ธ.ค.) — แต่ละปีมีอะไรบ้าง: บทที่อยู่ · เริ่ม/จบเส้นทาง (paths) · รางวัล · จุดเด่นที่มีปีในข้อความ · เหตุการณ์ที่เพิ่มเอง (o.events) ===== */
+var _psTm=(function(){try{return localStorage.getItem('ps_tm')==='yr'?'yr':'age';}catch(e){return 'age';}})();
+function psTm(m){_psTm=m==='yr'?'yr':'age';try{localStorage.setItem('ps_tm',_psTm);}catch(e){}psRender();}
+var PS_MTH=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+function psYrs(t){var a=[];String(t||'').replace(/(^|[^\d])((?:19|20|24|25)\d\d)(?!\d)/g,function(_,p,y){y=+y;if(y>2400)y-=543;if(y>=1900&&y<=2100)a.push(y);});return a;}
+function psMonOf(t,y){var str=String(t||''),best=-1;PS_MTH.forEach(function(m,i){var k=str.indexOf(m);if(k>=0&&(best<0||k<best[1]))best=[i,k];});return best<0?-1:best[0];}
+function psChYrs(c,by,ny){var a=psYrs(c.dt);if(!a.length&&by){var g=String(c.a||'').match(/\d+/g);if(g)a=g.map(function(x){return by+(+x);});}if(!a.length)return null;var f=Math.min.apply(null,a),t=Math.max.apply(null,a);if(c.cur)t=Math.max(t,ny);return [f,t];}
+function psYrData(o){var ny=+TODAY_STR.slice(0,4),by=/^\d{4}/.test(o.birth||'')?+o.birth.slice(0,4):0,Y={};
+  function at(y){return Y[y]||(Y[y]={ch:[],ev:[]});}
+  function ev(y,m,k,t,x){at(y).ev.push({m:m,k:k,t:t,x:x||{}});}
+  o.chapters.forEach(function(c){var r=psChYrs(c,by,ny);if(!r)return;for(var y=r[0];y<=r[1];y++)at(y).ch.push({c:c,st:y===r[0],en:y===r[1]&&!c.cur});
+    (c.bl||[]).forEach(function(b){var a=psYrs(b);if(a.length)ev(a[0],psMonOf(b),'hl',b,{c:c});});});
+  o.paths.forEach(function(p){if(!/^\d{4}-\d{2}/.test(p.from||''))return;var f=+p.from.slice(0,4),fm=+p.from.slice(5,7)-1;ev(f,fm,'st','เริ่ม '+(p.n||''),{p:p});
+    if(/^\d{4}-\d{2}/.test(p.to||'')){var t=+p.to.slice(0,4),tm=+p.to.slice(5,7)-1;ev(t,tm,'en','จบ '+(p.n||'')+' · '+psDurTxt(psMonths(p)),{p:p});}});
+  o.awards.forEach(function(a){var y=psYrs(a.y)[0];if(y)ev(y,psMonOf(a.y),'aw',a.t||'',{a:a});});
+  o.events.forEach(function(e){var y=+e.y;if(y)ev(y,e.m==null||e.m===''?-1:+e.m,'me',e.t||'',{e:e});});
+  if(by)ev(by,+String(o.birth).slice(5,7)-1,'born','เกิด');
+  var ks=Object.keys(Y).map(Number);if(!ks.length)return {Y:Y,list:[],by:by,ny:ny};var lo=Math.min.apply(null,ks),hi=Math.max(ny,Math.max.apply(null,ks)),list=[];
+  if(by&&lo===by){var nx=ks.filter(function(y){return y>by;});lo=nx.length?Math.min(by,Math.min.apply(null,nx)):by;}
+  for(var y=lo;y<=hi;y++)list.push(y);
+  list.forEach(function(y){var d=at(y);d.ev.sort(function(a,b){return (a.m<0?99:a.m)-(b.m<0?99:b.m);});});
+  return {Y:Y,list:list,by:by,ny:ny};}
+function psYrHtml(o){var D=psYrData(o);if(!D.list.length)return '<div class="ps-empty">ยังไม่มีข้อมูลปี — ใส่ช่วงเวลาในบท เพิ่มเส้นทาง หรือกด “+ เหตุการณ์”</div>';
+  var K={st:['#2f9e6e','เริ่ม'],en:['#9a97a8','จบ'],aw:['#b7862a','รางวัล'],hl:['#3d7be0','จุดเด่น'],me:['#6A2BF0','เหตุการณ์'],born:['#c0507a','เกิด']};
+  var gap=[],out='',flush=function(){if(!gap.length)return;out+='<div class="ps-yr gap"><div class="ag">'+gap[0]+(gap.length>1?'–'+gap[gap.length-1]:'')+'</div><div class="ln"><span class="dot"></span></div><button type="button" class="ps-yg" onclick="psEvDlg(null,'+gap[0]+')">ไม่มีเหตุการณ์ · + เพิ่ม</button></div>';gap=[];};
+  D.list.forEach(function(y){var d=D.Y[y]||{ch:[],ev:[]};var born=d.ev.length===1&&d.ev[0].k==='born';if(!d.ev.length&&!d.ch.length||(born&&!d.ch.length&&y!==D.list[0])){gap.push(y);return;}flush();
+    var age=D.by&&y>=D.by?(y===D.by?'แรกเกิด':'อายุ '+(y-D.by-1)+'–'+(y-D.by)):'',cur=y===D.ny,col=d.ch.length?(d.ch[d.ch.length-1].c.col||PS_COL[0]):'#c9c5d4';
+    out+='<div class="ps-yr'+(cur?' cur':'')+'"><div class="ag">'+y+'<i>'+(age||'&nbsp;')+'</i></div><div class="ln"><span class="dot" style="background:'+col+'">'+(cur?'<b>ปีนี้</b>':'')+'</span></div><div class="ps-yc">'
+      +(d.ch.length?'<div class="chs">'+d.ch.map(function(h){return '<button type="button" class="ps-ychip" style="--c:'+(h.c.col||PS_COL[0])+'" data-id="'+h.c.id+'" onclick="psChDlg(this.dataset.id)">'+psSvg(h.c.ic||'star',12)+'<span>'+escH(h.c.t||'')+'</span>'+(h.st?'<em>เริ่ม</em>':h.en?'<em>จบ</em>':'')+'</button>';}).join('')+'</div>':'')
+      +(d.ev.length?'<ul>'+d.ev.map(function(e){var k=K[e.k],tap=e.k==='me'?' role="button" tabindex="0" data-id="'+e.x.e.id+'" onclick="psEvDlg(this.dataset.id)"':e.k==='aw'?' role="button" tabindex="0" data-id="'+e.x.a.id+'" onclick="psAwDlg(this.dataset.id)"':(e.k==='st'||e.k==='en')?' role="button" tabindex="0" data-id="'+e.x.p.id+'" onclick="psPathDlg(this.dataset.id)"':'';
+        return '<li class="k-'+e.k+'"'+tap+'><span class="m">'+(e.m>=0?PS_MTH[e.m]:'')+'</span>'+(e.k==='aw'?psAwIc(psAwK(e.x.a),11):'<i style="background:'+k[0]+'"></i>')+'<span class="t">'+escH(e.t)+'</span></li>';}).join('')+'</ul>':'<div class="none">อยู่ในบทนี้ทั้งปี</div>')
+      +'<button type="button" class="add" onclick="psEvDlg(null,'+y+')" aria-label="เพิ่มเหตุการณ์ปี '+y+'">+</button></div></div>';});
+  flush();return '<div class="ps-yrs">'+out+'</div>';}
+function psEvDlg(id,y){var o=psLoad(),e=id?o.events.filter(function(x){return x.id===id;})[0]:null;e=e||{id:psUid(),y:y||+TODAY_STR.slice(0,4),m:''};
+  showModal('<div class="modal-title">'+(id?'แก้ไขเหตุการณ์':'เพิ่มเหตุการณ์')+' <button class="modal-x" onclick="closeModal()" aria-label="ปิด">×</button></div><div class="ps-f">'
+    +'<label for="ps-et">เกิดอะไรขึ้น</label><input id="ps-et" maxlength="100" value="'+escH(e.t||'')+'" placeholder="เช่น ย้ายมาอยู่นนทบุรี / ซื้อรถคันแรก">'
+    +'<div class="row"><div><label for="ps-ey">ปี (ค.ศ.)</label><input id="ps-ey" type="number" inputmode="numeric" min="1900" max="2100" value="'+escH(String(e.y||''))+'"></div><div><label for="ps-em">เดือน</label><select id="ps-em"><option value="">ไม่ระบุ</option>'+PS_MTH.map(function(m,i){return '<option value="'+i+'"'+(String(e.m)===String(i)?' selected':'')+'>'+m+'</option>';}).join('')+'</select></div></div>'
+    +'<div class="ps-btns">'+(id?'<button type="button" class="d" onclick="psDel(\'events\',\''+e.id+'\')">ลบ</button>':'')+'<button type="button" class="p" data-id="'+e.id+'" onclick="psEvSave(this.dataset.id)">บันทึก</button></div></div>');
+  setTimeout(function(){var i=document.getElementById('ps-et');if(i&&!id)i.focus();},50);}
+function psEvSave(id){var t=document.getElementById('ps-et').value.trim(),y=+document.getElementById('ps-ey').value,m=document.getElementById('ps-em').value;if(!t||!(y>=1900&&y<=2100)){showToast('ใส่เหตุการณ์และปีให้ครบ');return;}if(y>2400)y-=543;
+  var o=psLoad(),e=o.events.filter(function(x){return x.id===id;})[0];if(!e){e={id:id};o.events.push(e);}e.t=t;e.y=y;e.m=m===''?'':+m;psSave(o);closeModal();psRender();}
 function psView(v){_psV=v;var p=document.querySelector('#page-personal .ps');if(!p)return;p.dataset.v=v;p.querySelectorAll('.ps-chips button').forEach(function(b){var on=b.getAttribute('onclick').indexOf("'"+v+"'")>0;b.classList.toggle('on',on);b.setAttribute('aria-selected',on);});}
 function psDurHtml(o){var L=o.paths.map(function(p){return {p:p,n:psMonths(p)};}),mx=Math.max.apply(null,L.map(function(x){return x.n;}).concat([12]));
   return '<div class="ps-box ps-dub"><div class="ps-h">ระยะเวลาแต่ละเส้นทาง<button type="button" class="ps-add" style="margin-left:auto" onclick="psPathDlg()">+ เพิ่ม</button></div>'
@@ -9452,7 +9516,7 @@ function psAwPick(b){b.parentNode.querySelectorAll('button').forEach(function(x)
 function psAwSave(id){var t=document.getElementById('ps-at').value.trim();if(!t)return;var sel=document.querySelector('#ps-aic button.on'),o=psLoad(),r={id:id,ic:sel?sel.dataset.k:'trophy',t:t,y:document.getElementById('ps-ay').value.trim()},i=o.awards.findIndex(function(x){return x.id===id;});if(i>=0)o.awards[i]=r;else o.awards.push(r);psSave(o);closeModal();psRender();}
 function psDel(k,id){if(!confirm('ลบรายการนี้?'))return;var o=psLoad();o[k]=o[k].filter(function(x){return x.id!==id;});psSave(o);closeModal();psRender();}
 // นำเข้าทั้งก้อน (ใช้ตอนตั้งค่าครั้งแรกจากแท็บจริง — ไม่มีข้อมูลจริงในโค้ด)
-function psMerge(d){var o=psLoad();['birth','quote'].forEach(function(k){if(d[k])o[k]=d[k];});['chapters','paths','awards'].forEach(function(k){if(Array.isArray(d[k]))o[k]=d[k].map(function(x){x.id=x.id||psUid();return x;});});psSave(o);if(document.getElementById('page-personal').classList.contains('show'))psRender();return o;}
+function psMerge(d){var o=psLoad();['birth','quote'].forEach(function(k){if(d[k])o[k]=d[k];});['chapters','paths','awards','events'].forEach(function(k){if(Array.isArray(d[k]))o[k]=d[k].map(function(x){x.id=x.id||psUid();return x;});});psSave(o);if(document.getElementById('page-personal').classList.contains('show'))psRender();return o;}
 // ===== แจ้งเตือน (12 ธ.ค. แบบ B ไทม์ไลน์ + C ปลุก/รวมข้อความ) — GAS rudy-notify.gs · docs/notify.md =====
 var NTF_T={ev:['#2f7de1','#e3effd','<rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>'],
  task:['#e0475b','#fde8eb','<rect x="4.5" y="4.5" width="15" height="15" rx="3.5"/><path d="m8.5 12 2.5 2.5 4.5-5"/>'],

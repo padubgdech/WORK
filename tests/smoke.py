@@ -138,6 +138,17 @@ with sync_playwright() as p:
                   var over=document.documentElement.scrollWidth>innerWidth+1;document.querySelector('.ps-card').click();await new Promise(r=>setTimeout(r,200));var dlg=!!document.getElementById('ps-t');closeModal();localStorage.removeItem('ps_v1');goTab('main',document.querySelector('.tab[data-tab=main]'));
                   return ch==2&&cur==1&&du==2&&on==1&&aw==1&&dt==='2 ปี'&&n.indexOf('26')===0&&dlg&&!over?'ok':JSON.stringify({ch,cur,du,on,aw,dt,n,dlg,over});})()""")
                 if r!='ok':bad('%d: personal tab: %s'%(W,r))
+                r=pg.evaluate("""(async()=>{localStorage.removeItem('ps_v1');goTab('personal',document.querySelector('.tab[data-tab=personal]'));
+                  psMerge({birth:'2000-01-15',chapters:[{t:'บท A',a:'18–20',dt:'2018–2020',bl:['ฝึกงาน (เม.ย. 2019)','ไม่มีปี'],col:'#3d7be0'},{t:'บท B',a:'22–24',dt:'ก.ค. 2022 – ต.ค. 2023'},{t:'บท C',dt:'พ.ย. 2025',cur:true}],paths:[{n:'งาน 1',from:'2022-07',to:'2023-10'}],awards:[{t:'TOEIC 725',y:'2567'}],events:[{t:'ย้ายบ้าน',y:2021,m:3}]});
+                  psTm('yr');await new Promise(r=>setTimeout(r,200));var Y={};document.querySelectorAll('.ps-yr:not(.gap)').forEach(function(e){Y[e.querySelector('.ag').firstChild.textContent]=e.textContent;});
+                  var g=document.querySelectorAll('.ps-yr.gap').length,cur=document.querySelector('.ps-yr.cur .ag'),over=document.documentElement.scrollWidth>innerWidth+1;
+                  var ok=Y['2000']&&Y['2000'].indexOf('เกิด')>=0&&Y['2019']&&Y['2019'].indexOf('ฝึกงาน')>=0&&Y['2019'].indexOf('บท A')>=0&&Y['2021'].indexOf('ย้ายบ้าน')>=0&&Y['2021'].indexOf('เม.ย.')>=0
+                    &&Y['2022'].indexOf('เริ่ม งาน 1')>=0&&Y['2022'].indexOf('อายุ 21–22')>=0&&Y['2023'].indexOf('จบ งาน 1')>=0&&Y['2024'].indexOf('TOEIC')>=0&&Y['2026']&&Y['2026'].indexOf('บท C')>=0&&cur&&cur.textContent.indexOf(TODAY_STR.slice(0,4))===0&&g>=1&&JSON.stringify(Y).indexOf('ไม่มีปี')<0;
+                  document.querySelector('.ps-yr .add').click();await new Promise(r=>setTimeout(r,200));document.getElementById('ps-et').value='ซื้อรถ';document.getElementById('ps-em').value='5';psEvSave(document.querySelector('.ps-btns .p').dataset.id);await new Promise(r=>setTimeout(r,200));
+                  var added=psLoad().events.length===2&&document.querySelector('.ps-yrs').textContent.indexOf('ซื้อรถ')>=0;psTm('age');var back=document.querySelectorAll('.ps-ch').length===3;
+                  localStorage.removeItem('ps_v1');localStorage.removeItem('ps_tm');goTab('main',document.querySelector('.tab[data-tab=main]'));
+                  return ok&&added&&back&&!over?'ok':JSON.stringify({ok:!!ok,added,back,over,g,keys:Object.keys(Y)});})()""")
+                if r!='ok':bad('%d: personal year view: %s'%(W,r))
                 r=pg.evaluate("""(async()=>{var c=wlCmp(15091);if(c.txt!=='รถเมล์ 1 คัน')return 'cmp '+c.txt;if(wlCmp(5).txt.indexOf('ถังน้ำ')!==0)return 'cmp small';
                   var o=woLoad(),x=o.ex.filter(function(e){return e.type!=='time';})[0],bak=JSON.stringify(o.lifts||[]);o.lifts=(o.lifts||[]).concat([{id:'t1',date:TODAY_STR,ex:x.id,pg:'',sets:[{w:100,r:10},{w:100,r:10}]}]);localStorage.setItem(WO_KEY,JSON.stringify(o));
                   goTab('training',document.querySelector('.tab[data-tab=training]'));await new Promise(r=>setTimeout(r,500));var sum=document.querySelector('.wl-sum');if(!sum)return 'no sum card';var big=sum.querySelector('.big').textContent;
