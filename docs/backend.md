@@ -32,3 +32,7 @@ Dashboard actions installed in the LINE/Rudy Apps Script project. Read before ch
 - v207: rudy-agent.gs เพิ่มเครื่องมือบันทึกเซ็ตออกกำลังจากรูป (rw*, key workout__sess) — ดู docs/workout.md
 - v208: **แก้บั๊กจาก v205:** enum repeat ของ set_reminder / set_alarm มีค่า '' → Gemini ตอบ 400 ทุกข้อความ ("enum[0]: cannot be empty") ทำให้ agent ล้มแล้วไปใช้ Rudy แบบเดิมตั้งแต่ประมาณ 16:00 วันที่ 12 ธ.ค. · ตอนนี้เอา '' ออกแล้ว และเครื่องมือที่ไม่มีพารามิเตอร์ไม่ประกาศ parameters เลย
 - ข้อควรระวัง: function declarations ห้ามมี enum เป็นค่าว่าง และห้ามมี OBJECT ที่ properties เป็น {} · หลังแก้ rudyTools_ ทุกครั้งให้รัน rudyAgentTest ในเอดิเตอร์
+
+## v209 (13 ธ.ค. 2026)
+- dashboard-ai.gs: เพิ่ม `aiLifeSum_` (POST ?action=lifeSum) สำหรับกล่อง "เล่าเรื่องให้ Rudy" ในแถบส่วนตัว · ทดสอบจริงแล้ว: Hydrogen ตอบใน 6 วินาที
+- dashboard-upload.gs: แก้แค่ 2 บรรทัด route ใน `handleDashboardPost_` (whitelist + ส่งต่อไป handleDashboardAi_) · หมายเหตุ: ไฟล์ใน GAS ไม่ตรงกับ gas/dashboard-upload.gs ใน repo (มีส่วนอื่นต่างกันมาก่อนแล้ว) → ห้ามเอาไฟล์จาก repo ไปทับทั้งไฟล์ ให้แก้เฉพาะจุด
