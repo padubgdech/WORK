@@ -61,3 +61,8 @@ Tab bar order/hide/rename.
   - `sbTone()` ตรวจสีพื้นหลังจริงใต้แถบ (`elementFromPoint` แล้วไล่หา background ที่ทึบ) ถ้าเข้ม (luminance <0.45) ใส่ class `.dk` = กระจกดำ ตัวอักษรขาว เช่นหน้า Workout ธีมดำ
 - เพิ่มสารบัญให้หน้าใหม่: เพิ่ม entry ใน `SB_SEC`
 - smoke: `scroll-up bottom bar`
+- **13 ธ.ค. บ่าย (Dech: "ให้ขึ้นตลอดแต่สามารถกดซ่อนได้"):** แถบขึ้นตลอดบนคอม (ไม่ซ่อนตามการเลื่อนแล้ว)
+  - ปุ่ม ⌄ `.sb-hide` → `sbSetHidden(true)` → เหลือปุ่มเล็ก "เมนู" `#sb-pill` ไว้เปิดกลับ · จำค่าไว้ใน localStorage `sb_hide`
+  - ตอนแถบเปิดอยู่ body มี class `sb-on` → `.page` เว้นด้านล่าง 96px ไม่ให้แถบบังการ์ดสุดท้าย
+  - `goTab` ถูกห่อให้สร้างแถบใหม่หลังเปลี่ยนแท็บ (250ms และอีกครั้งที่ 1.5s ถ้าหัวข้อยังไม่มา)
+  - smoke: `bottom bar (always on + hide)`
