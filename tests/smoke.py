@@ -19,6 +19,10 @@ MAIN={"mainData":True,"tasks":[{"id":"a1","name":"TEST TASK","priority":"High","
 def gas(route):
     q=urllib.parse.parse_qs(urllib.parse.urlparse(route.request.url).query);a=q.get('action',[''])[0];cb=q.get('callback',['cb'])[0];d={"ok":True}
     if a=='getMainData':d=MAIN
+    if a=='getCompletedTasks':
+        import datetime as _dt
+        T=_dt.date.today();ds=lambda n:(T-_dt.timedelta(days=n)).isoformat()
+        d={"tasks":[{"id":"h%d"%i,"name":["ทำใบขน GCL","ถ่ายรูป STILL FOREST","ตอบแชท PETZATO","จ่ายภาษี"][i%4],"priority":["High","Medium","Low","High"][i%4],"completedDate":ds(i%9),"actionDate":ds(i%9+(1 if i%3 else -1)),"endDate":"","note":""} for i in range(14)]}
     if a=='lifeSum':
         b=json.loads(route.request.post_data or '{}');cid=(b.get('ctx',{}).get('chapters') or [{}])[0].get('id','')
         route.fulfill(status=200,content_type='application/json',body=json.dumps({"ok":True,"summary":"สรุปทดสอบ","ops":[{"op":"add_bullet","chapter_id":cid,"text":"ฝึกงานทดสอบ (2019)"},{"op":"add_event","y":2021,"m":3,"t":"ย้ายบ้านทดสอบ"},{"op":"add_award","t":"รางวัลทดสอบ","y":"2020","ic":"medal"},{"op":"new_chapter","t":"New Chapter","a":"26–27","dt":"2026","bl":["x"],"ic":"rocket"}]}));return
@@ -45,7 +49,7 @@ for i,s in enumerate(re.findall(r'<script>([\s\S]*?)</script>',src)):
 if (ROOT/'sw.js').exists():
     r=subprocess.run(['node','--check',str(ROOT/'sw.js')],capture_output=True,text=True)
     if r.returncode:bad('sw.js syntax: '+r.stderr[:200])
-TABS=['main','cal','trip','tasks','history','note','journal','workout','training','summary']
+TABS=['main','cal','trip','tasks','note','journal','workout','training','summary']
 OVER=r"""()=>{var W=innerWidth,o=[];(document.querySelector('.page.show')||document.body).querySelectorAll('*').forEach(function(e){var r=e.getBoundingClientRect();if(!r.width||r.right<=W+2)return;var p=e.parentElement;while(p){var ox=getComputedStyle(p).overflowX;if(ox!=='visible')return;p=p.parentElement;}o.push((typeof e.className==='string'?e.className:e.tagName).slice(0,40));});return {sw:document.documentElement.scrollWidth,o:o.slice(0,5)};}"""
 with sync_playwright() as p:
     b=p.chromium.launch()
@@ -186,6 +190,12 @@ with sync_playwright() as p:
                   calSetView('month');if(bak)localStorage.setItem(TP_KEY,bak);else localStorage.removeItem(TP_KEY);goTab('main',document.querySelector('.tab[data-tab=main]'));
                   return ok1&&dot&&ag&&tl?'ok':JSON.stringify({ok1,dot,ag,tl});})()""")
                 if r!='ok':bad('%d: calendar shows trips: %s'%(W,r))
+                r=pg.evaluate("""(async()=>{var w=ms=>new Promise(r=>setTimeout(r,ms));_historyCache=null;localStorage.removeItem('rv_ai_7_'+TODAY_STR);rvSet(7);goTab('history',null);await w(900);
+                  var pg=document.getElementById('page-summary');if(!pg.classList.contains('show'))return 'history did not redirect';var c=pg.querySelectorAll('.rv-c').length,big=+(pg.querySelector('.rv-big')||{}).textContent,rows=pg.querySelectorAll('.rv-hr').length,late=pg.querySelectorAll('.rv-tg.late').length,ai=(document.getElementById('rv-ai')||{}).textContent;
+                  var tab=!!document.querySelector('.tabs .tab[data-tab=history]');rvSet(30);await w(300);var b30=+pg.querySelector('.rv-big').textContent,bars=pg.querySelectorAll('.rv-bars>div').length;
+                  pg.querySelector('.rv-hr').click();await w(200);var md=!!document.querySelector('#overlay.open');closeModal();var over=document.documentElement.scrollWidth>innerWidth+1;rvSet(7);goTab('main',document.querySelector('.tab[data-tab=main]'));
+                  return c===9&&big>0&&rows>=4&&late>=1&&ai==='ทดสอบ'&&!tab&&b30===14&&bars===30&&md&&!over?'ok':JSON.stringify({c,big,rows,late,ai,tab,b30,bars,md,over});})()""")
+                if r!='ok':bad('%d: review page (ทบทวน): %s'%(W,r))
                 r=pg.evaluate("""(async()=>{var c=wlCmp(15091);if(c.txt!=='รถเมล์ 1 คัน')return 'cmp '+c.txt;if(wlCmp(5).txt.indexOf('ถังน้ำ')!==0)return 'cmp small';
                   var o=woLoad(),x=o.ex.filter(function(e){return e.type!=='time';})[0],bak=JSON.stringify(o.lifts||[]);o.lifts=(o.lifts||[]).concat([{id:'t1',date:TODAY_STR,ex:x.id,pg:'',sets:[{w:100,r:10},{w:100,r:10}]}]);localStorage.setItem(WO_KEY,JSON.stringify(o));
                   goTab('training',document.querySelector('.tab[data-tab=training]'));await new Promise(r=>setTimeout(r,500));var sum=document.querySelector('.wl-sum');if(!sum)return 'no sum card';var big=sum.querySelector('.big').textContent;
