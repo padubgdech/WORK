@@ -21,3 +21,11 @@
   - **เหตุการณ์ที่เพิ่มเอง** `o.events [{id,y,m,t}]` (m = 0–11 หรือ '') → `psEvDlg(id,y)` / `psEvSave` / `psDel('events',id)`
 - `psYrHtml`: ใต้ปีแสดงอายุ "อายุ a–a+1" · ปีที่ไม่มีอะไรเลยรวมเป็นแถวเดียว "1997–2013 ไม่มีเหตุการณ์ · + เพิ่ม" · ปีนี้เป็นจุดใหญ่ "ปีนี้" · ทุกการ์ดมีปุ่ม + เพิ่มเหตุการณ์ของปีนั้น · แตะรายการเพื่อแก้ (เส้นทาง / รางวัล / เหตุการณ์ / บท)
 - smoke: `personal year view`
+
+## เล่าเรื่องให้ Rudy (13 ธ.ค. 2026)
+- กล่อง `.ps-stb` อยู่ใต้ความสำเร็จ (บนมือถือเป็นชิปที่ 4 "เล่าเรื่อง" data-v=`st`) · ร่างข้อความเก็บไว้ใน localStorage `ps_st_draft`
+- `psStGo()` → POST `?action=lifeSum` body {text, ctx: `psStCtx(o)`} → GAS `aiLifeSum_` (gas/dashboard-ai.gs; route ผ่าน `handleDashboardPost_` ใน dashboard-upload.gs) · ใช้ `geminiGenerate_` แบบ JSON
+- ระบบตอบ {summary, ops[]} โดย op มีแบบ add_bullet / set_mind (ต้องอ้าง chapter_id ที่มีอยู่จริง) · new_chapter · add_event · add_path · add_award · GAS กรองรายการที่ไม่ถูกต้องทิ้งก่อนส่งกลับ
+- `psStPreview()` เปิดหน้ารายการให้ติ๊กเลือก และแก้ข้อความได้ (contenteditable; บทใหม่แก้ทีหลังในหน้าบท) → `psStApply()` เขียนลง o.* และบันทึกเรื่องที่เล่าไว้ใน `o.stories` [{id,ts,text,sum,n}] (เก็บ 30 เรื่องล่าสุด, กล่องแสดง 3 เรื่องล่าสุด)
+- AI ไม่เขียนข้อมูลเองเลย ทุกอย่างผ่านการติ๊กเลือกของคุณเดช
+- smoke: `personal story → Rudy` (mock lifeSum เป็น POST JSON)

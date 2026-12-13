@@ -2254,7 +2254,7 @@ body.pg-training .avatar{background:#1f1012;color:#e8c9cb;border-color:#3a1f1f}
 @media(max-width:760px){
   .ps-g{grid-template-columns:minmax(0,1fr)}.ps-age{padding:16px 18px}.ps-age .n{font-size:27px}
   .ps-chips{display:flex;gap:6px;margin:0 0 12px;overflow-x:auto}.ps-chips button{flex:none;border:0;border-radius:999px;padding:7px 13px;font:700 12.5px inherit;font-family:inherit;background:#efedf4;color:#5b5770;cursor:pointer}.ps-chips button.on{background:#17151f;color:#fff}
-  .ps[data-v="tl"] .ps-side{display:none}.ps[data-v="dur"] .ps-main,.ps[data-v="aw"] .ps-main{display:none}
+  .ps[data-v="tl"] .ps-side{display:none}.ps[data-v="dur"] .ps-main,.ps[data-v="aw"] .ps-main,.ps[data-v="st"] .ps-main{display:none}.ps[data-v="dur"] .ps-stb,.ps[data-v="aw"] .ps-stb,.ps[data-v="st"] .ps-dub,.ps[data-v="st"] .ps-awb{display:none}
   .ps[data-v="dur"] .ps-awb,.ps[data-v="aw"] .ps-dub{display:none}
   .ps-ch{grid-template-columns:40px 30px minmax(0,1fr);gap:0 6px}
 }
@@ -2301,6 +2301,19 @@ body.pg-training .avatar{background:#1f1012;color:#e8c9cb;border-color:#3a1f1f}
 .ps-yr.gap .ag{font-size:11px;font-weight:600;color:#b3b0c0}.ps-yr.gap .dot{width:8px;height:8px;margin:10px 0 0 11px;border:0;background:#dcd8e4;box-shadow:none}
 .ps-yg{border:0;background:none;text-align:left;font:500 11.5px inherit;font-family:inherit;color:#b3b0c0;padding:6px 0 12px;cursor:pointer}.ps-yg:hover{color:#6A2BF0}
 @media(max-width:760px){.ps-main>.ps-h{flex-wrap:wrap;row-gap:8px}.ps-main>.ps-h .ps-tm{order:9;flex:1 0 100%;margin-left:0}.ps-main>.ps-h .ps-tm button{flex:1}.ps-main>.ps-h .ps-add{margin-left:auto!important}.ps-yr{grid-template-columns:44px 30px minmax(0,1fr);gap:0 6px}.ps-yc li .m{width:30px}}
+.ps-side .ps-stb{margin-bottom:56px}
+.ps-sth{font-size:12px;color:#8a879a;margin:-4px 0 8px;line-height:1.5}
+.ps-stb textarea{width:100%;box-sizing:border-box;border:1px solid #e3e0ea;border-radius:12px;padding:10px 12px;font:14px/1.6 inherit;font-family:inherit;resize:vertical;min-height:120px;background:#fbfafd;color:inherit}
+.ps-stb textarea:focus{outline:none;border-color:#6A2BF0;background:#fff}
+.ps-str{display:flex;align-items:center;justify-content:space-between;margin-top:8px;gap:8px}.ps-str span{font-size:11px;color:#9a97a8}
+.ps-stgo{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;background:#6A2BF0;color:#fff;font:600 13px inherit;font-family:inherit;padding:8px 14px;cursor:pointer}.ps-stgo:disabled{opacity:.7;cursor:wait}
+.ps-spin{width:12px;height:12px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:psSpin .8s linear infinite;display:inline-block}@keyframes psSpin{to{transform:rotate(360deg)}}
+.ps-stl{margin-top:12px;border-top:1px solid #f0eef4;padding-top:8px}.ps-stl div{font-size:12px;color:#4a4758;padding:5px 0;line-height:1.45}.ps-stl small{display:block;font-size:10.5px;color:#a3a0b2}
+.ps-stp .sum{background:#f4f0ff;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.55;color:#3b2a74;margin-bottom:10px}.ps-stp .hint{font-size:11.5px;color:#8a879a;margin:0 0 6px}
+.ps-stp .op{display:flex;align-items:flex-start;gap:9px;padding:9px 0;border-top:1px solid #f0eef4;cursor:pointer;font-weight:400}.ps-stp .op input{width:auto;margin-top:3px;flex:none}
+.ps-stp .k{flex:none;font-size:10.5px;font-weight:700;border-radius:999px;padding:2px 8px;margin-top:1px;background:#eef3fd;color:#3d7be0;white-space:nowrap}
+.ps-stp .k-new_chapter{background:#fbe9ea;color:#8a2a2e}.ps-stp .k-add_event{background:#efe9ff;color:#6A2BF0}.ps-stp .k-add_path{background:#e2f5ea;color:#2f9e6e}.ps-stp .k-add_award{background:#fbf1dc;color:#b7862a}.ps-stp .k-set_mind{background:#f1eff5;color:#5d5a6c}
+.ps-stp .b{flex:1;min-width:0;font-size:13.5px;line-height:1.5}.ps-stp .b small{display:block;font-size:11px;color:#9a97a8}.ps-stp .tx[contenteditable=true]{outline:none;border-radius:6px}.ps-stp .tx[contenteditable=true]:focus{background:#f7f5fa;box-shadow:0 0 0 2px #e3dafc}
 </style>
 </head>
 <body>
@@ -9402,7 +9415,7 @@ function psAwIc(k,s){var t=PS_AW[k]||PS_AW.trophy;return '<span class="ps-awi" s
 var PS_COL=['#7c8aa5','#3d7be0','#2f9e6e','#e0902a','#c0507a','#6A2BF0','#8a2a2e','#0e8f8f','#17151f'];
 function psSvg(k,s){return '<svg width="'+(s||15)+'" height="'+(s||15)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(PS_IC[k]||PS_IC.star)+'</svg>';}
 function psUid(){return 'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
-function psLoad(){var o=null;try{o=JSON.parse(localStorage.getItem(PS_KEY)||'null');}catch(e){}o=o||{};['chapters','paths','awards','events'].forEach(function(k){if(!Array.isArray(o[k]))o[k]=[];});return o;}
+function psLoad(){var o=null;try{o=JSON.parse(localStorage.getItem(PS_KEY)||'null');}catch(e){}o=o||{};['chapters','paths','awards','events','stories'].forEach(function(k){if(!Array.isArray(o[k]))o[k]=[];});return o;}
 function psSave(o){o.ts=Date.now();try{localStorage.setItem(PS_KEY,JSON.stringify(o));}catch(e){}if(typeof nxPutKey==='function'&&!(typeof _nxSync!=='undefined'&&_nxSync.off)){try{nxPutKey('personal__archive',JSON.stringify(o),o.ts,function(){});}catch(e){}}}
 function psPull(){if(Date.now()-_psPulled<15000||typeof nxGetKeys!=='function')return;_psPulled=Date.now();
   try{nxGetKeys(['personal__archive'],function(st,got){if(st!=='ok'||!got||!got.personal__archive)return;var r=null;try{r=JSON.parse(got.personal__archive.html||'null');}catch(e){}
@@ -9421,7 +9434,7 @@ function psRender(){
   var age=A?'<small>อายุตอนนี้ · เกิด '+escH(psThDate(o.birth))+'</small><div class="n">'+A.y+'<span>ปี</span>'+A.m+'<span>เดือน</span>'+A.d+'<span>วัน</span></div><div class="s">อีก '+A.toNext+' วันถึงวันเกิดอายุ '+A.next+'</div>'
     :'<small>MY LIFE ARCHIVE</small><div class="n" style="font-size:22px">ใส่วันเกิดเพื่อนับอายุ</div>';
   var h='<div class="ps" data-v="'+_psV+'"><div class="ps-age">'+age+(o.quote?'<q>'+escH(o.quote)+'</q>':'')+'<button type="button" class="ed" onclick="psInfoDlg()">แก้ไข</button></div>'
-    +'<div class="ps-chips" role="tablist">'+[['tl','ไทม์ไลน์'],['dur','ระยะเวลา'],['aw','ความสำเร็จ']].map(function(c){return '<button type="button" role="tab" aria-selected="'+(_psV===c[0])+'" class="'+(_psV===c[0]?'on':'')+'" onclick="psView(\''+c[0]+'\')">'+c[1]+'</button>';}).join('')+'</div>'
+    +'<div class="ps-chips" role="tablist">'+[['tl','ไทม์ไลน์'],['dur','ระยะเวลา'],['aw','ความสำเร็จ'],['st','เล่าเรื่อง']].map(function(c){return '<button type="button" role="tab" aria-selected="'+(_psV===c[0])+'" class="'+(_psV===c[0]?'on':'')+'" onclick="psView(\''+c[0]+'\')">'+c[1]+'</button>';}).join('')+'</div>'
     +'<div class="ps-g"><div class="ps-main"><div class="ps-h">'+psSvg('star',16)+' MY LIFE ARCHIVE'+(_psTm==='yr'?'':'<small>'+o.chapters.length+' บท</small>')+''
       +'<div class="ps-tm" role="group" aria-label="มุมมองไทม์ไลน์"><button type="button" class="'+(_psTm==='age'?'on':'')+'" aria-pressed="'+(_psTm==='age')+'" onclick="psTm(\'age\')">ตามอายุ</button><button type="button" class="'+(_psTm==='yr'?'on':'')+'" aria-pressed="'+(_psTm==='yr')+'" onclick="psTm(\'yr\')">ตามปี</button></div>'
       +(_psTm==='yr'?'<button type="button" class="ps-add" onclick="psEvDlg()">+ เหตุการณ์</button>':'<button type="button" class="ps-add" onclick="psChDlg()">+ เพิ่มบท</button>')+'</div>'
@@ -9429,7 +9442,7 @@ function psRender(){
       +'<button type="button" class="ps-card" data-id="'+c.id+'" onclick="psChDlg(this.dataset.id)"><div class="t"><b>'+escH(c.t||'')+'</b>'+(c.cur?'<em class="ps-cur">บทปัจจุบัน</em>':'')+'<span>'+escH(c.dt||'')+'</span></div>'+(c.sub?'<div class="sub">'+escH(c.sub)+'</div>':'')
       +((c.bl||[]).length?'<ul>'+c.bl.map(function(b){return '<li>'+escH(b)+'</li>';}).join('')+'</ul>':'')+(c.mind?'<div class="mind">“'+escH(c.mind)+'”</div>':'')+'</button></div>';}).join('')
       :'<div class="ps-empty">ยังไม่มีบทชีวิต — กด “+ เพิ่มบท” เพื่อเริ่มบันทึกเส้นทางของคุณ</div>')+'</div>'
-    +'<div class="ps-side">'+psDurHtml(o)+psAwHtml(o)+'</div></div></div>';
+    +'<div class="ps-side">'+psDurHtml(o)+psAwHtml(o)+psStHtml(o)+'</div></div></div>';
   el.innerHTML=h;
 }
 /* ===== มุมมองตามปี (13 ธ.ค.) — แต่ละปีมีอะไรบ้าง: บทที่อยู่ · เริ่ม/จบเส้นทาง (paths) · รางวัล · จุดเด่นที่มีปีในข้อความ · เหตุการณ์ที่เพิ่มเอง (o.events) ===== */
@@ -9473,6 +9486,48 @@ function psEvDlg(id,y){var o=psLoad(),e=id?o.events.filter(function(x){return x.
   setTimeout(function(){var i=document.getElementById('ps-et');if(i&&!id)i.focus();},50);}
 function psEvSave(id){var t=document.getElementById('ps-et').value.trim(),y=+document.getElementById('ps-ey').value,m=document.getElementById('ps-em').value;if(!t||!(y>=1900&&y<=2100)){showToast('ใส่เหตุการณ์และปีให้ครบ');return;}if(y>2400)y-=543;
   var o=psLoad(),e=o.events.filter(function(x){return x.id===id;})[0];if(!e){e={id:id};o.events.push(e);}e.t=t;e.y=y;e.m=m===''?'':+m;psSave(o);closeModal();psRender();}
+/* ===== เล่าเรื่องให้ Rudy สรุป (13 ธ.ค.) — พิมพ์ยาวๆ → POST ?action=lifeSum (gas/dashboard-ai.gs aiLifeSum_) → ติ๊กเลือก → เพิ่มลงไทม์ไลน์ด้านซ้าย · เก็บเรื่องที่เล่าไว้ใน o.stories ===== */
+var _psSt=null;
+function psStHtml(o){var dr='';try{dr=localStorage.getItem('ps_st_draft')||'';}catch(e){}var last=o.stories.slice(-3).reverse();
+  return '<div class="ps-box ps-stb"><div class="ps-h">'+psSvg('heart',15)+' เล่าเรื่องให้ Rudy<small>'+(o.stories.length?o.stories.length+' เรื่อง':'')+'</small></div>'
+    +'<p class="ps-sth">เล่ายาวๆ ได้เลย เช่น ช่วงไหนทำอะไร เจออะไร ได้บทเรียนอะไร แล้วกดให้ Rudy สรุปเป็นข้อๆ เพิ่มลงไทม์ไลน์</p>'
+    +'<textarea id="ps-st" rows="6" maxlength="12000" placeholder="ตอนปี 3 ผมได้ไปฝึกงานที่… ช่วงนั้นได้เรียนรู้ว่า…" oninput="psStDraft(this)">'+escH(dr)+'</textarea>'
+    +'<div class="ps-str"><span id="ps-stn">'+(dr.length?dr.length+' ตัวอักษร':'')+'</span><button type="button" class="ps-stgo" id="ps-stgo" onclick="psStGo()">'+psSvg('star',13)+' ให้ Rudy สรุป</button></div>'
+    +(last.length?'<div class="ps-stl">'+last.map(function(x){return '<div><small>'+escH(psThDate(new Date(x.ts+7*3600e3).toISOString().slice(0,10)))+' · เพิ่ม '+(x.n||0)+' รายการ</small>'+escH(x.sum||String(x.text||'').slice(0,80))+'</div>';}).join('')+'</div>':'')+'</div>';}
+function psStDraft(t){try{localStorage.setItem('ps_st_draft',t.value);}catch(e){}var n=document.getElementById('ps-stn');if(n)n.textContent=t.value.length?t.value.length+' ตัวอักษร':'';}
+function psStCtx(o){return {today:TODAY_STR,birth:o.birth||'',chapters:o.chapters.map(function(c){return {id:c.id,t:c.t,a:c.a,dt:c.dt,sub:c.sub,bl:c.bl||[],mind:c.mind||'',cur:!!c.cur};}),paths:o.paths.map(function(p){return {n:p.n,from:p.from,to:p.to||''};}),awards:o.awards.map(function(a){return {t:a.t,y:a.y};}),events:o.events.map(function(e){return {y:e.y,m:e.m,t:e.t};})};}
+function psStGo(){var ta=document.getElementById('ps-st'),txt=ta?ta.value.trim():'';if(txt.length<10){showToast('เล่าอีกนิดนะ');return;}
+  var b=document.getElementById('ps-stgo');if(b){b.disabled=true;b.innerHTML='<span class="ps-spin"></span> Rudy กำลังอ่าน…';}
+  var done=false,fin=function(err,d){if(done)return;done=true;if(b){b.disabled=false;b.innerHTML=psSvg('star',13)+' ให้ Rudy สรุป';}if(err){showToast(err);return;}_psSt={text:txt,sum:d.summary||'',ops:d.ops||[]};psStPreview();};
+  setTimeout(function(){fin('Rudy ใช้เวลานานเกินไป ลองใหม่อีกครั้ง');},95000);
+  try{fetch(GAS+'?action=lifeSum'+(typeof authSess==='function'&&authSess()?'&_s='+authSess():''),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({text:txt,ctx:psStCtx(psLoad())})})
+    .then(function(r){return r.text();}).then(function(t){var d=null;try{d=JSON.parse(t);}catch(e){}if(!d||d.ok==null){fin('ยังสรุปไม่ได้ — ต้องอัปเดต Apps Script (dashboard-ai.gs) ก่อน');return;}if(!d.ok){fin('สรุปไม่สำเร็จ ('+(d.error||'?')+')');return;}fin(null,d);})
+    .catch(function(){fin('ส่งไม่ได้ — ตรวจอินเทอร์เน็ต');});}catch(e){fin('ส่งไม่ได้');}}
+function psOpTxt(o,op){var ch=function(id){var c=o.chapters.filter(function(x){return x.id===id;})[0];return c?c.t:'?';};
+  if(op.op==='add_bullet')return ['จุดเด่น','เพิ่มในบท “'+ch(op.chapter_id)+'”',op.text];
+  if(op.op==='set_mind')return ['แนวคิด','แนวคิดประจำบท “'+ch(op.chapter_id)+'”','“'+op.text+'”'];
+  if(op.op==='new_chapter')return ['บทใหม่',(op.a?op.a+' ปี · ':'')+(op.dt||''),op.t+((op.bl||[]).length?' — '+op.bl.join(' · '):'')];
+  if(op.op==='add_event')return ['เหตุการณ์',(op.m!=null&&op.m!==''&&PS_MTH[+op.m]?PS_MTH[+op.m]+' ':'')+op.y,op.t];
+  if(op.op==='add_path')return ['เส้นทาง',op.from+' – '+(op.to||'ปัจจุบัน'),op.n];
+  if(op.op==='add_award')return ['ความสำเร็จ',op.y||'',op.t];return ['','',''];}
+function psStPreview(){var o=psLoad(),S=_psSt;if(!S)return;
+  showModal('<div class="modal-title">Rudy สรุปให้แล้ว <button class="modal-x" onclick="closeModal()" aria-label="ปิด">×</button></div><div class="ps-f ps-stp">'
+    +(S.sum?'<div class="sum">'+escH(S.sum)+'</div>':'')
+    +(S.ops.length?'<p class="hint">ติ๊กเฉพาะข้อที่ถูกต้อง แตะข้อความเพื่อแก้ก่อนเพิ่ม</p>'+S.ops.map(function(op,i){var t=psOpTxt(o,op);return '<div class="op"><input type="checkbox" checked data-i="'+i+'" aria-label="เลือกข้อนี้"><span class="k k-'+op.op+'">'+t[0]+'</span><span class="b"><small>'+escH(t[1])+'</small><span class="tx" contenteditable="'+(op.op==='new_chapter'?'false':'true')+'" data-i="'+i+'">'+escH(t[2])+'</span></span></div>';}).join('')
+      :'<div class="ps-empty" style="padding:14px">Rudy ไม่พบเรื่องที่จะเพิ่ม ลองเล่าให้มีช่วงเวลา/สิ่งที่ทำชัดขึ้น</div>')
+    +'<div class="ps-btns"><button type="button" onclick="closeModal()">ยกเลิก</button>'+(S.ops.length?'<button type="button" class="p" onclick="psStApply()">เพิ่มลงไทม์ไลน์</button>':'')+'</div></div>');}
+function psStApply(){var S=_psSt;if(!S)return;var o=psLoad(),n=0,col=o.chapters.length;
+  document.querySelectorAll('.ps-stp input[type=checkbox]').forEach(function(cb){if(!cb.checked)return;var i=+cb.dataset.i,op=S.ops[i];if(!op)return;
+    var ed=document.querySelector('.ps-stp .tx[data-i="'+i+'"]'),tx=ed&&ed.getAttribute('contenteditable')==='true'?ed.textContent.replace(/^“|”$/g,'').trim():'';
+    if(op.op==='add_bullet'){var c=o.chapters.filter(function(x){return x.id===op.chapter_id;})[0];if(c&&tx){c.bl=c.bl||[];if(c.bl.indexOf(tx)<0){c.bl.push(tx);n++;}}}
+    else if(op.op==='set_mind'){var c2=o.chapters.filter(function(x){return x.id===op.chapter_id;})[0];if(c2&&tx){c2.mind=tx;n++;}}
+    else if(op.op==='new_chapter'){var ic=PS_IC[op.ic]?op.ic:'star';o.chapters.push({id:psUid(),t:String(op.t).slice(0,60),sub:String(op.sub||'').slice(0,80),a:String(op.a||'').slice(0,12),dt:String(op.dt||'').slice(0,40),bl:(op.bl||[]).map(String).filter(Boolean).slice(0,8),mind:String(op.mind||'').slice(0,120),ic:ic,col:PS_COL[col++%PS_COL.length]});n++;}
+    else if(op.op==='add_event'&&tx){o.events.push({id:psUid(),y:+op.y,m:op.m==null||op.m===''?'':+op.m,t:tx});n++;}
+    else if(op.op==='add_path'&&tx){o.paths.push({id:psUid(),n:tx,from:op.from,to:/^\d{4}-\d{2}$/.test(op.to||'')?op.to:''});n++;}
+    else if(op.op==='add_award'&&tx){o.awards.push({id:psUid(),t:tx,y:String(op.y||''),ic:PS_AW[op.ic]?op.ic:'trophy'});n++;}});
+  if(!n){showToast('ยังไม่ได้เลือกข้อไหน');return;}
+  o.stories.push({id:psUid(),ts:Date.now(),text:S.text.slice(0,12000),sum:S.sum,n:n});if(o.stories.length>30)o.stories=o.stories.slice(-30);
+  psSave(o);try{localStorage.removeItem('ps_st_draft');}catch(e){}_psSt=null;closeModal();psRender();showToast('เพิ่มลงไทม์ไลน์แล้ว '+n+' รายการ');}
 function psView(v){_psV=v;var p=document.querySelector('#page-personal .ps');if(!p)return;p.dataset.v=v;p.querySelectorAll('.ps-chips button').forEach(function(b){var on=b.getAttribute('onclick').indexOf("'"+v+"'")>0;b.classList.toggle('on',on);b.setAttribute('aria-selected',on);});}
 function psDurHtml(o){var L=o.paths.map(function(p){return {p:p,n:psMonths(p)};}),mx=Math.max.apply(null,L.map(function(x){return x.n;}).concat([12]));
   return '<div class="ps-box ps-dub"><div class="ps-h">ระยะเวลาแต่ละเส้นทาง<button type="button" class="ps-add" style="margin-left:auto" onclick="psPathDlg()">+ เพิ่ม</button></div>'
@@ -9516,7 +9571,7 @@ function psAwPick(b){b.parentNode.querySelectorAll('button').forEach(function(x)
 function psAwSave(id){var t=document.getElementById('ps-at').value.trim();if(!t)return;var sel=document.querySelector('#ps-aic button.on'),o=psLoad(),r={id:id,ic:sel?sel.dataset.k:'trophy',t:t,y:document.getElementById('ps-ay').value.trim()},i=o.awards.findIndex(function(x){return x.id===id;});if(i>=0)o.awards[i]=r;else o.awards.push(r);psSave(o);closeModal();psRender();}
 function psDel(k,id){if(!confirm('ลบรายการนี้?'))return;var o=psLoad();o[k]=o[k].filter(function(x){return x.id!==id;});psSave(o);closeModal();psRender();}
 // นำเข้าทั้งก้อน (ใช้ตอนตั้งค่าครั้งแรกจากแท็บจริง — ไม่มีข้อมูลจริงในโค้ด)
-function psMerge(d){var o=psLoad();['birth','quote'].forEach(function(k){if(d[k])o[k]=d[k];});['chapters','paths','awards','events'].forEach(function(k){if(Array.isArray(d[k]))o[k]=d[k].map(function(x){x.id=x.id||psUid();return x;});});psSave(o);if(document.getElementById('page-personal').classList.contains('show'))psRender();return o;}
+function psMerge(d){var o=psLoad();['birth','quote'].forEach(function(k){if(d[k])o[k]=d[k];});['chapters','paths','awards','events','stories'].forEach(function(k){if(Array.isArray(d[k]))o[k]=d[k].map(function(x){x.id=x.id||psUid();return x;});});psSave(o);if(document.getElementById('page-personal').classList.contains('show'))psRender();return o;}
 // ===== แจ้งเตือน (12 ธ.ค. แบบ B ไทม์ไลน์ + C ปลุก/รวมข้อความ) — GAS rudy-notify.gs · docs/notify.md =====
 var NTF_T={ev:['#2f7de1','#e3effd','<rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>'],
  task:['#e0475b','#fde8eb','<rect x="4.5" y="4.5" width="15" height="15" rx="3.5"/><path d="m8.5 12 2.5 2.5 4.5-5"/>'],

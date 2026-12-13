@@ -19,6 +19,9 @@ MAIN={"mainData":True,"tasks":[{"id":"a1","name":"TEST TASK","priority":"High","
 def gas(route):
     q=urllib.parse.parse_qs(urllib.parse.urlparse(route.request.url).query);a=q.get('action',[''])[0];cb=q.get('callback',['cb'])[0];d={"ok":True}
     if a=='getMainData':d=MAIN
+    if a=='lifeSum':
+        b=json.loads(route.request.post_data or '{}');cid=(b.get('ctx',{}).get('chapters') or [{}])[0].get('id','')
+        route.fulfill(status=200,content_type='application/json',body=json.dumps({"ok":True,"summary":"สรุปทดสอบ","ops":[{"op":"add_bullet","chapter_id":cid,"text":"ฝึกงานทดสอบ (2019)"},{"op":"add_event","y":2021,"m":3,"t":"ย้ายบ้านทดสอบ"},{"op":"add_award","t":"รางวัลทดสอบ","y":"2020","ic":"medal"},{"op":"new_chapter","t":"New Chapter","a":"26–27","dt":"2026","bl":["x"],"ic":"rocket"}]}));return
     if a=='askRudy':d={"reply":"ทดสอบ"}
     if a=='ntfCount':d={"ok":True,"unread":2}
     if a=='ntfQuota':d={"ok":True,"quota":{"type":"limited","limit":300,"used":42,"reply":{"m":"2026-12","reply":10,"fail":1}}}
@@ -149,6 +152,16 @@ with sync_playwright() as p:
                   localStorage.removeItem('ps_v1');localStorage.removeItem('ps_tm');goTab('main',document.querySelector('.tab[data-tab=main]'));
                   return ok&&added&&back&&!over?'ok':JSON.stringify({ok:!!ok,added,back,over,g,keys:Object.keys(Y)});})()""")
                 if r!='ok':bad('%d: personal year view: %s'%(W,r))
+                r=pg.evaluate("""(async()=>{localStorage.removeItem('ps_v1');goTab('personal',document.querySelector('.tab[data-tab=personal]'));
+                  psMerge({birth:'2000-01-15',chapters:[{t:'บท A',a:'18–20',dt:'2018–2020',bl:['เดิม']}]});await new Promise(r=>setTimeout(r,200));
+                  if(innerWidth<761){psView('st');if(!document.querySelector('.ps-stb').offsetHeight||document.querySelector('.ps-main').offsetHeight||document.querySelector('.ps-awb').offsetHeight)return 'mobile st view';}
+                  var ta=document.getElementById('ps-st');if(!ta)return 'no story box';ta.value='เล่าเรื่องยาวๆ ทดสอบระบบสรุป ตอนปี 2019 ไปฝึกงาน';psStDraft(ta);psStGo();await new Promise(r=>setTimeout(r,900));
+                  var ops=document.querySelectorAll('.ps-stp .op').length;if(ops!==4)return 'ops '+ops;document.querySelectorAll('.ps-stp input[type=checkbox]')[2].checked=false;
+                  var ed=document.querySelectorAll('.ps-stp .tx')[1];ed.textContent='ย้ายบ้าน (แก้แล้ว)';psStApply();await new Promise(r=>setTimeout(r,200));
+                  var o=psLoad(),c=o.chapters[0];var ok=c.bl.length===2&&c.bl[1]==='ฝึกงานทดสอบ (2019)'&&o.events.length===1&&o.events[0].t==='ย้ายบ้าน (แก้แล้ว)'&&o.events[0].m===3&&o.awards.length===0&&o.chapters.length===2&&o.chapters[1].ic==='rocket'&&o.stories.length===1&&o.stories[0].n===3&&!localStorage.getItem('ps_st_draft');
+                  var hist=!!document.querySelector('.ps-stl');psView('tl');localStorage.removeItem('ps_v1');goTab('main',document.querySelector('.tab[data-tab=main]'));
+                  return ok&&hist?'ok':JSON.stringify({bl:c.bl,ev:o.events,aw:o.awards.length,ch:o.chapters.length,st:o.stories,hist});})()""")
+                if r!='ok':bad('%d: personal story → Rudy: %s'%(W,r))
                 r=pg.evaluate("""(async()=>{var c=wlCmp(15091);if(c.txt!=='รถเมล์ 1 คัน')return 'cmp '+c.txt;if(wlCmp(5).txt.indexOf('ถังน้ำ')!==0)return 'cmp small';
                   var o=woLoad(),x=o.ex.filter(function(e){return e.type!=='time';})[0],bak=JSON.stringify(o.lifts||[]);o.lifts=(o.lifts||[]).concat([{id:'t1',date:TODAY_STR,ex:x.id,pg:'',sets:[{w:100,r:10},{w:100,r:10}]}]);localStorage.setItem(WO_KEY,JSON.stringify(o));
                   goTab('training',document.querySelector('.tab[data-tab=training]'));await new Promise(r=>setTimeout(r,500));var sum=document.querySelector('.wl-sum');if(!sum)return 'no sum card';var big=sum.querySelector('.big').textContent;
