@@ -4022,7 +4022,10 @@ function woFbr(){try{return JSON.parse(localStorage.getItem('wo_fbready')||'{}')
 function woFbrSet(d,v){var o=woFbr();if(v===''||v==null||isNaN(+v))delete o[d];else o[d]=Math.max(1,Math.min(100,Math.round(+v)));o._ts=Date.now();try{localStorage.setItem('wo_fbready',JSON.stringify(o));}catch(e){}if(typeof nxPutKey==='function')nxPutKey('health__fbready',JSON.stringify(o),o._ts,function(){});_woFbrCal=null;}
 var _woFbrCal=null;
 function woFbrCal(){if(_woFbrCal!==null)return _woFbrCal;var o=woFbr(),xs=[],ys=[];Object.keys(o).forEach(function(d){if(d[0]==='_')return;var r=woReady0(d);if(r){xs.push(r.score);ys.push(o[d]);}});
-  _woFbrCal=false;if(xs.length>=5){var L=woLinFit(xs,ys);if(L&&L.b>0.2&&L.b<4)_woFbrCal={a:L.a,b:L.b,n:xs.length};}return _woFbrCal;}
+  _woFbrCal=false;if(xs.length>=5){var L=woLinFit(xs,ys);if(L){var kx=[],ky=[];xs.forEach(function(x,i){if(Math.abs(L.a+L.b*x-ys[i])<=20){kx.push(x);ky.push(ys[i]);}});
+    if(kx.length>=5){var L2=woLinFit(kx,ky),mr=0,mc=0;if(L2&&L2.b>0.5&&L2.b<2){kx.forEach(function(x,i){mr+=Math.abs(x-ky[i]);mc+=Math.abs(L2.a+L2.b*x-ky[i]);});
+      if(mc<mr-kx.length)_woFbrCal={a:L2.a,b:L2.b,n:kx.length,skip:xs.length-kx.length};}}}}return _woFbrCal;}
+// ปรับเพิ่ม (13 ธ.ค.): ตัดวันที่ห่างจากเส้นเกิน 20 คะแนน (เช่นช่วงแรกที่แอปยังไม่มีค่าปกติ) · ใช้ปรับสเกลเฉพาะเมื่อทำให้ใกล้แอปขึ้นจริง
 function woReady(ref){var R=woReady0(ref);if(!R)return R;var C=woFbrCal();R.raw=R.score;if(C){R.score=Math.max(1,Math.min(100,Math.round(C.a+C.b*R.raw)));R.cal=C.n;
     R.label=R.score>=65?'พร้อมเต็มที่':R.score>=30?'พร้อมปานกลาง':'ควรพักฟื้น';R.tip=R.score>=65?'วันนี้ออกหนักได้ 30–45 นาที':R.score>=30?'วันนี้เหมาะ เบา–กลาง 20–30 นาที':'วันนี้เดินเบา ๆ / ยืดเหยียด 10–20 นาที แล้วนอนให้พอ';R.lv=R.score>=65?3:R.score>=30?2:1;}
   var fb=woFbr()[ref];if(fb!=null)R.fb=fb;return R;}
@@ -4033,17 +4036,26 @@ function woFbrDlg(d){d=d||TODAY_STR;var o=woFbr(),C=woFbrCal(),ks=Object.keys(o)
     +(ks.length?'<div class="woev-mt" style="margin-top:12px">'+ks.map(function(k){var r=woReady0(k),c=C&&r?Math.round(C.a+C.b*r.score):null;return '<div><span>'+fmtShort(k)+'</span><b>Fitbit '+o[k]+'</b><span>เรา '+(r?(c!=null?c+' <small>(ก่อนปรับ '+r.score+')</small>':r.score):'—')+'</span><em><button type="button" class="woe-lnk" onclick="woFbrSet(\''+k+'\',\'\');woFbrDlg()">ลบ</button></em></div>';}).join('')+'</div>':'')
     +'<p class="woe-muted" style="margin-top:8px">'+(C?'ปรับสเกลแล้วจาก '+C.n+' วัน':'กรอกแล้ว '+ks.length+'/5 วัน — ครบ 5 วันจะเริ่มปรับสเกล')+'</p>');
   setTimeout(function(){var v=document.getElementById('fbr-v');if(v)v.focus();},50);}
-function woReady0(ref){var f=woFb(ref),sl=f.sl,parts=[],out={},cl=function(x){return Math.max(0.03,Math.min(1,x));};
+// ความพร้อมแบบ Google Health Daily Readiness (13 ธ.ค.) — ปัจจัย 3 อย่างแบบเดียวกับแอป: HRV · การนอนช่วงหลัง · ชีพจรพัก (ไม่มีภาระออกกำลังแล้ว)
+// เทียบ "ค่าปกติ" = median 30 วันก่อนหน้า ตัดค่าที่หลุด >35% จาก median 7 ค่าล่าสุด (กันค่าแปลกตอนเพิ่งใส่นาฬิกา) · คะแนน ≈ 63 + 1.0×(HRV % จากปกติ) − 1.5×(ชีพจรพัก − ปกติ) − การนอน (หักเมื่อนอนช่วงหลังเฉลี่ย <5.5 ชม. / หลับลึก <12%)
+// ค่าคงที่ได้จากเทียบกับคะแนนในแอปจริงของคุณเดช 7 วัน (คลาดเฉลี่ย ~2 คะแนน · สูตรเดิมคลาด ~9) · ป้ายปัจจัย ดี/พอใช้/ต่ำ แบบ Good/Fair/Poor · ช่วงคะแนน: ≥65 สูง · 30–64 ปานกลาง · <30 ต่ำ
+function woMed(a){var s=a.slice().sort(function(x,y){return x-y;}),h=s.length>>1;return s.length%2?s[h]:(s[h-1]+s[h])/2;}
+function woBase(fn,end,n){var a=[];for(var i=1;i<=(n||30);i++){var v=fn(woFb(addDays(end,-i)));if(v!=null&&!isNaN(+v)&&+v>0)a.push(+v);}if(a.length<3)return null;
+  var m7=woMed(a.slice(0,7)),k=a.filter(function(v){return Math.abs(v/m7-1)<=0.35;});if(k.length<3)k=a;return {m:woMed(k),n:k.length};}
+var WO_RG={g:'ดี',f:'พอใช้',p:'ต่ำ'};
+function woReady0(ref){var f=woFb(ref),sl=f.sl,out={},sc=63,have=0,cl=function(x){return Math.max(0.03,Math.min(1,x));};
+  var Bh=woBase(function(x){return x.hrv;},ref);
+  if(f.hrv!=null&&Bh){var pc=(f.hrv/Bh.m-1)*100,g=pc>=7?'g':pc<=-15?'p':'f';sc+=pc;have++;
+    out.hrv={v:f.hrv,b:Math.round(Bh.m*10)/10,r:f.hrv/Bh.m,pc:pc,z:pc/10,g:g,w:WO_RG[g]+(pc>=0?' (+':' (')+Math.round(pc)+'%)',p:cl(0.55+pc/40)};}
+  var Br=woBase(function(x){return x.hr;},ref);
+  if(f.hr!=null&&Br){var d=f.hr-Br.m,gr=d<=0?'g':d>=2?'p':'f';sc-=1.5*d;have++;
+    out.rhr={v:f.hr,b:Math.round(Br.m*10)/10,d:d,g:gr,w:WO_RG[gr]+(d?(d>0?' (+':' (')+(Math.round(d*10)/10)+')':''),p:cl(0.6-d*0.08)};}
   var sh=sl?sl.m/60:(f.sleep||null);
-  if(sh!=null){var p3=[];for(var k=1;k<=3;k++){var g=woFb(addDays(ref,-k)),gh=g.sl?g.sl.m/60:g.sleep;if(gh)p3.push(+gh);}var eff=p3.length?sh*0.65+woAvg(p3)*0.35:sh,s=cl((eff-4.5)/3);
-    if(sl&&sl.m&&sl.dp!=null){var dpr=sl.dp/sl.m;if(dpr<0.12)s*=0.85+dpr;}
-    s=cl(s);parts.push([s,0.30]);out.sleep={v:sh,w:sh<6?'น้อยไป':sh<7?'ค่อนข้างน้อย':sh<=9.5?'ดี':'มากไป',p:s};}
-  var Sh=woStat(function(x){return x.hrv;},ref);if(f.hrv!=null&&Sh){var z=(f.hrv-Sh.m)/Sh.sd,h=cl(0.55+z*0.28);parts.push([h,0.35]);out.hrv={v:f.hrv,b:Sh.m,r:f.hrv/Sh.m,z:z,w:z<-1?'ต่ำกว่าปกติ':z<-0.4?'ต่ำเล็กน้อย':z>0.6?'ดีกว่าปกติ':'ปกติ',p:h};}
-  var Sr=woStat(function(x){return x.hr;},ref);if(f.hr!=null&&Sr){var zr=(f.hr-Sr.m)/Sr.sd,q=cl(0.6-zr*0.25);parts.push([q,0.20]);out.rhr={v:f.hr,b:Sr.m,d:f.hr-Sr.m,w:zr>=1.5?'สูงกว่าปกติ':zr>=0.5?'สูงเล็กน้อย':zr<=-0.5?'ดีกว่าปกติ':'ปกติ',p:q};}
-  try{var o=woLoad(),yd=addDays(ref,-1),ym=woMinOf(o,yd),am=[];for(var t=2;t<=29;t++){var mm=woMinOf(o,addDays(ref,-t));if(mm)am.push(mm);}
-    if(am.length>=5){var ra=ym/Math.max(10,woAvg(am)),lq=cl(ra<=1.2?0.85+(1.2-ra)*0.1:0.85-(ra-1.2)*0.45);parts.push([lq,0.15]);out.load={v:ym,b:woAvg(am),r:ra,w:ra>1.8?'เมื่อวานหนักมาก':ra>1.3?'เมื่อวานหนักกว่าปกติ':ra<0.4?'เมื่อวานพักเยอะ':'ปกติ',p:lq};}}catch(e){}
-  if(!out.sleep&&!out.hrv&&!out.rhr)return null;var ws=parts.reduce(function(a,x){return a+x[1];},0),lg=parts.reduce(function(a,x){return a+Math.log(x[0])*x[1];},0)/ws;
-  out.score=Math.max(1,Math.min(100,Math.round(100*Math.pow(Math.exp(lg),1.35))));
+  if(sh!=null){var p3=[];for(var k=1;k<=3;k++){var gg=woFb(addDays(ref,-k)),gh=gg.sl?gg.sl.m/60:gg.sleep;if(gh)p3.push(+gh);}var eff=p3.length?sh*0.65+woAvg(p3)*0.35:sh,adj=eff<5.5?-(5.5-eff)*6:0;
+    if(sl&&sl.m&&sl.dp!=null&&sl.dp/sl.m<0.12)adj-=2;sc+=adj;have++;var gs=eff>=5.75?'g':eff>=4.75?'f':'p';
+    out.sleep={v:sh,eff:eff,g:gs,w:WO_RG[gs],p:cl((eff-4.5)/3)};}
+  if(!have)return null;
+  out.score=Math.max(1,Math.min(100,Math.round(sc)));
   out.label=out.score>=65?'พร้อมเต็มที่':out.score>=30?'พร้อมปานกลาง':'ควรพักฟื้น';
   out.tip=out.score>=65?'วันนี้ออกหนักได้ 30–45 นาที':out.score>=30?'วันนี้เหมาะ เบา–กลาง 20–30 นาที':'วันนี้เดินเบา ๆ / ยืดเหยียด 10–20 นาที แล้วนอนให้พอ';out.lv=out.score>=65?3:out.score>=30?2:1;return out;}
 function woSvgRings(vals,sz,sw,gap,bg){var o='<svg width="'+sz+'" height="'+sz+'" viewBox="0 0 '+sz+' '+sz+'" aria-hidden="true">';
@@ -4205,7 +4217,7 @@ function woAiRun(){if(_woAiBusy)return;var o=woLoad(),ref=woRefDay(o),rows=[];
     renderWorkout();});}
 // ---- ⓘ คำอธิบาย + แถบเกณฑ์
 var WO_INFO={
- ready:{t:'ความพร้อมของร่างกาย',w:'คะแนน 1–100 ที่ระบบคิดเอง โดยเลียนแบบ Fitbit Readiness (Fitbit ไม่เปิดให้ดึงคะแนนจริง): HRV (~35%), การนอนคืนล่าสุด+3 คืน (~30%), ชีพจรพัก (~20%) และภาระออกกำลังเมื่อวาน (~15%) เทียบกับค่าปกติของคุณเอง 30 วัน — ถ้าด้านไหนแย่มากจะดึงคะแนนลงแรง',
+ ready:{t:'ความพร้อมของร่างกาย',w:'คะแนน 1–100 เลียนแบบ Daily readiness ของแอป Google Health/Fitbit (ดึงคะแนนจริงไม่ได้) ใช้ 3 ปัจจัยแบบเดียวกับแอป: HRV เทียบค่าปกติของคุณ (มีผลมากที่สุด — HRV สูงกว่าปกติ 1% ≈ +1 คะแนน), ชีพจรพักเทียบค่าปกติ (สูงขึ้น 1 bpm ≈ −1.5) และการนอนช่วงหลัง (หักเมื่อนอนน้อย) · ค่าปกติ = ค่ากลาง 30 วันก่อนหน้า · กรอกคะแนนจากแอปผ่านปุ่ม “+ Fitbit” เพื่อให้ปรับสเกลตรงยิ่งขึ้น',
    sc:{min:0,max:100,seg:[[0,30,'r','ต่ำ'],[30,65,'y','ปานกลาง'],[65,100,'g','ดี']],u:''},val:function(o,r){var R=woReady(r);return R?R.score:null;},
    lo:'ต่ำกว่า 30: ร่างกายยังไม่ฟื้น — เดินเบา ๆ / ยืดเหยียด นอนให้พอ เลี่ยงออกหนัก',hi:'65 ขึ้นไป: ฟื้นตัวดี — วันนี้ออกหนักหรือนานขึ้นได้',tip:'คะแนนจะแม่นขึ้นเมื่อใส่นาฬิกานอนทุกคืนติดกันอย่างน้อย 1–2 สัปดาห์'},
  steps:{t:'ก้าวเดิน',w:'จำนวนก้าวทั้งวัน บอกว่าทั้งวันขยับมากน้อยแค่ไหน (ใช้ค่าที่มากกว่าระหว่างนาฬิกากับ iPhone)',

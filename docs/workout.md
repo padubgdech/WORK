@@ -143,7 +143,7 @@ Workout `wo*` and the separate GAS project "KHUMTONE Health" (`gas/health-sync.g
 - `woTimeline` collects detail payloads in `_woTlD` (sleep / wake / ex); item boxes get `.clk` + › and call `woTlOpen(i)`.
 - `woTlOpen`: sleep → total, start–end, stage bar + 4 stage boxes (% vs normal), rows vs 30-day average (`woTlAvg`, `woTlRow`), fall-asleep, efficiency; wake → RHR, HRV, SpO2 (range), breathing, skin temp Δ (`f.temp.dv`), deep-sleep HR vs 30-day avg; exercise → start–end (`woAddMin`), minutes, kcal, kcal/min, distance, pace/speed, steps, avg HR, compared with same-name logs in the previous 60 days. `woExtLogs` now keeps Fitbit `steps`/`hr`.
 
-### Readiness formula tuned toward Fitbit Daily Readiness (5 Dec 2026)
+### Readiness formula tuned toward Fitbit Daily Readiness (5 Dec 2026) — superseded 13 Dec (see below)
 - Fitbit's Readiness score is NOT in the Google Health API (checked the 50 data types) → `woReady` imitates it: personal 30-day mean±SD (`woStat`) → HRV z (35%), sleep = 0.65·last night + 0.35·prev 3 nights (30%, deep <12% penalty), RHR z (20%), yesterday's exercise minutes vs 28-day avg (15%, `out.load`). Combined as weighted geometric mean ^1.35 (one bad factor pulls the score down hard). Bands like Fitbit: <30 ต่ำ/ควรพัก, 30–64 ปานกลาง, ≥65 ดี (`lv` 1/2/3). Info text + scale in WO_INFO.ready updated. On 5 Dec Fitbit showed 10 while the old formula gave 76.
 - 8 Dec 2026: stretched charts (`svg.woi-svg`, preserveAspectRatio=none) get `woFixSvgs()` (MutationObserver on #wo/#page-training/#overlay): <text>, <circle> and `path.wo-mk` markers are moved into an HTML overlay (`.wo-svgw` with `.wo-svl/.wo-svd/.wo-svm`) so numbers and dots keep normal proportions; lines stay in SVG (non-scaling stroke).
 
@@ -246,3 +246,13 @@ Workout `wo*` and the separate GAS project "KHUMTONE Health" (`gas/health-sync.g
   - ใส่บริบทออกกำลังไว้ในคำสั่งระบบ (`rwPromptCtx_`) เฉพาะเมื่อส่งรูป ข้อความสั้นไม่เกิน 20 ตัวอักษร หรือมีคำเกี่ยวกับยิม
   - `rwTest()` = ดูสรุปเซสชัน (อ่านอย่างเดียว)
 - smoke: `rudy workout session` / `rudy workout finish`
+
+### Readiness แบบ Google Health (13 ธ.ค. 2026) — แทนสูตรวันที่ 5 ธ.ค.
+- แอป Google Health (Daily readiness) ใช้ 3 ปัจจัย คือ HRV · การนอนช่วงหลัง · ชีพจรพัก และให้ป้าย Good/Fair/Poor → `woReady0` เปลี่ยนเป็นโมเดลบวกตรงๆ: `63 + 1.0×(HRV % จากปกติ) − 1.5×(ชีพจรพัก − ปกติ)` และหักเรื่องการนอนเฉพาะเมื่อนอนช่วงหลัง (คืนล่าสุด 65% + 3 คืนก่อน 35%) เฉลี่ยต่ำกว่า 5.5 ชม. (−6/ชม.) หรือหลับลึก <12% (−2) · ไม่มีปัจจัยภาระออกกำลังแล้ว (Google ไม่ใช้)
+- ค่าปกติใช้ `woBase` = median 30 วันก่อนหน้า (ต้องมี ≥3 ค่า) และตัดค่าที่ห่างจาก median 7 ค่าล่าสุดเกิน 35% · ป้ายปัจจัย `WO_RG` ดี/พอใช้/ต่ำ:
+  - HRV: ≥ +7% = ดี · ≤ −15% = ต่ำ
+  - ชีพจรพัก: ≤ ค่าปกติ = ดี · ≥ +2 = ต่ำ
+  - การนอน: ช่วงหลังเฉลี่ย ≥ 5.75 ชม. = ดี · ≥ 4.75 ชม. = พอใช้
+- ค่าคงที่ได้จากเทียบกับคะแนนในแอปจริงของคุณเดช 7 วัน (6–13 ธ.ค.): คลาดเฉลี่ย ~2 คะแนน (สูตรเดิมคลาด ~9 และวันที่ HRV พุ่งได้ 68 ขณะที่แอปให้ 90) · ไม่ได้เก็บตัวเลขจริงไว้ใน repo
+- `woFbrCal` (ปรับสเกลจากคะแนนที่กรอก) ทนค่าแปลกขึ้น: ตัดวันที่ห่างจากเส้นเกิน 20 คะแนน ต้องเหลือ ≥5 วัน ความชัน 0.5–2 และใช้เฉพาะเมื่อทำให้คลาดน้อยลงจริง
+- smoke: `readiness (Google-style)` (ข้อมูลสังเคราะห์ แทน woFb ชั่วคราว)

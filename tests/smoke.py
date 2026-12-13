@@ -162,6 +162,10 @@ with sync_playwright() as p:
                   var hist=!!document.querySelector('.ps-stl');psView('tl');localStorage.removeItem('ps_v1');goTab('main',document.querySelector('.tab[data-tab=main]'));
                   return ok&&hist?'ok':JSON.stringify({bl:c.bl,ev:o.events,aw:o.awards.length,ch:o.chapters.length,st:o.stories,hist});})()""")
                 if r!='ok':bad('%d: personal story → Rudy: %s'%(W,r))
+                r=pg.evaluate("""(()=>{var F={},T='2026-06-30';for(var i=1;i<=25;i++)F[addDays(T,-i)]={hrv:i>20?30:50,hr:60,sl:{m:420,dp:80}};var o0=woFb;
+                  woFb=function(d){return F[d]||{};};try{F[T]={hrv:60,hr:60,sl:{m:420,dp:80}};var a=woReady0(T);F[T]={hrv:50,hr:62,sl:{m:420,dp:80}};var b=woReady0(T);F[T]={hrv:50,hr:60,sl:{m:180,dp:20}};var c=woReady0(T);F[T]={hr:58};var e=woReady0(T);F[T]={};var n=woReady0(T);}finally{woFb=o0;}
+                  return a.score===83&&a.hrv.b===50&&a.hrv.g==='g'&&a.lv===3&&b.score===60&&b.rhr.g==='p'&&b.lv===2&&c.score<63&&c.sleep.g!=='g'&&e.score===66&&e.rhr.g==='g'&&n===null?'ok':JSON.stringify({a:a.score,ab:a.hrv.b,b:b.score,bg:b.rhr.g,c:c.score,cs:c.sleep.g,e:e&&e.score,n});})()""")
+                if r!='ok':bad('%d: readiness (Google-style): %s'%(W,r))
                 r=pg.evaluate("""(async()=>{var c=wlCmp(15091);if(c.txt!=='รถเมล์ 1 คัน')return 'cmp '+c.txt;if(wlCmp(5).txt.indexOf('ถังน้ำ')!==0)return 'cmp small';
                   var o=woLoad(),x=o.ex.filter(function(e){return e.type!=='time';})[0],bak=JSON.stringify(o.lifts||[]);o.lifts=(o.lifts||[]).concat([{id:'t1',date:TODAY_STR,ex:x.id,pg:'',sets:[{w:100,r:10},{w:100,r:10}]}]);localStorage.setItem(WO_KEY,JSON.stringify(o));
                   goTab('training',document.querySelector('.tab[data-tab=training]'));await new Promise(r=>setTimeout(r,500));var sum=document.querySelector('.wl-sum');if(!sum)return 'no sum card';var big=sum.querySelector('.big').textContent;
