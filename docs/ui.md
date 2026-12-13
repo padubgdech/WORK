@@ -48,3 +48,16 @@ Tab bar order/hide/rename.
 - **8 Dec 2026 (later): sw.js switched to network-first** for the page (`khum-v2`): always fetches the newest index.html, falls back to the cached copy if the network takes >3.5 s or is offline. Reason: cache-first + GitHub Pages' CDN cache (≈10 min) meant Dech kept seeing old versions after a push. The "มีเวอร์ชันใหม่" pill is now unused (no more `sw-updated` messages). Only `/`, `/index.html` navigations are handled (other in-scope navigations go to the network).
 - **8 Dec 2026 night — LINE-style bottom bar (phone):** the bar is a floating capsule (12px from the sides, 10px above the safe area, radius 34px, translucent white + blur, shadow); the active tab gets an inner capsule background instead of the purple icon pill. On the Workout page (`body.pg-training`) it switches to a dark translucent capsule. Body bottom padding 92px; "เพิ่มเติม" sheet and `#pq-pill` sit above it. CSS block "แถบล่างแบบ LINE" (overrides the earlier mobile `.tabs` rules with !important).
 - 8 Dec night: home-screen app icon = KHUM TONE wordmark (Dech's Logo_KHUM_TONE_Final_REC-01) centred on white, 84% width (maskable 66%). Files `img/app/icon-{180,192,512}.png`, `icon-512-maskable.png`, referenced with `?v=2` to bust caches. iOS keeps the old icon until the shortcut is removed and re-added.
+
+## แถบล่างตอนเลื่อนขึ้น (คอม) — แบบ D (13 ธ.ค. 2026, canvas หน้า "แถบเมนูล่างตอนเลื่อนขึ้น" DK4)
+- `#sbar` (nav ลอยกลางล่าง) แสดงเฉพาะจอ >760px (มือถือมีแถบล่างของตัวเองอยู่แล้ว)
+  - โผล่เมื่อเลื่อนขึ้น (เลื่อนเกิน 6px) และหน้าเลื่อนลงมาเกิน 260px · ซ่อนเมื่อเลื่อนลง หรือกลับใกล้บนสุด · `sbScroll` (rAF)
+- ซ้าย: แท็บที่ไม่ได้ซ่อน 6 แท็บแรกตามลำดับในตั้งค่าแถบเมนู (ไอคอน `tabMl`, ชื่อเป็น tooltip) · แท็บที่เหลืออยู่ในปุ่ม ⋯ → popup `#sb-mp`
+- กลาง: สารบัญหน้า `SB_SEC[tab]` = [selector, ชื่อ, ข้อความที่ต้องอยู่ใน 40 ตัวอักษรแรก] — ตอนนี้มีหน้า workout (Health Insight) · training · trip · personal
+  - `sbFindSecs` หา element ที่มองเห็นได้แล้วเรียงตามตำแหน่ง · ต้องมีอย่างน้อย 2 หัวข้อจึงจะแสดง
+  - `sbActive` ไฮไลต์หัวข้อสุดท้ายที่ผ่านเส้น 35% ของจอ (ถ้าเลื่อนถึงท้ายหน้าเลือกหัวข้อสุดท้าย) · `sbJump(i)` เลื่อนแบบ smooth ไปที่หัวข้อ − 84px
+- ขวา: ขึ้นบนสุด (`sbTop`) + เพิ่มงาน (`openAdd`)
+- พื้นหลัง: กระจกใส `rgba(255,255,255,.28)` + blur 22px saturate 1.9 สีจึงเปลี่ยนตามสิ่งที่อยู่ด้านหลัง
+  - `sbTone()` ตรวจสีพื้นหลังจริงใต้แถบ (`elementFromPoint` แล้วไล่หา background ที่ทึบ) ถ้าเข้ม (luminance <0.45) ใส่ class `.dk` = กระจกดำ ตัวอักษรขาว เช่นหน้า Workout ธีมดำ
+- เพิ่มสารบัญให้หน้าใหม่: เพิ่ม entry ใน `SB_SEC`
+- smoke: `scroll-up bottom bar`
