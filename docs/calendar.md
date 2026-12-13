@@ -14,3 +14,14 @@ Calendar views month/agenda/timeline.
   `renderCal` draws from memory/localStorage at once and refreshes in the background (`calFetch`, one live fetch per range per session — `_calLive`;
   concurrent callers queue on `_calBusy[key]`); re-renders only if the data changed. `calPrefetch()` runs 2.5 s after live main data: fetches this
   month + next month. After a live fetch the neighbouring months are prefetched. `calInvalidate()` also clears `_calLive`.
+
+## ซิงก์ทริปเข้าปฏิทิน (13 ธ.ค. 2026)
+- `cvTrips(B)` อ่านทริปจาก `tpLoad()` (localStorage `rudy_trips_v1` / sync key `trip__all`; เรียก `tpPull` ถ้าไม่ได้ดึงมาเกิน 15 วินาที — เมื่อได้ข้อมูลใหม่ tpPull จะ `renderCal()` ถ้าหน้าปฏิทินเปิดอยู่)
+  - แต่ละทริปเป็นแถบสีทริป `{kind:'trip', cat:'trip'}` ตั้งแต่ start ถึง end
+  - การจองที่มีวันที่ (`t.book`) เป็นจุด `{kind:'tbook'}` พร้อมไอคอนตาม TP_BOOK
+- กันซ้ำใน `cvBuild`:
+  - นัดทั้งวันจาก Google Calendar ที่ชื่อตรง/คล้ายชื่อทริป และวันทับกัน (กรณีเคยกด "ลงปฏิทิน" `tpToCal`) จะไม่แสดง ใช้แถบทริปแทน
+  - การจองที่วันและเวลาตรงกับนัดใน Google Calendar ใช้นัดจาก Google แทน
+- แตะแถบทริปหรือการจอง → `cvOpenTrip(id)`: ช่วงวัน, จำนวนวัน, อีกกี่วัน/วันที่เท่าไร, เส้นทาง, รายการจอง + ปุ่ม "เปิดหน้าทริป" `cvGoTrip` (ตั้ง cur แล้วไปแท็บทริป)
+- ทุกที่ที่เรียก `cvOpenItem` ใช้ kind ของรายการแล้ว (เดิมเขียนตายตัวเป็น 'event'): จุดในเดือน, รายการ, ป๊อปอัปวัน, การ์ด "ถัดไป"/"ทริปถัดไป"
+- smoke: `calendar shows trips` (เดือน · รายการ · ไทม์ไลน์ + ป๊อปอัป)

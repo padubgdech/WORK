@@ -176,6 +176,16 @@ with sync_playwright() as p:
                   scrollTo(0,0);localStorage.removeItem('sb_hide');goTab('main',document.querySelector('.tab[data-tab=main]'));
                   return top&&down&&n>=3&&act===1&&hid&&stay&&back&&inside?'ok':JSON.stringify({top,down,n,act,hid,stay,back,inside});})()""")
                 if r!='ok':bad('%d: bottom bar (always on + hide): %s'%(W,r))
+                r=pg.evaluate("""(async()=>{var w=ms=>new Promise(r=>setTimeout(r,ms));var bak=localStorage.getItem(TP_KEY);var s0=addDays(TODAY_STR,1),e0=addDays(TODAY_STR,3);
+                  localStorage.setItem(TP_KEY,JSON.stringify({trips:[{id:'tt1',name:'ทริปทดสอบ',start:s0,end:e0,stops:[{id:'a',name:'เมือง A'}],exp:[],pack:[],book:[{id:'b1',type:'flight',title:'บินทดสอบ',date:s0,time:'08:45'}]}],cur:'tt1',ts:1}));
+                  if(typeof _tpPullAt!=='undefined')_tpPullAt=Date.now();goTab('cal',document.querySelector('.tab[data-tab=cal]'));calSetView('month');await w(500);
+                  var bars=[].slice.call(document.querySelectorAll('#page-cal .cv-bar')).filter(function(b){return b.textContent.indexOf('ทริปทดสอบ')>=0;});var dot=[].slice.call(document.querySelectorAll('#page-cal .cv-dot')).some(function(b){return b.textContent.indexOf('บินทดสอบ')>=0;});
+                  if(!bars.length){localStorage.setItem(TP_KEY,bak||'');goTab('main',document.querySelector('.tab[data-tab=main]'));return 'no trip bar';}
+                  bars[0].click();await w(200);var m=document.querySelector('#overlay.open .modal');var ok1=m&&m.textContent.indexOf('เปิดหน้าทริป')>=0&&m.textContent.indexOf('เมือง A')>=0&&m.textContent.indexOf('3 วัน')>=0;closeModal();
+                  calSetView('agenda');await w(400);var ag=document.querySelector('#page-cal').textContent.indexOf('ทริปทดสอบ')>=0;calSetView('timeline');await w(400);var tl=document.querySelector('#page-cal').textContent.indexOf('ทริปทดสอบ')>=0;
+                  calSetView('month');if(bak)localStorage.setItem(TP_KEY,bak);else localStorage.removeItem(TP_KEY);goTab('main',document.querySelector('.tab[data-tab=main]'));
+                  return ok1&&dot&&ag&&tl?'ok':JSON.stringify({ok1,dot,ag,tl});})()""")
+                if r!='ok':bad('%d: calendar shows trips: %s'%(W,r))
                 r=pg.evaluate("""(async()=>{var c=wlCmp(15091);if(c.txt!=='รถเมล์ 1 คัน')return 'cmp '+c.txt;if(wlCmp(5).txt.indexOf('ถังน้ำ')!==0)return 'cmp small';
                   var o=woLoad(),x=o.ex.filter(function(e){return e.type!=='time';})[0],bak=JSON.stringify(o.lifts||[]);o.lifts=(o.lifts||[]).concat([{id:'t1',date:TODAY_STR,ex:x.id,pg:'',sets:[{w:100,r:10},{w:100,r:10}]}]);localStorage.setItem(WO_KEY,JSON.stringify(o));
                   goTab('training',document.querySelector('.tab[data-tab=training]'));await new Promise(r=>setTimeout(r,500));var sum=document.querySelector('.wl-sum');if(!sum)return 'no sum card';var big=sum.querySelector('.big').textContent;

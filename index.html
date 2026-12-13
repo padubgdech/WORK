@@ -9120,7 +9120,8 @@ function tpPull(){
     var r=null;try{r=JSON.parse(got.trip__all.html);}catch(e){}
     var l=tpLoad();if(!r||!Array.isArray(r.trips))return;
     if((r.ts||0)>(l.ts||0)){r.cur=l.cur&&r.trips.some(function(x){return x.id===l.cur;})?l.cur:r.cur;try{localStorage.setItem(TP_KEY,JSON.stringify(r));}catch(e){}
-      var pg=document.getElementById('page-trip');if(pg&&pg.classList.contains('show')&&!document.querySelector('#overlay.open'))renderTrip();}
+      var pg=document.getElementById('page-trip');if(pg&&pg.classList.contains('show')&&!document.querySelector('#overlay.open'))renderTrip();
+      var pc=document.getElementById('page-cal');if(pc&&pc.classList.contains('show')&&!document.querySelector('#overlay.open')&&typeof renderCal==='function')renderCal();}
     else if((l.ts||0)>(r.ts||0))tpPush();
   });
 }
@@ -9932,15 +9933,37 @@ function cvBuild(events,B){
     var pr=CV_C[t.priority]?t.priority:'Medium';
     spans.push({kind:'task',id:t.id,title:t.name||'',s:s,e:e,color:CV_C[pr],soft:CV_SOFT[pr],cat:'task'});
   });
+  // ทริปจากแท็บทริป (13 ธ.ค.) — แสดงเป็นแถบสีทริป · ถ้าเคยกด "ลงปฏิทิน" แล้ว (มีนัดทั้งวันชื่อเดียวกัน วันทับกัน) ใช้แถบทริปแทน ไม่ซ้ำ
+  var TR=cvTrips(B),norm=function(x){return String(x||'').toLowerCase().replace(/[\s✈︎✈️🧳·\-–—]/g,'');};
+  TR.forEach(function(t){spans.push(t.span);t.book.forEach(function(b){dots.push(b);});});
   events.forEach(function(ev){
-    if(ev.allDay)spans.push({kind:'event',id:ev.id,title:ev.title||'',s:ev.date,e:ev.endDate||ev.date,color:CV_C.trip,soft:CV_SOFT.trip,cat:'trip',loc:ev.location});
-    else dots.push({kind:'event',id:ev.id,title:ev.title||'',date:ev.date,time:ev.startTime,end:ev.endTime,color:CV_C.appt,loc:ev.location});
+    if(ev.allDay){var e2=ev.endDate||ev.date,dup=TR.some(function(t){var a=norm(t.span.title),b=norm(ev.title);return a&&b&&(a.indexOf(b)>=0||b.indexOf(a)>=0)&&ev.date<=t.span.e&&e2>=t.span.s;});
+      if(!dup)spans.push({kind:'event',id:ev.id,title:ev.title||'',s:ev.date,e:e2,color:CV_C.trip,soft:CV_SOFT.trip,cat:'trip',loc:ev.location});}
+    else{var dupB=TR.some(function(t){return t.book.some(function(b){return b.date===ev.date&&b.time&&b.time===ev.startTime;});});
+      if(dupB)dots=dots.filter(function(o){return !(o.kind==='tbook'&&o.date===ev.date&&o.time===ev.startTime);});
+      dots.push({kind:'event',id:ev.id,title:ev.title||'',date:ev.date,time:ev.startTime,end:ev.endTime,color:CV_C.appt,loc:ev.location});}
   });
   spans.sort(function(a,b){return a.s<b.s?-1:a.s>b.s?1:(cvDiff(b.s,b.e)-cvDiff(a.s,a.e));});
   dots.sort(function(a,b){return (a.date+a.time)<(b.date+b.time)?-1:1;});
   window._cvData={spans:spans,dots:dots};
   return {spans:spans,dots:dots};
 }
+function cvTrips(B){var out=[];if(typeof tpLoad!=='function')return out;var d=tpLoad();
+  if(typeof tpPull==='function'&&typeof _tpPullAt!=='undefined'&&Date.now()-_tpPullAt>15000){_tpPullAt=Date.now();tpPull();}
+  (d.trips||[]).forEach(function(t){if(!/^\d{4}-\d{2}-\d{2}/.test(t.start||''))return;var s=t.start.slice(0,10),e=/^\d{4}-\d{2}-\d{2}/.test(t.end||'')&&t.end>=t.start?t.end.slice(0,10):s;if(e<B.gs||s>B.ge)return;
+    var bk=(t.book||[]).filter(function(b){return /^\d{4}-\d{2}-\d{2}/.test(b.date||'')&&b.date>=B.gs&&b.date<=B.ge;}).map(function(b){var ty=(typeof TP_BOOK!=='undefined'?TP_BOOK:[]).filter(function(x){return x[0]===b.type;})[0];
+      return {kind:'tbook',id:t.id+'|'+b.id,title:(ty?ty[1]+' ':'')+(b.title||(ty?ty[2]:'การจอง')),date:b.date.slice(0,10),time:b.time||'',end:'',color:CV_C.trip,loc:''};});
+    out.push({span:{kind:'trip',id:t.id,title:t.name||'ทริป',s:s,e:e,color:CV_C.trip,soft:CV_SOFT.trip,cat:'trip',loc:(t.stops||[]).map(function(x){return x.name;}).filter(Boolean).slice(0,4).join(' → ')},book:bk});});
+  return out;}
+function cvOpenTrip(id){var d=tpLoad(),t=(d.trips||[]).filter(function(x){return x.id===id;})[0];if(!t)return;var s=t.start.slice(0,10),e=(t.end&&t.end>=t.start?t.end:t.start).slice(0,10),n=cvDiff(s,e)+1;
+  var st=TODAY_STR<s?'อีก '+cvDiff(TODAY_STR,s)+' วัน':TODAY_STR<=e?'วันที่ '+(cvDiff(s,TODAY_STR)+1)+' จาก '+n:'จบแล้ว';
+  var stops=(t.stops||[]).filter(function(x){return x.name;}),bk=(t.book||[]).filter(function(b){return b.date;}).sort(function(a,b){return (a.date+(a.time||''))<(b.date+(b.time||''))?-1:1;});
+  showModal('<div class="modal-title">✈︎ '+escH(t.name||'ทริป')+' <button class="modal-x" onclick="closeModal()" aria-label="ปิด">×</button></div>'
+    +'<div style="display:flex;flex-direction:column;gap:8px;font-size:14px;color:#44403c;margin-bottom:14px"><div>🗓 '+cvWd(s)+' '+cvRange(s,e)+' ('+n+' วัน) · <b>'+st+'</b></div>'
+    +(stops.length?'<div>📍 '+stops.map(function(x){return escH(x.name);}).join(' → ')+'</div>':'')
+    +(bk.length?'<div style="display:flex;flex-direction:column;gap:4px;margin-top:4px">'+bk.slice(0,6).map(function(b){var ty=TP_BOOK.filter(function(x){return x[0]===b.type;})[0];return '<div style="font-size:13px">'+(ty?ty[1]:'•')+' '+cvShort(b.date.slice(0,10))+(b.time?' '+escH(b.time):'')+' · '+escH(b.title||(ty?ty[2]:''))+'</div>';}).join('')+'</div>':'')+'</div>'
+    +'<button type="button" class="act" style="width:100%;padding:12px;background:#111;color:#fff;border-radius:12px" onclick="cvGoTrip(\''+escH(t.id)+'\')">เปิดหน้าทริป</button>');}
+function cvGoTrip(id){var d=tpLoad();d.cur=id;try{localStorage.setItem(TP_KEY,JSON.stringify(d));}catch(e){}closeModal();var b=document.querySelector('.tab[data-tab=trip]');goTab('trip',b);}
 function cvLanes(items,lo,hi){ // จัดเลน: ไม่ให้แถบทับกัน
   var lanes=[];
   items.forEach(function(it){
@@ -9982,7 +10005,7 @@ function cvMonth(data,B){
       var d2=cvAdd(ws,j),dd=data.dots.filter(function(x){return x.date===d2;}),more=(hidden[d2]||0)+Math.max(0,dd.length-3);
       if(!dd.length&&!more)continue;
       h+='<div class="cv-dots" style="grid-column:'+(j+1)+';grid-row:'+(L+2)+'">';
-      dd.slice(0,3).forEach(function(x){h+='<button type="button" class="cv-dot" onclick="cvOpenItem(\'event\',\''+escH(x.id)+'\',\''+d2+'\')"><i style="background:'+x.color+'"></i><b>'+escH(x.time)+'</b><span>'+escH(x.title)+'</span></button>';});
+      dd.slice(0,3).forEach(function(x){h+='<button type="button" class="cv-dot" onclick="cvOpenItem(\''+(x.kind||'event')+'\',\''+escH(x.id)+'\',\''+d2+'\')"><i style="background:'+x.color+'"></i><b>'+escH(x.time)+'</b><span>'+escH(x.title)+'</span></button>';});
       if(more)h+='<span class="cv-more">+'+more+' รายการ</span>';
       h+='</div>';
     }
@@ -10025,7 +10048,7 @@ function cvAgenda(data,B){
       var x=isRowTrip,inner=data.dots.filter(function(o){return o.date>=x.s&&o.date<=x.e;});inner.forEach(function(o){o._inTrip=1;});
       var n=cvDiff(x.s,x.e)+1;
       rows+='<div class="cv-row" id="cvr-'+d+'"><div class="cv-row-d"><b>'+cvD(x.s).getDate()+'–'+cvD(x.e).getDate()+'</b><span>'+n+' วัน</span></div><div class="cv-row-l">'
-        +'<div class="cv-trip" style="background:'+x.soft+'" role="button" tabindex="0" onclick="cvOpenItem(\'event\',\''+escH(x.id)+'\')"><div class="tt" style="color:'+x.color+'">✈︎ '+escH(x.title)+'</div>'
+        +'<div class="cv-trip" style="background:'+x.soft+'" role="button" tabindex="0" onclick="cvOpenItem(\''+x.kind+'\',\''+escH(x.id)+'\')"><div class="tt" style="color:'+x.color+'">✈︎ '+escH(x.title)+'</div>'
         +inner.map(function(o){return '<div class="ti"><b>'+cvD(o.date).getDate()+(o.time?' ·<br>'+escH(o.time):'')+'</b><span>'+escH(o.title)+'</span></div>';}).join('')+'</div></div></div>';
     }
     data.spans.forEach(function(x){
@@ -10039,7 +10062,7 @@ function cvAgenda(data,B){
       if(!show)return;
       items+='<button type="button" class="cv-it" onclick="cvOpenItem(\''+x.kind+'\',\''+escH(x.id)+'\')"><span class="tm">ทั้งวัน</span>'+(badge?'<span class="cv-badge" style="background:'+x.soft+';color:'+x.color+'">'+badge+'</span>':'<i style="background:'+x.color+'"></i>')+'<span class="nm">'+escH(x.title)+'</span></button>';
     });
-    data.dots.forEach(function(o){if(o.date!==d||o._inTrip)return;items+='<button type="button" class="cv-it" onclick="cvOpenItem(\'event\',\''+escH(o.id)+'\',\''+d+'\')"><span class="tm">'+escH(o.time)+'</span><i style="background:'+o.color+'"></i><span class="nm">'+escH(o.title)+'</span></button>';});
+    data.dots.forEach(function(o){if(o.date!==d||o._inTrip)return;items+='<button type="button" class="cv-it" onclick="cvOpenItem(\''+(o.kind||'event')+'\',\''+escH(o.id)+'\',\''+d+'\')"><span class="tm">'+escH(o.time)+'</span><i style="background:'+o.color+'"></i><span class="nm">'+escH(o.title)+'</span></button>';});
     if(items)rows+='<div class="cv-row" id="cvr-'+d+'"><div class="cv-row-d"><b>'+cvD(d).getDate()+'</b><span>'+cvWd(d)+(d===TODAY_STR?' · วันนี้':'')+'</span></div><div class="cv-row-l">'+items+'</div></div>';
   }
   data.dots.forEach(function(o){delete o._inTrip;});
@@ -10085,8 +10108,8 @@ function cvTimeline(data,B){
   var card=function(k,col,t,sub,onc){return '<div role="button" tabindex="0" onclick="'+(onc||'')+'"><div class="k" style="color:'+col+'">'+k+'</div><div class="t">'+t+'</div><div class="s">'+sub+'</div></div>';};
   h+='<div class="cv-sum">'
     +(cur?card('กำลังดำเนินอยู่',cur.color,escH(cur.title),'วันที่ '+(cvDiff(cur.s,TODAY_STR)+1)+' จาก '+(cvDiff(cur.s,cur.e)+1)+' · จบ '+cvWd(cur.e)+' '+cvShort(cur.e),"cvOpenItem('"+cur.kind+"','"+escH(cur.id)+"')"):card('กำลังดำเนินอยู่','#57534e','—','ไม่มีงานหลายวันที่กำลังทำ'))
-    +(next?card('ถัดไป',CV_C.appt,escH(next.time)+' '+escH(next.title),cvWd(next.date)+' '+cvShort(next.date)+' · '+(next.date===TODAY_STR?'วันนี้':'อีก '+cvDiff(TODAY_STR,next.date)+' วัน'),"cvOpenItem('event','"+escH(next.id)+"','"+next.date+"')"):card('ถัดไป','#57534e','—','ไม่มีนัดหมายถัดไปในเดือนนี้'))
-    +(trip?card('ทริปถัดไป',CV_C.trip,escH(trip.title)+' · '+(cvDiff(trip.s,trip.e)+1)+' วัน','เริ่ม '+cvWd(trip.s)+' '+cvShort(trip.s)+' · อีก '+cvDiff(TODAY_STR,trip.s)+' วัน',"cvOpenItem('event','"+escH(trip.id)+"')"):card('ทริปถัดไป','#57534e','—','ยังไม่มีทริปหลายวัน'))
+    +(next?card('ถัดไป',CV_C.appt,escH(next.time)+' '+escH(next.title),cvWd(next.date)+' '+cvShort(next.date)+' · '+(next.date===TODAY_STR?'วันนี้':'อีก '+cvDiff(TODAY_STR,next.date)+' วัน'),"cvOpenItem('"+(next.kind||'event')+"','"+escH(next.id)+"','"+next.date+"')"):card('ถัดไป','#57534e','—','ไม่มีนัดหมายถัดไปในเดือนนี้'))
+    +(trip?card('ทริปถัดไป',CV_C.trip,escH(trip.title)+' · '+(cvDiff(trip.s,trip.e)+1)+' วัน','เริ่ม '+cvWd(trip.s)+' '+cvShort(trip.s)+' · อีก '+cvDiff(TODAY_STR,trip.s)+' วัน',"cvOpenItem('"+trip.kind+"','"+escH(trip.id)+"')"):card('ทริปถัดไป','#57534e','—','ยังไม่มีทริปหลายวัน'))
     +'</div>';
   return h;
 }
@@ -10099,6 +10122,7 @@ function cvTlNow(B){
 }
 function cvFindEvent(id,ds){var evs=[];Object.keys(calMonthCache).forEach(function(k){evs=evs.concat(calMonthCache[k]);});var f=null;evs.forEach(function(e){if(!f&&e.id===id&&(!ds||e.allDay||e.date===ds))f=e;});return f;}
 function cvOpenItem(kind,id,ds){
+  if(kind==='trip'){cvOpenTrip(id);return;}if(kind==='tbook'){cvOpenTrip(String(id).split('|')[0]);return;}
   if(kind==='task'){
     var t=null;allActiveTasks.concat(todayTasks,overdueTasks).forEach(function(x){if(!t&&x.id===id)t=x;});if(!t)return;
     showModal('<div class="modal-title">รายละเอียดงาน <button class="modal-x" onclick="closeModal()">×</button></div>'+tcCard(t,{move:true}));
@@ -10128,7 +10152,7 @@ function cvOpenDay(ds){
   var h='<div class="modal-title">'+cvWd(ds)+' '+cvD(ds).getDate()+' '+CV_TH_M[cvD(ds).getMonth()]+(ds===TODAY_STR?' · วันนี้':'')+' <button class="modal-x" onclick="closeModal()">×</button></div><div style="display:flex;flex-direction:column;gap:10px;margin-bottom:16px">';
   if(!sp.length&&!dd.length)h+='<div style="color:#78716c;font-size:13px">ยังไม่มีงานหรือนัดหมาย</div>';
   sp.forEach(function(x){var n=cvDiff(x.s,x.e)+1;h+='<button type="button" class="cv-it" onclick="cvOpenItem(\''+x.kind+'\',\''+escH(x.id)+'\')"><span class="tm">ทั้งวัน</span><i style="background:'+x.color+'"></i><span class="nm">'+escH(x.title)+(n>1?' <span style="color:#78716c;font-size:12px">· วันที่ '+(cvDiff(x.s,ds)+1)+'/'+n+'</span>':'')+'</span></button>';});
-  dd.forEach(function(o){h+='<button type="button" class="cv-it" onclick="cvOpenItem(\'event\',\''+escH(o.id)+'\',\''+ds+'\')"><span class="tm">'+escH(o.time)+'</span><i style="background:'+o.color+'"></i><span class="nm">'+escH(o.title)+'</span></button>';});
+  dd.forEach(function(o){h+='<button type="button" class="cv-it" onclick="cvOpenItem(\''+(o.kind||'event')+'\',\''+escH(o.id)+'\',\''+ds+'\')"><span class="tm">'+escH(o.time)+'</span><i style="background:'+o.color+'"></i><span class="nm">'+escH(o.title)+'</span></button>';});
   h+='</div><div style="display:flex;gap:8px"><button type="button" class="act act-move" style="flex:1;padding:12px" onclick="cvAddTaskOn(\''+ds+'\')">+ งานวันนี้</button><button type="button" class="act act-done" style="flex:1;padding:12px" onclick="closeModal();cvAddEvent(\''+ds+'\')">+ นัดหมาย</button></div>';
   showModal(h);
 }
