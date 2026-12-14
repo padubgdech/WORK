@@ -196,6 +196,17 @@ with sync_playwright() as p:
                   pg.querySelector('.rv-hr').click();await w(200);var md=!!document.querySelector('#overlay.open');closeModal();var over=document.documentElement.scrollWidth>innerWidth+1;rvSet(7);goTab('main',document.querySelector('.tab[data-tab=main]'));
                   return c===8&&big>0&&rows>=4&&late>=1&&ai==='ทดสอบ'&&!tab&&b30===14&&bars===30&&md&&!over?'ok':JSON.stringify({c,big,rows,late,ai,tab,b30,bars,md,over});})()""")
                 if r!='ok':bad('%d: review page (ทบทวน): %s'%(W,r))
+                r=pg.evaluate("""(async()=>{var w=ms=>new Promise(r=>setTimeout(r,ms));var bak=localStorage.getItem('rudy_notes');var N=JSON.parse(bak||'[]');
+                  N.unshift({id:'nqt',title:'ทดสอบ',html:'- บรรทัด 1<br>- บรรทัด 2 ยาว ๆ ยาว ๆ ยาว ๆ ยาว ๆ ยาว ๆ ยาว ๆ ยาว ๆ ยาว ๆ<br>- 3<br>- 4<br>- 5<br>- 6<br>- 7',body:'',main:true,qord:-99,createdAt:'2026-01-01T00:00:00Z',updatedAt:'2026-01-01T00:00:00Z'});localStorage.setItem('rudy_notes',JSON.stringify(N));
+                  goTab('main',document.querySelector('.tab[data-tab=main]'));renderPinned();await w(200);var ed=document.getElementById('pqn-nqt');if(!ed)return 'no card';var full=ed.scrollHeight<=ed.clientHeight+2;
+                  ed.focus();await w(50);var c=ed.closest('.pin-qn'),sb=document.getElementById('pqb-nqt');var editing=c.classList.contains('editing')&&getComputedStyle(sb).display!=='none';
+                  ed.innerHTML+='<br>- ใหม่';pinQnInput(ed);sb.click();await w(100);var n=notesLoad().find(function(x){return x.id==='nqt';});var saved=n.html.indexOf('ใหม่')>=0&&sb.dataset.s==='saved';
+                  c.querySelector('.pin-qn-done').click();await w(100);n=notesLoad().find(function(x){return x.id==='nqt';});var done=n.done&&!n.main&&!!c.querySelector('.pin-qn-dov');
+                  c.querySelector('.pin-qn-dov button').click();await w(100);n=notesLoad().find(function(x){return x.id==='nqt';});var undo=!n.done&&n.main&&!!document.getElementById('pqn-nqt');
+                  document.querySelector('.pin-qn[data-qn=nqt] .pin-qn-done').click();await w(5300);var gone=!document.getElementById('pqn-nqt');
+                  localStorage.setItem('rudy_notes',bak||'[]');renderPinned();
+                  return full&&editing&&saved&&done&&undo&&gone?'ok':JSON.stringify({full,editing,saved,done,undo,gone});})()""")
+                if r!='ok':bad('%d: quick note save/done: %s'%(W,r))
                 r=pg.evaluate("""(async()=>{var c=wlCmp(15091);if(c.txt!=='รถเมล์ 1 คัน')return 'cmp '+c.txt;if(wlCmp(5).txt.indexOf('ถังน้ำ')!==0)return 'cmp small';
                   var o=woLoad(),x=o.ex.filter(function(e){return e.type!=='time';})[0],bak=JSON.stringify(o.lifts||[]);o.lifts=(o.lifts||[]).concat([{id:'t1',date:TODAY_STR,ex:x.id,pg:'',sets:[{w:100,r:10},{w:100,r:10}]}]);localStorage.setItem(WO_KEY,JSON.stringify(o));
                   goTab('training',document.querySelector('.tab[data-tab=training]'));await new Promise(r=>setTimeout(r,500));var sum=document.querySelector('.wl-sum');if(!sum)return 'no sum card';var big=sum.querySelector('.big').textContent;

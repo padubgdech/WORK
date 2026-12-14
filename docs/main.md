@@ -47,3 +47,16 @@ Pinned tasks band, inline task notes, quick notes (text / to-do), drag order, re
 - Covered: section headers (งานค้าง/วันนี้/กำลังดำเนินการ/กำลังจะถึง), task card (วัน, rename pen, Done, ยกเลิก, range "วันนี้ · เลย"), note block (Note · date, แก้ไข, บันทึก), subtasks (เสร็จ/ยกเลิก), events clock, pinned band (default quick-note icon, To-do toggle, ⤢/⤡ expand, due-date button, ปักหมุด footer), Tasks-board card buttons (📅 +วัน, ✏️, 🗑, 📌 ปัก/ถอด).
 - A note's own custom icon (`n.icon`, user-chosen emoji) is kept as is.
 - 12 Dec: แก้ติ๊ก to-do ในมือถือ (iOS) ไม่ได้ — iOS แตะปุ่มแล้วโฟกัสค้างที่ช่องชื่อ/ช่องเพิ่มรายการ ทำให้ `renderPinned` รอไว้ (ข้อมูลเปลี่ยนแต่จอไม่เปลี่ยน · แตะซ้ำ = กลับค่า). `pinTdAct` ปิดโฟกัสช่องเหล่านั้นก่อนทำงาน (ยกเว้น edit). smoke ทดสอบด้วยคลิกที่ไม่ย้ายโฟกัส.
+
+## Quick note: ข้อความครบ · ปุ่มบันทึก · Done (14 ธ.ค. 2026)
+Dech: "แก้ไขให้ใช้งานได้ปกติ UX UI ดีๆ TEXT ให้ครบ การกดบันทึกทำยังไง สามารถกด DONE ได้ด้วย"
+- **ข้อความครบ:** `.pin-qn .pin-nedit` ไม่จำกัดความสูงแล้ว (ขยายตามเนื้อหา · ถ้าเคยลากปรับ `n.pinH` ยังใช้ค่านั้น)
+  - คอม: 13px, line-height 22px · มือถือ: 14px / 24px · เส้นบรรทัดตรงกับ line-height สระไทยจึงไม่ทับเส้น
+- **บันทึก:** ยังบันทึกอัตโนมัติ 800ms เหมือนเดิม
+  - ระหว่างแก้ card มี class `.editing` (focusin/focusout หน่วง 250ms กันปุ่มหายก่อน click บนมือถือ) → ปุ่ม `#pqb-<id>` "บันทึก" โผล่ที่หัว card
+  - กดแล้ว `pinQnSaveNow` = flush ข้อความ + ชื่อ แล้ว blur · ปุ่มเปลี่ยนเป็น "✓ บันทึกแล้ว" สีเขียว 1.8 วิ (`pinQnSv(id,'dirty'|'saved'|'idle')`)
+  - ป้ายสถานะเดิม `pqs-<id>` ซ่อนแล้ว (เดิมถูกซ่อนตอน hover จึงไม่เคยเห็น)
+- **Done:** ปุ่ม "✓ เสร็จ" `.pin-qn-done` (แสดงตอนไม่ได้แก้)
+  - `pinQnDone` = flush ก่อน แล้วตั้ง `n.done=true, n.doneAt, n.main=false` → overlay `.pin-qn-dov` "เสร็จแล้ว · เก็บไว้ในหน้า Note" + ปุ่ม "เลิกทำ" (`pinQnUndo`) 5 วิ แล้วจึง renderPinned
+  - note ยังอยู่ในแท็บ Note
+- smoke: `quick note save/done`
