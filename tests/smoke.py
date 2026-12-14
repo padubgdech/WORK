@@ -49,7 +49,7 @@ for i,s in enumerate(re.findall(r'<script>([\s\S]*?)</script>',src)):
 if (ROOT/'sw.js').exists():
     r=subprocess.run(['node','--check',str(ROOT/'sw.js')],capture_output=True,text=True)
     if r.returncode:bad('sw.js syntax: '+r.stderr[:200])
-TABS=['main','cal','trip','tasks','note','journal','workout','training','summary']
+TABS=['main','cal','trip','tasks','note','workout','training','summary']
 OVER=r"""()=>{var W=innerWidth,o=[];(document.querySelector('.page.show')||document.body).querySelectorAll('*').forEach(function(e){var r=e.getBoundingClientRect();if(!r.width||r.right<=W+2)return;var p=e.parentElement;while(p){var ox=getComputedStyle(p).overflowX;if(ox!=='visible')return;p=p.parentElement;}o.push((typeof e.className==='string'?e.className:e.tagName).slice(0,40));});return {sw:document.documentElement.scrollWidth,o:o.slice(0,5)};}"""
 with sync_playwright() as p:
     b=p.chromium.launch()
@@ -194,7 +194,7 @@ with sync_playwright() as p:
                   var pg=document.getElementById('page-summary');if(!pg.classList.contains('show'))return 'history did not redirect';var c=pg.querySelectorAll('.rv-c').length,big=+(pg.querySelector('.rv-big')||{}).textContent,rows=pg.querySelectorAll('.rv-hr').length,late=pg.querySelectorAll('.rv-tg.late').length,ai=(document.getElementById('rv-ai')||{}).textContent;
                   var tab=!!document.querySelector('.tabs .tab[data-tab=history]');rvSet(30);await w(300);var b30=+pg.querySelector('.rv-big').textContent,bars=pg.querySelectorAll('.rv-bars>div').length;
                   pg.querySelector('.rv-hr').click();await w(200);var md=!!document.querySelector('#overlay.open');closeModal();var over=document.documentElement.scrollWidth>innerWidth+1;rvSet(7);goTab('main',document.querySelector('.tab[data-tab=main]'));
-                  return c===9&&big>0&&rows>=4&&late>=1&&ai==='ทดสอบ'&&!tab&&b30===14&&bars===30&&md&&!over?'ok':JSON.stringify({c,big,rows,late,ai,tab,b30,bars,md,over});})()""")
+                  return c===8&&big>0&&rows>=4&&late>=1&&ai==='ทดสอบ'&&!tab&&b30===14&&bars===30&&md&&!over?'ok':JSON.stringify({c,big,rows,late,ai,tab,b30,bars,md,over});})()""")
                 if r!='ok':bad('%d: review page (ทบทวน): %s'%(W,r))
                 r=pg.evaluate("""(async()=>{var c=wlCmp(15091);if(c.txt!=='รถเมล์ 1 คัน')return 'cmp '+c.txt;if(wlCmp(5).txt.indexOf('ถังน้ำ')!==0)return 'cmp small';
                   var o=woLoad(),x=o.ex.filter(function(e){return e.type!=='time';})[0],bak=JSON.stringify(o.lifts||[]);o.lifts=(o.lifts||[]).concat([{id:'t1',date:TODAY_STR,ex:x.id,pg:'',sets:[{w:100,r:10},{w:100,r:10}]}]);localStorage.setItem(WO_KEY,JSON.stringify(o));

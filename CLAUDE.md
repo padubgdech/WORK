@@ -18,7 +18,7 @@ Personal task dashboard for Dech (KHUMTONE). Thai UI. Read this before changing 
 Detailed notes live in `docs/`. Dech usually does NOT name the tab — infer it from his words/screenshot (Thai keywords below, or the
 active tab in a screenshot), open only that doc, and ask only if it's genuinely unclear. Thai cues: ปักหมุด/โน้ตหน้าแรก/to-do → main ·
 โน้ต/หน้า/page/ตาราง → note · ทริป/แผนที่/ที่พัก/ค่าใช้จ่ายเดินทาง → trip · ปฏิทิน/นัด → calendar · งาน/การ์ดงาน/บอร์ด → tasks ·
-บันทึกประจำวัน/อารมณ์ → journal · ออกกำลัง/วิ่ง/ก้าว/นาฬิกา/Fitbit/Health Insight → workout · แชต Rudy → rudy-chat · แจ้งเตือน/เตือน/ปลุก/กระดิ่ง → notify · ประวัติชีวิต/personal/บทชีวิต → personal · ทบทวน/สรุป/history/ประวัติงาน → review · ล็อกอิน/รหัส → auth.
+ออกกำลัง/วิ่ง/ก้าว/นาฬิกา/Fitbit/Health Insight → workout · แชต Rudy → rudy-chat · แจ้งเตือน/เตือน/ปลุก/กระดิ่ง → notify · ประวัติชีวิต/personal/บทชีวิต → personal · ทบทวน/สรุป/history/ประวัติงาน → review · ล็อกอิน/รหัส → auth.
 | Area | Doc | Code prefix in index.html |
 |---|---|---|
 | GAS actions in the LINE project (getMainData, notes sync, upload, repeat/pin, deployments v196–198) | `docs/backend.md` | — |
@@ -27,12 +27,11 @@ active tab in a screenshot), open only that doc, and ask only if it's genuinely 
 | Trip tab | `docs/trip.md` | `tp*` |
 | Calendar tab | `docs/calendar.md` | `cv*`, `cal*` |
 | Tasks tab + task cards (rename, headers, views) | `docs/tasks.md` | `tv*`, `nd*`, `tc*` |
-| Journal tab | `docs/journal.md` | `jr*` |
 | Health Insight tab (`workout`) + Workout tab (`training`) + Fitbit/iPhone (separate GAS project "KHUMTONE Health") | `docs/workout.md` | `wo*`, `hs*` (GAS) |
 | Rudy chat panel | `docs/rudy-chat.md` | `rc*` |
 | Notifications: bell, LINE reminders, iPhone alarms (rudy-notify.gs) | `docs/notify.md` | `ntf*` |
 | Personal tab (MY LIFE ARCHIVE: life chapters, durations, awards) | `docs/personal.md` | `ps*` |
-| ทบทวน tab (key `summary`; History merged in 13 Dec): bento stats, sleep×tasks, moods, Rudy summary, done-task history | `docs/review.md` | `rv*` |
+| ทบทวน tab (key `summary`; History merged in 13 Dec): bento stats, sleep×tasks, Rudy summary, done-task history | `docs/review.md` | `rv*` |
 | Tab bar settings | `docs/ui.md` | `tabs*` |
 | LINE login, auth guard, secrets | `docs/auth-security.md` | `auth*` |
 When adding a feature: write its notes in that tab's doc (not here). Add a row above only for a new tab/area.

@@ -1,3 +1,7 @@
+# ⚠️ ลบแล้ว (14 ธ.ค. 2026)
+Dech สั่ง "ลบแท็บ Journal ถาวร" — โค้ด jr* / CSS / แท็บ / #page-journal ถูกลบออกจาก index.html ทั้งหมด (`goTab('journal')` ส่งไปหน้า main)
+ข้อมูลเดิมยังอยู่: localStorage `rudy_journal_v1` และ sync key `journal__all` (ไม่ได้ลบ) — ถ้าจะเอากลับดูโค้ดได้จาก git ก่อน commit นี้
+
 # Journal tab
 
 Journal `jr*`.
