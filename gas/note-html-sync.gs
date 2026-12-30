@@ -36,17 +36,47 @@ function handleNoteHtml_(e) {
   return ContentService.createTextOutput(body).setMimeType(ContentService.MimeType.JSON);
 }
 
+// 30 ธ.ค. 2026: เดิมถ้า openById ล้มเหลวแม้แค่ครั้งเดียว จะสร้าง Sheet ใหม่แล้วเปลี่ยน NOTE_HTML_SHEET_ID ถาวร
+// (เกิดจริง 14 ธ.ค. 20:59 → แดชบอร์ดอ่าน Sheet ว่าง ขณะที่ KHUMTONE Health ยังเขียน Fitbit ลง Sheet เดิม) — ตอนนี้ลองเปิดซ้ำ 3 ครั้งแล้ว throw
+// สร้างใหม่เฉพาะตอนยังไม่เคยตั้งค่าเลยเท่านั้น
+var NH_SHEET_MAIN_ = '1uva1AjC-Q5m1vYoQ8WONHMAKDYDTDRPSrU7HVRxyzEQ';
 function noteSheet_() {
   var props = PropertiesService.getScriptProperties();
   var id = props.getProperty('NOTE_HTML_SHEET_ID');
-  var ss = null;
-  if (id) { try { ss = SpreadsheetApp.openById(id); } catch (e) { ss = null; } }
-  if (!ss) {
-    ss = SpreadsheetApp.create('KHUMTONE Note HTML (dashboard sync)');
-    props.setProperty('NOTE_HTML_SHEET_ID', ss.getId());
-    ss.getSheets()[0].appendRow(['taskId', 'html', 'updatedAt']);
+  if (!id) {
+    var ss0 = SpreadsheetApp.create('KHUMTONE Note HTML (dashboard sync)');
+    props.setProperty('NOTE_HTML_SHEET_ID', ss0.getId());
+    ss0.getSheets()[0].appendRow(['taskId', 'html', 'updatedAt']);
+    return ss0.getSheets()[0];
   }
-  return ss.getSheets()[0];
+  var last = null;
+  for (var k = 0; k < 3; k++) {
+    try { return SpreadsheetApp.openById(id).getSheets()[0]; } catch (e) { last = e; Utilities.sleep(400 * (k + 1)); }
+  }
+  throw new Error('เปิด Sheet sync ไม่ได้ชั่วคราว: ' + last);
+}
+
+// ซ่อมครั้งเดียว (30 ธ.ค.): ชี้กลับไป Sheet หลัก + รวมแถวที่เขียนลง Sheet ที่สร้างผิดตั้งแต่ 14 ธ.ค. (เอาค่าที่ ts ใหม่กว่า) · ไม่ลบ Sheet ที่สร้างผิด (เก็บไว้เป็นสำรอง)
+function nhRepair() {
+  var props = PropertiesService.getScriptProperties(), cur = props.getProperty('NOTE_HTML_SHEET_ID');
+  if (!cur || cur === NH_SHEET_MAIN_) { Logger.log('ชี้ Sheet หลักอยู่แล้ว'); return; }
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var main = SpreadsheetApp.openById(NH_SHEET_MAIN_).getSheets()[0], stray = SpreadsheetApp.openById(cur).getSheets()[0];
+    var md = main.getDataRange().getValues(), sd = stray.getDataRange().getValues(), row = {}, upd = 0, add = 0, keep = 0;
+    for (var r = 1; r < md.length; r++) row[String(md[r][0])] = r + 1;
+    for (var q = 1; q < sd.length; q++) {
+      var key = String(sd[q][0]); if (!key) continue;
+      var ts = Number(sd[q][2]) || 0;
+      if (row[key]) {
+        var mts = Number(md[row[key] - 1][2]) || 0;
+        if (ts > mts) { main.getRange(row[key], 2, 1, 2).setValues([[sd[q][1], ts]]); upd++; } else keep++;
+      } else { main.appendRow([key, sd[q][1], ts]); add++; }
+    }
+    props.setProperty('NOTE_HTML_SHEET_ID', NH_SHEET_MAIN_);
+    props.setProperty('NOTE_HTML_SHEET_STRAY', cur);
+    Logger.log('เสร็จ: อัปเดต ' + upd + ' · เพิ่มใหม่ ' + add + ' · คงค่าเดิม (Sheet หลักใหม่กว่า) ' + keep + ' · แถวใน Sheet หลักเดิม ' + (md.length - 1));
+  } finally { lock.releaseLock(); }
 }
 
 // รับ HTML ทีละ chunk (URL ส่งยาวมากไม่ได้) → ครบแล้วค่อยรวมเขียนลง Sheet

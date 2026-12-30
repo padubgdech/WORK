@@ -36,3 +36,10 @@ Dashboard actions installed in the LINE/Rudy Apps Script project. Read before ch
 ## v209 (13 ธ.ค. 2026)
 - dashboard-ai.gs: เพิ่ม `aiLifeSum_` (POST ?action=lifeSum) สำหรับกล่อง "เล่าเรื่องให้ Rudy" ในแถบส่วนตัว · ทดสอบจริงแล้ว: Hydrogen ตอบใน 6 วินาที
 - dashboard-upload.gs: แก้แค่ 2 บรรทัด route ใน `handleDashboardPost_` (whitelist + ส่งต่อไป handleDashboardAi_) · หมายเหตุ: ไฟล์ใน GAS ไม่ตรงกับ gas/dashboard-upload.gs ใน repo (มีส่วนอื่นต่างกันมาก่อนแล้ว) → ห้ามเอาไฟล์จาก repo ไปทับทั้งไฟล์ ให้แก้เฉพาะจุด
+
+## 30 ธ.ค. 2026 — Sheet sync แตกเป็น 2 อัน (ข้อมูล Fitbit/ทุก key ไม่อัปเดตตั้งแต่ 14 ธ.ค.)
+- อาการ: กด "อัปเดต" ใน Health Insight → KHUMTONE Health ตอบ ok (ข้อมูลถึงวันนี้) แต่แดชบอร์ดยังโชว์ถึง 14 ธ.ค. · `getNoteHtml` คืน `{}` ทุก key
+- สาเหตุ: `noteSheet_()` เดิมใน note-html-sync.gs ถ้า `openById` ล้มเหลวครั้งเดียว จะ `SpreadsheetApp.create` แล้วตั้ง NOTE_HTML_SHEET_ID ใหม่ถาวร → 14 ธ.ค. 20:59 ได้ Sheet ใหม่ว่าง `1Te_0Hzp…` ขณะที่ KHUMTONE Health เขียนลง Sheet หลัก `1uva1AjC…` (ไม่มีบั๊กนี้ เพราะ throw)
+- แก้:
+  - `noteSheet_` ลองเปิดซ้ำ 3 ครั้งแล้ว throw · สร้างใหม่เฉพาะตอนยังไม่มี property
+  - `nhRepair()` (รันครั้งเดียว) รวมแถวจาก Sheet ที่สร้างผิดเข้า Sheet หลัก โดยเลือกค่าที่ ts ใหม่กว่า แล้วชี้ property กลับไปที่ Sheet หลัก · เก็บ id Sheet ผิดไว้ใน `NOTE_HTML_SHEET_STRAY` (ไม่ลบ ใช้เป็นสำรอง)
