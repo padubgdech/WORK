@@ -196,6 +196,12 @@ with sync_playwright() as p:
                   pg.querySelector('.rv-hr').click();await w(200);var md=!!document.querySelector('#overlay.open');closeModal();var over=document.documentElement.scrollWidth>innerWidth+1;rvSet(7);goTab('main',document.querySelector('.tab[data-tab=main]'));
                   return c===8&&big>0&&rows>=4&&late>=1&&ai==='ทดสอบ'&&!tab&&b30===14&&bars===30&&md&&!over?'ok':JSON.stringify({c,big,rows,late,ai,tab,b30,bars,md,over});})()""")
                 if r!='ok':bad('%d: review page (ทบทวน): %s'%(W,r))
+                r=pg.evaluate("""(async()=>{var w=ms=>new Promise(r=>setTimeout(r,ms));goTab('summary',document.querySelector('.tab[data-tab=summary]'));await w(600);var calls=[];var oa=api;
+                  window.api=function(p,cb){calls.push(p.action);return oa(p,cb);};var b=document.getElementById('rv-rf');b.click();var dis=document.getElementById('rv-rf').disabled;b.click();await w(1200);window.api=oa;
+                  var m=(document.getElementById('rv-aim')||{}).textContent||'',ai=(document.getElementById('rv-ai')||{}).textContent,en=!document.getElementById('rv-rf').disabled;goTab('main',document.querySelector('.tab[data-tab=main]'));
+                  var nt=calls.filter(function(x){return x==='getCompletedTasks';}).length,na=calls.filter(function(x){return x==='askRudy';}).length;
+                  return dis&&nt===1&&na===1&&m.indexOf('อัปเดตล่าสุด')>=0&&ai==='ทดสอบ'&&en?'ok':JSON.stringify({dis,calls,m,ai,en});})()""")
+                if r!='ok':bad('%d: review refresh ↻: %s'%(W,r))
                 r=pg.evaluate("""(async()=>{var w=ms=>new Promise(r=>setTimeout(r,ms));var bak=localStorage.getItem('rudy_notes');var N=JSON.parse(bak||'[]');
                   N.unshift({id:'nqt',title:'ทดสอบ',html:'- บรรทัด 1<br>- บรรทัด 2 ยาว ๆ ยาว ๆ ยาว ๆ ยาว ๆ ยาว ๆ ยาว ๆ ยาว ๆ ยาว ๆ<br>- 3<br>- 4<br>- 5<br>- 6<br>- 7',body:'',main:true,qord:-99,createdAt:'2026-01-01T00:00:00Z',updatedAt:'2026-01-01T00:00:00Z'});localStorage.setItem('rudy_notes',JSON.stringify(N));
                   goTab('main',document.querySelector('.tab[data-tab=main]'));renderPinned();await w(200);var ed=document.getElementById('pqn-nqt');if(!ed)return 'no card';var full=ed.scrollHeight<=ed.clientHeight+2;
