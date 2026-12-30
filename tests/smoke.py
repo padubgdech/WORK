@@ -196,6 +196,22 @@ with sync_playwright() as p:
                   document.querySelector('#tc-r1 .rdate-b[data-rdw=end]').click();await w(100);document.getElementById('rd-in').value=A(T,-20);document.querySelector('#overlay.open .rd-b .p').click();await w(100);var guard=document.querySelector('#overlay.open')!==null;closeModal();
                   return ok&&guard?'ok':JSON.stringify({c,guard});}finally{apiS=oa;overdueTasks=bo;todayTasks=bt;closeModal();renderMain();}})()""")
                 if r!='ok':bad('%d: change start/end date from range bar: %s'%(W,r))
+                r=pg.evaluate("""(async()=>{var w=ms=>new Promise(r=>setTimeout(r,ms));var T=TODAY_STR,A=addDays,bo=overdueTasks,bt=todayTasks,oa=apiS;apiS=function(){};
+                  try{overdueTasks=[{id:'g1',name:'งาน G1',priority:'Medium',actionDate:A(T,-9),endDate:A(T,-5),_subtasks:[{id:'x',name:'ย่อย X',done:false},{id:'y',name:'ย่อย Y',done:false}]}];todayTasks=[];localStorage.removeItem('khum_fplan_v1');goTab('main',document.querySelector('.tab[data-tab=main]'));fcSetView('focus');await w(150);
+                  var tr=document.querySelector('#main-od .tl-tr');if(!tr)return 'no ribbon';var r=tr.getBoundingClientRect(),x=r.left+r.width*((10*60-TL_H0*60)/((TL_H1-TL_H0)*60))+2;
+                  tlDrop({preventDefault:function(){},clientX:x,dataTransfer:{getData:function(){return 'g1:x';}}},tr);await w(150);
+                  var L=tlList(T);if(L.length!==1||L[0].k!=='g1:x'||L[0].s!==600||L[0].d!==60)return 'drop '+JSON.stringify(L);
+                  var b=document.querySelector('#main-od .tl-b');if(!b||b.textContent.indexOf('ย่อย X')<0)return 'block';
+                  var chip=document.querySelector('#main-od .fc-sb[data-k="g1:x"] .fc-tm.on');if(!chip||chip.textContent.indexOf('10:00')<0)return 'chip';
+                  document.querySelector('#main-od .fc-sb[data-k="g1:y"] .fc-tm').click();await w(200);var dl=document.getElementById('tl-s');if(!dl)return 'quick dialog';
+                  dl.value='15:30';document.getElementById('tl-d').value='90';document.querySelector('#overlay.open .rd-b .p').click();await w(150);
+                  var y=tlList(T).filter(function(q){return q.k==='g1:y';})[0];if(!y||y.s!==930||y.d!==90)return 'edit '+JSON.stringify(y);
+                  _tlDay='tmr';renderMain();await w(100);var tr2=document.querySelector('#main-od .tl-tr');tlDrop({preventDefault:function(){},clientX:tr2.getBoundingClientRect().left+40,dataTransfer:{getData:function(){return 'g1:x';}}},tr2);await w(120);
+                  var moved=tlList(A(T,1)).some(function(q){return q.k==='g1:x';})&&!tlList(T).some(function(q){return q.k==='g1:x';});_tlDay='today';renderMain();await w(100);
+                  var yb=tlList(T).filter(function(q){return q.k==='g1:y';})[0];tlDlg(T,yb.id);await w(80);document.querySelector('#overlay.open .rd-b .d').click();await w(100);var del=!tlList(T).length;
+                  return moved&&del?'ok':JSON.stringify({moved,del});}
+                  finally{apiS=oa;overdueTasks=bo;todayTasks=bt;_tlDay='today';localStorage.removeItem('khum_fplan_v1');localStorage.removeItem('khum_mview');_mView='topic';closeModal();renderMain();}})()""")
+                if r!='ok':bad('%d: focus timeline ribbon: %s'%(W,r))
                 r=pg.evaluate("""(async()=>{localStorage.removeItem('ps_v1');goTab('personal',document.querySelector('.tab[data-tab=personal]'));
                   psMerge({birth:'2000-01-15',chapters:[{t:'บท A',a:'18–20',dt:'2018–2020',bl:['เดิม']}]});await new Promise(r=>setTimeout(r,200));
                   if(innerWidth<761){psView('st');if(!document.querySelector('.ps-stb').offsetHeight||document.querySelector('.ps-main').offsetHeight||document.querySelector('.ps-awb').offsetHeight)return 'mobile st view';}
@@ -220,7 +236,7 @@ with sync_playwright() as p:
                   scrollTo(0,0);localStorage.removeItem('sb_hide');goTab('main',document.querySelector('.tab[data-tab=main]'));
                   return top&&down&&n>=3&&act===1&&hid&&stay&&back&&inside?'ok':JSON.stringify({top,down,n,act,hid,stay,back,inside});})()""")
                 if r!='ok':bad('%d: bottom bar (always on + hide): %s'%(W,r))
-                r=pg.evaluate("""(async()=>{var w=ms=>new Promise(r=>setTimeout(r,ms));var bak=localStorage.getItem(TP_KEY);var s0=addDays(TODAY_STR,1),e0=addDays(TODAY_STR,3);
+                r=pg.evaluate("""(async()=>{var w=ms=>new Promise(r=>setTimeout(r,ms));var bak=localStorage.getItem(TP_KEY);var s0=TODAY_STR,e0=addDays(TODAY_STR,2); // เริ่มวันนี้ ให้อยู่ในเดือนปัจจุบันเสมอ (วันสิ้นเดือนเคยตกเดือนถัดไป)
                   localStorage.setItem(TP_KEY,JSON.stringify({trips:[{id:'tt1',name:'ทริปทดสอบ',start:s0,end:e0,stops:[{id:'a',name:'เมือง A'}],exp:[],pack:[],book:[{id:'b1',type:'flight',title:'บินทดสอบ',date:s0,time:'08:45'}]}],cur:'tt1',ts:1}));
                   if(typeof _tpPullAt!=='undefined')_tpPullAt=Date.now();goTab('cal',document.querySelector('.tab[data-tab=cal]'));calSetView('month');await w(500);
                   var bars=[].slice.call(document.querySelectorAll('#page-cal .cv-bar')).filter(function(b){return b.textContent.indexOf('ทริปทดสอบ')>=0;});var dot=[].slice.call(document.querySelectorAll('#page-cal .cv-dot')).some(function(b){return b.textContent.indexOf('บินทดสอบ')>=0;});
