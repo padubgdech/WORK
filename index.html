@@ -1085,6 +1085,7 @@ body.wo-playing{overflow:hidden}
 .overlay.open{display:flex;animation:fi .15s}
 @keyframes fi{from{opacity:0}to{opacity:1}}
 .modal{background:#fff;border-radius:14px;padding:24px 28px;width:500px;max-width:92vw;max-height:88vh;overflow-y:auto;animation:su .2s ease}
+.modal{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}html.modal-lock,html.modal-lock body{overscroll-behavior:none}
 @keyframes su{from{transform:translateY(10px)}to{transform:translateY(0)}}
 .modal-title{font-size:16px;font-weight:700;color:#111;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center}
 .modal-x{font-size:22px;color:#ccc;cursor:pointer;line-height:1;background:none;border:none;padding:0}
@@ -4037,6 +4038,14 @@ function submitAdd(){
 }
 function showModal(html){var ov=document.getElementById('overlay');ov.innerHTML='<div class="modal" onclick="event.stopPropagation()"><div id="modal-body">'+html+'</div></div>';ov.classList.add('open');}
 function closeModal(){var ov=document.getElementById('overlay');ov.classList.remove('open');ov.innerHTML='';}
+/* ล็อกพื้นหลังตอนเปิด modal (31 ธ.ค. "เลื่อนในกรอบสีขาวแต่ดันไปเลื่อนพื้นแทน ถ้าเลื่อนไม่ได้ให้ล็อก")
+   ดู class "open" ของ #overlay ด้วย MutationObserver (ครอบทุกที่ที่เปิด overlay) → body position:fixed (iOS Safari ต้องใช้วิธีนี้) แล้วคืนตำแหน่งเลื่อนเดิมตอนปิด */
+(function(){var y=0,on=false;function lock(v){var b=document.body;if(v===on||!b)return;on=v;
+  if(v){y=window.scrollY||window.pageYOffset||0;b.style.position='fixed';b.style.top=(-y)+'px';b.style.left='0';b.style.right='0';b.style.width='100%';document.documentElement.classList.add('modal-lock');}
+  else{b.style.position='';b.style.top='';b.style.left='';b.style.right='';b.style.width='';document.documentElement.classList.remove('modal-lock');window.scrollTo(0,y);}}
+  function init(){var ov=document.getElementById('overlay');if(!ov)return;new MutationObserver(function(){lock(ov.classList.contains('open'));}).observe(ov,{attributes:true,attributeFilter:['class']});lock(ov.classList.contains('open'));
+    ov.addEventListener('touchmove',function(e){for(var el=e.target;el&&el!==ov;el=el.parentNode){if(el.nodeType!==1)continue;var cs=getComputedStyle(el);if((/(auto|scroll)/.test(cs.overflowY)&&el.scrollHeight>el.clientHeight+1)||(/(auto|scroll)/.test(cs.overflowX)&&el.scrollWidth>el.clientWidth+1))return;}e.preventDefault();},{passive:false});}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();})();
 var tabMeta={main:{title:'งานวันนี้',stats:true},cal:{title:'Calendar',stats:false},trip:{title:'Trip',stats:false},tasks:{title:'Tasks',stats:false},history:{title:'ประวัติงาน',stats:false},note:{title:'Note',stats:false},journal:{title:'Journal',stats:false},personal:{title:'Personal',stats:false},workout:{title:'Health Insight',stats:false},training:{title:'Workout',stats:false},summary:{title:'ทบทวน',stats:false}};
 
 /* ===== ไอคอนเส้นมินิมอลทั้งเว็บ (8 ธ.ค.) — แปลง emoji ที่โค้ดใส่ในหน้าเป็น SVG เส้น อัตโนมัติ (MutationObserver)
@@ -5586,6 +5595,8 @@ function wrSetVal(f,v){var e=wrCurEx(),st=e.sets[wrCi(e)];if(!st)return;v=parseF
 function wrStep(){var e=wrCurEx(),a=[1,2.5,5],k=a.indexOf(e.step||2.5);e.step=a[(k+1)%a.length];wrSessKeep();wrSessRender();}
 function wrFeel(n){var e=wrCurEx(),st=e.sets[wrCi(e)];if(st){st.f=n;wrSessKeep();wrSessRender();}}
 function wrSetDone(){var o=woLoad(),S=_wrS,e=wrCurEx(),ci=wrCi(e),st=e.sets[ci];if(!st)return;if(S.pid){S.ord=S.ord||[];if(S.ord.indexOf(e.id)<0)S.ord.push(e.id);}st.dn=1;st.ed=1;if(!st.f)st.f=2;e.ci=null;
+  // 31 ธ.ค.: เซ็ตถัดไปที่ยังไม่ได้แตะ ใช้น้ำหนัก/ครั้ง/วินาทีของเซ็ตที่เพิ่งเสร็จ ("พอกดเซ็ต 2 หรือ 3 ให้เอาน้ำหนักเซ็ตแรกมาใส่ด้วย")
+  for(var nx=ci+1;nx<e.sets.length;nx++){var q=e.sets[nx];if(q.dn||q.ed)continue;q.w=st.w||0;if(st.r)q.r=st.r;if(st.s)q.s=st.s;}
   var pg=S.pid?o.progs.filter(function(p){return p.id===S.pid;})[0]:null,rest=pg&&+pg.rest?+pg.rest:90;
   if(e.sets.some(function(q){return !q.dn;}))S.rest={end:Date.now()+rest*1000,tot:rest};else S.rest=null;
   try{navigator.vibrate&&navigator.vibrate(15);}catch(x){}wrSessKeep();wrSessRender();}

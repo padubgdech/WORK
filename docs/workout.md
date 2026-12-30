@@ -262,3 +262,12 @@ Workout `wo*` and the separate GAS project "KHUMTONE Health" (`gas/health-sync.g
 - เลือกโปรแกรมที่มี / วันพัก → `wrSwSet(pid|'rest')`: แก้เฉพาะวันนี้ `wpMat(P,TODAY_STR)` (ลบ prog/rest เดิม ใส่อันใหม่) · ตารางประจำสัปดาห์ `P.tpl` ไม่เปลี่ยน
 - "สร้างโปรแกรมตามส่วน" `wrSwPart(cat)`: อก/หลัง/ช่วงล่าง/แขน/ไหล่ จากท่าในคลังที่ `x.cat` ตรง (สูงสุด 6 ท่า, 12 ครั้ง×3 หรือ 45 วิ×3, พัก 90 วิ) → เพิ่มใน o.progs ชื่อเป็นชื่อส่วน แล้วตั้งเป็นวันนี้ · ซ่อนปุ่มถ้ามีโปรแกรมชื่อนั้นแล้ว
 - smoke: `workout switch today program`
+
+## บันทึกน้ำหนัก: เซ็ตถัดไปใช้ค่าของเซ็ตที่เพิ่งเสร็จ (31 ธ.ค. 2026)
+- `wrSetDone`: หลังกด "เสร็จเซ็ต" เซ็ตถัดๆ ไปที่ยังไม่เสร็จและยังไม่ได้แก้เอง (`!dn && !ed`) จะได้ w (และ r/s ถ้ามี) ของเซ็ตนั้น · เซ็ตที่ปรับเองแล้วไม่ถูกทับ
+- smoke: `next set copies previous weight`
+
+## modal ล็อกพื้นหลัง (31 ธ.ค. 2026 — ทุก modal)
+- MutationObserver ดู class `open` ของ #overlay → body `position:fixed` + `top:-scrollY` (iOS Safari) · ปิดแล้วคืนตำแหน่งเลื่อน · `html.modal-lock`
+- `.modal{overscroll-behavior:contain}` · touchmove บน overlay ถูกกันถ้าไม่มีกล่องที่เลื่อนได้จริงใต้นิ้ว (กรอบสั้นเลื่อนไม่ได้ = ล็อก)
+- smoke: `modal locks background scroll`
