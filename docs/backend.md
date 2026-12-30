@@ -43,3 +43,5 @@ Dashboard actions installed in the LINE/Rudy Apps Script project. Read before ch
 - แก้:
   - `noteSheet_` ลองเปิดซ้ำ 3 ครั้งแล้ว throw · สร้างใหม่เฉพาะตอนยังไม่มี property
   - `nhRepair()` (รันครั้งเดียว) รวมแถวจาก Sheet ที่สร้างผิดเข้า Sheet หลัก โดยเลือกค่าที่ ts ใหม่กว่า แล้วชี้ property กลับไปที่ Sheet หลัก · เก็บ id Sheet ผิดไว้ใน `NOTE_HTML_SHEET_STRAY` (ไม่ลบ ใช้เป็นสำรอง)
+- ผลจริง (30 ธ.ค. 14:23): `nhRepair` → อัปเดต 1 · เพิ่มใหม่ 0 · คงค่าเดิม 6 · Sheet หลักมี 37 แถว · ตรวจหน้าเว็บแล้ว อ่าน key ได้ครบ Fitbit ถึง 30 ธ.ค.
+- โค้ด `noteSheet_` ใหม่ **บันทึกใน HEAD แล้ว แต่ยังไม่ได้ deploy** เพราะ deployment ปัจจุบันเป็น v211 "ANNY menu + direct LINE event acknowledgement" (14 ธ.ค. 20:32) จาก session อื่น — HEAD อาจมีงานที่ยังไม่พร้อม · trigger (HEAD) ใช้โค้ดใหม่แล้ว ส่วนคำขอจากเว็บยังใช้โค้ด v211 (ชี้ Sheet ถูกแล้ว แต่ยังเสี่ยงแตก Sheet อีกถ้า openById สะดุด) → deploy เมื่อ Dech ยืนยันว่า HEAD พร้อม
