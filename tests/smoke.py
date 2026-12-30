@@ -170,11 +170,13 @@ with sync_playwright() as p:
                 r=pg.evaluate("""(async()=>{var w=ms=>new Promise(r=>setTimeout(r,ms));var T=TODAY_STR,A=addDays,bo=overdueTasks,bt=todayTasks,calls=[],oa=apiS;apiS=function(p){calls.push(p);};
                   try{overdueTasks=[{id:'f1',name:'งานใหญ่ F1',priority:'Medium',actionDate:A(T,-9),endDate:A(T,-5),_subtasks:[{id:'a',name:'ย่อยเสร็จ',done:true},{id:'b',name:'ย่อยถัดไป',done:false},{id:'c',name:'ย่อยล็อก',done:false}]},{id:'f2',name:'งานด่วน F2',priority:'High',actionDate:A(T,-3),endDate:A(T,-1),_subtasks:[]}];
                   todayTasks=[{id:'f3',name:'งาน F3',priority:'Low',actionDate:A(T,1),endDate:A(T,1),_subtasks:[]}];localStorage.removeItem('khum_fplan_v1');goTab('main',document.querySelector('.tab[data-tab=main]'));fcSetView('focus');await w(150);
-                  var cards=[].slice.call(document.querySelectorAll('#main-od .fc-card b')).map(function(b){return b.textContent;});if(cards.join('|')!=='งานด่วน F2|ย่อยถัดไป')return 'top '+cards.join('|');
-                  var tm=document.querySelector('#main-od .fc-g>div:nth-child(2) .fc-box').textContent;if(tm.indexOf('งาน F3')<0)return 'tomorrow';
-                  document.querySelector('#main-od .fc-card .fc-ck[data-fcbid=b]').click();await w(300);var sub=calls.some(function(c){return c.action==='toggleSubtask'&&c.blockId==='b'&&c.done===true;});
-                  var now=[].slice.call(document.querySelectorAll('#main-od .fc-card b')).map(function(b){return b.textContent;});if(now[0]!=='ย่อยล็อก'&&now.indexOf('ย่อยล็อก')<0)return 'unlock '+now.join('|');
-                  document.querySelector('#main-od .fc-card .fc-tmr').click();await w(150);var mv=fcPlan().mv;var moved=Object.keys(mv).length===1&&mv[Object.keys(mv)[0]].b==='tmr';
+                  var sl=function(){return [].slice.call(document.querySelectorAll('#main-od .fc-slot:not(.empty)')).map(function(x){return x.dataset.k;}).join(',');};if(sl()!=='f2,f1')return 'auto '+sl();
+                  if(!document.querySelector('#main-od .fc-lib [data-k="f3"]')||!document.querySelector('#main-od .fc-lib .fc-ls[data-k="f1:c"]'))return 'library';
+                  document.querySelector('#main-od .fc-lib .fc-ls[data-k="f1:c"] .fc-plus').click();await w(150);if(sl()!=='f2,f1,f1:c')return 'add '+sl();
+                  document.querySelector('#main-od .fc-slot[data-k="f1"] .fc-ck2[data-bid="b"]').click();await w(300);var sub=calls.some(function(c){return c.action==='toggleSubtask'&&c.blockId==='b'&&c.done===true;});
+                  document.querySelector('#main-od .fc-slot[data-k="f2"] .fc-x').click();await w(150);if(sl()!=='f1,f1:c')return 'del '+sl();
+                  fcDropAt({preventDefault:function(){},dataTransfer:{getData:function(){return 'f3';}}},0);await w(150);if(sl()!=='f3,f1,f1:c')return 'drop '+sl();
+                  fcDropTmr({preventDefault:function(){},dataTransfer:{getData:function(){return 'f1:c';}}});await w(150);var mv=fcPlan().mv;var moved=sl()==='f3,f1'&&mv['f1:c']&&mv['f1:c'].b==='tmr';
                   var inp=document.querySelector('#main-od .fc-pin');inp.value='เอกสารทดสอบ';fcPrepAdd(inp);await w(100);var prep=fcPlan().prep.length===1&&document.querySelector('#main-od .fc-prep').textContent.indexOf('เอกสารทดสอบ')>=0;
                   fcSetView('board');await w(150);var cols=document.querySelectorAll('#main-od .fc-col').length,kc=document.querySelectorAll('#main-od .fc-kc').length,over=document.documentElement.scrollWidth>innerWidth+1;
                   fcSetView('topic');await w(100);var back=!document.querySelector('#main-od .fc')&&!!document.querySelector('#main-od .fc-seg')&&localStorage.getItem('khum_mview')==='topic';
