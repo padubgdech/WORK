@@ -151,11 +151,22 @@ with sync_playwright() as p:
                   var g=document.querySelectorAll('.ps-yr.gap').length,cur=document.querySelector('.ps-yr.cur .ag'),over=document.documentElement.scrollWidth>innerWidth+1;
                   var ok=Y['2000']&&Y['2000'].indexOf('เกิด')>=0&&Y['2019']&&Y['2019'].indexOf('ฝึกงาน')>=0&&Y['2019'].indexOf('บท A')>=0&&Y['2021'].indexOf('ย้ายบ้าน')>=0&&Y['2021'].indexOf('เม.ย.')>=0
                     &&Y['2022'].indexOf('เริ่ม งาน 1')>=0&&Y['2022'].indexOf('อายุ 21–22')>=0&&Y['2023'].indexOf('จบ งาน 1')>=0&&Y['2024'].indexOf('TOEIC')>=0&&Y['2026']&&Y['2026'].indexOf('บท C')>=0&&cur&&cur.textContent.indexOf(TODAY_STR.slice(0,4))===0&&g>=1&&JSON.stringify(Y).indexOf('ไม่มีปี')<0;
-                  document.querySelector('.ps-yr .add').click();await new Promise(r=>setTimeout(r,200));document.getElementById('ps-et').value='ซื้อรถ';document.getElementById('ps-em').value='5';psEvSave(document.querySelector('.ps-btns .p').dataset.id);await new Promise(r=>setTimeout(r,200));
+                  document.querySelector('.ps-yr .add').click();await new Promise(r=>setTimeout(r,200));document.querySelector('#overlay.open .ps-pick button').click();await new Promise(r=>setTimeout(r,100));document.getElementById('ps-et').value='ซื้อรถ';document.getElementById('ps-em').value='5';psEvSave(document.querySelector('.ps-btns .p').dataset.id);await new Promise(r=>setTimeout(r,200));
                   var added=psLoad().events.length===2&&document.querySelector('.ps-yrs').textContent.indexOf('ซื้อรถ')>=0;psTm('age');var back=document.querySelectorAll('.ps-ch').length===3;
                   localStorage.removeItem('ps_v1');localStorage.removeItem('ps_tm');goTab('main',document.querySelector('.tab[data-tab=main]'));
                   return ok&&added&&back&&!over?'ok':JSON.stringify({ok:!!ok,added,back,over,g,keys:Object.keys(Y)});})()""")
                 if r!='ok':bad('%d: personal year view: %s'%(W,r))
+                r=pg.evaluate("""(async()=>{var w=ms=>new Promise(r=>setTimeout(r,ms));localStorage.removeItem('ps_v1');localStorage.setItem('ps_tm','yr');_psTm='yr';goTab('personal',document.querySelector('.tab[data-tab=personal]'));
+                  psMerge({birth:'2000-01-15',chapters:[{t:'บท A',a:'18–20',dt:'2018–2020',bl:['เดิม']}]});await w(200);var ny=+TODAY_STR.slice(0,4)+1;
+                  var fut=[].slice.call(document.querySelectorAll('.ps-yr.fut')).filter(function(r){return r.querySelector('.ag').textContent.indexOf(String(ny))===0;})[0];if(!fut)return 'no next-year row';
+                  var b=fut.querySelector('.ps-gadd');if(!b)return 'no goal button';b.click();await w(150);if(!document.getElementById('ps-gt'))return 'no goal dialog';document.getElementById('ps-gt').value='เป้าทดสอบ';document.getElementById('ps-gn').value='วัดผลทดสอบ';document.querySelector('#overlay.open .ps-btns .p').click();await w(150);
+                  var o=psLoad();if(o.goals.length!==1||o.goals[0].y!==ny||o.goals[0].done)return 'save '+JSON.stringify(o.goals);
+                  var row=document.querySelector('.ps-yr.fut li.k-go');if(!row||row.textContent.indexOf('เป้าทดสอบ')<0||document.querySelector('.ps-yr.fut .gh').textContent.indexOf('0/1')<0)return 'render';
+                  row.querySelector('.ck').click();await w(150);o=psLoad();var dn=o.goals[0].done===1&&!!document.querySelector('.ps-yr.fut li.k-go.ok')&&document.querySelector('.ps-yr.fut .gh').textContent.indexOf('1/1')>=0;
+                  var cy=+TODAY_STR.slice(0,4),curAdd=document.querySelector('.ps-yr.cur .add');curAdd&&curAdd.click();await w(150);var pick=document.querySelectorAll('#overlay.open .ps-pick button').length===2;closeModal();
+                  localStorage.removeItem('ps_v1');localStorage.removeItem('ps_tm');_psTm='age';goTab('main',document.querySelector('.tab[data-tab=main]'));
+                  return dn&&pick?'ok':JSON.stringify({dn,pick});})()""")
+                if r!='ok':bad('%d: personal goals (future years): %s'%(W,r))
                 r=pg.evaluate("""(async()=>{localStorage.removeItem('ps_v1');goTab('personal',document.querySelector('.tab[data-tab=personal]'));
                   psMerge({birth:'2000-01-15',chapters:[{t:'บท A',a:'18–20',dt:'2018–2020',bl:['เดิม']}]});await new Promise(r=>setTimeout(r,200));
                   if(innerWidth<761){psView('st');if(!document.querySelector('.ps-stb').offsetHeight||document.querySelector('.ps-main').offsetHeight||document.querySelector('.ps-awb').offsetHeight)return 'mobile st view';}
