@@ -176,7 +176,7 @@ with sync_playwright() as p:
                   document.querySelector('#main-od .fc-lib .fc-ls[data-k="f1:b"] .fc-plus').click();await w(150);if(sl()!=='f2,f1:c+b')return 'merge '+sl();
                   if(document.querySelector('#main-od .fc-slot[data-tid="f1"] .fc-pick').textContent.indexOf('เลือก 2')<0)return 'pick label';
                   document.querySelector('#main-od .fc-slot[data-tid="f1"] .fc-ck2[data-bid="b"]').click();await w(300);var sub=calls.some(function(c){return c.action==='toggleSubtask'&&c.blockId==='b'&&c.done===true;});
-                  var si=document.querySelector('#main-od .fc-slot[data-tid="f1"] .fc-sin');si.value='ย่อยใหม่';fcSubAdd('f1',si);await w(150);
+                  var si=document.querySelector('#main-od .fc-slot[data-tid="f1"] .fc-sin');si.value='ย่อยใหม่';si.parentNode.querySelector('.fc-sinb').click();await w(150);
                   var add=calls.some(function(c){return c.action==='addSubtask'&&c.id==='f1';})&&/^f2,f1:c\+b\+tmp_/.test(sl())&&document.querySelector('#main-od .fc-slot[data-tid="f1"]').textContent.indexOf('ย่อยใหม่')>=0;if(!add)return 'add '+sl();
                   var ok1=fcFindT('f1');ok1._subtasks=ok1._subtasks.filter(function(x){return x.id.indexOf('tmp_')!==0;}).concat([{id:'n1',name:'ย่อยใหม่',done:false}]);fcFocusKeys();if(fcPlan().focus.items[1]!=='f1:c+b+n1')return 'tmp '+fcPlan().focus.items[1];
                   document.querySelector('#main-od .fc-slot[data-k="f2"] .fc-x').click();await w(150);if(sl()!=='f1:c+b+n1')return 'del '+sl();
@@ -188,6 +188,14 @@ with sync_playwright() as p:
                   return sub&&moved&&prep&&cols===4&&kc===4&&!over&&back?'ok':JSON.stringify({sub,moved,prep,cols,kc,over,back});}
                   finally{apiS=oa;overdueTasks=bo;todayTasks=bt;localStorage.removeItem('khum_fplan_v1');localStorage.removeItem('khum_mview');_mView='topic';renderMain();}})()""")
                 if r!='ok':bad('%d: main focus/board view: %s'%(W,r))
+                r=pg.evaluate("""(async()=>{var w=ms=>new Promise(r=>setTimeout(r,ms));var T=TODAY_STR,A=addDays,bo=overdueTasks,bt=todayTasks,calls=[],oa=apiS;apiS=function(p){calls.push(p);};
+                  try{overdueTasks=[{id:'r1',name:'งานแก้วัน',priority:'Medium',actionDate:A(T,-9),endDate:A(T,-3),note:'',_subtasks:[]}];todayTasks=[];_mView='topic';goTab('main',document.querySelector('.tab[data-tab=main]'));renderMain();await w(150);
+                  var b=document.querySelector('#tc-r1 .rdate-b[data-rdw=end]');if(!b)return 'no end button';b.click();await w(120);var inp=document.getElementById('rd-in');if(!inp||inp.value!==A(T,-3))return 'dialog '+(inp&&inp.value);
+                  inp.value=A(T,5);document.querySelector('#overlay.open .rd-b .p').click();await w(150);
+                  var c=calls.filter(function(x){return x.action==='setTaskDate'&&x.id==='r1';})[0];var ok=c&&c.endDate===A(T,5)&&c.date===A(T,-9)&&!overdueTasks.some(function(x){return x.id==='r1';})&&todayTasks.some(function(x){return x.id==='r1';});
+                  document.querySelector('#tc-r1 .rdate-b[data-rdw=end]').click();await w(100);document.getElementById('rd-in').value=A(T,-20);document.querySelector('#overlay.open .rd-b .p').click();await w(100);var guard=document.querySelector('#overlay.open')!==null;closeModal();
+                  return ok&&guard?'ok':JSON.stringify({c,guard});}finally{apiS=oa;overdueTasks=bo;todayTasks=bt;closeModal();renderMain();}})()""")
+                if r!='ok':bad('%d: change start/end date from range bar: %s'%(W,r))
                 r=pg.evaluate("""(async()=>{localStorage.removeItem('ps_v1');goTab('personal',document.querySelector('.tab[data-tab=personal]'));
                   psMerge({birth:'2000-01-15',chapters:[{t:'บท A',a:'18–20',dt:'2018–2020',bl:['เดิม']}]});await new Promise(r=>setTimeout(r,200));
                   if(innerWidth<761){psView('st');if(!document.querySelector('.ps-stb').offsetHeight||document.querySelector('.ps-main').offsetHeight||document.querySelector('.ps-awb').offsetHeight)return 'mobile st view';}

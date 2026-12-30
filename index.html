@@ -139,7 +139,8 @@ div.note-card{cursor:text}div.note-card:hover{transform:none}
 .fc-ck2{width:18px;height:18px;border-radius:6px;border:1.6px solid #d6d2e0;background:#fff;cursor:pointer;flex:none;padding:0;display:flex;align-items:center;justify-content:center;color:#fff}.fc-sb.cur .fc-ck2{border-color:#6A2BF0;border-width:2px}.fc-ck2:hover{border-color:#2f9e6e}.fc-sb.dn .fc-ck2{background:#2f9e6e;border-color:#2f9e6e}
 .fc-now{font-size:9.5px;font-weight:800;color:#6A2BF0;background:#efe9ff;border-radius:999px;padding:1px 7px;white-space:nowrap;flex:none}
 .fc-sdh,.fc-sadd{border:0;background:none;font:600 11px inherit;font-family:inherit;cursor:pointer;padding:5px 0 3px;display:block}.fc-sdh{color:#2f9e6e}.fc-sadd{color:#8a879a}.fc-sadd:hover{color:#6A2BF0}
-.fc-sload{font-size:11.5px;color:#9a97a8;padding:6px 0}.fc-sx{border:0;background:none;color:#c3bfd0;font-size:15px;line-height:1;cursor:pointer;padding:0 3px;flex:none;opacity:0;transition:opacity .15s}.fc-sb:hover .fc-sx,.fc-sx:focus{opacity:1}@media(hover:none){.fc-sx{opacity:1}}.fc-sx:hover{color:#d0453b}.fc-sb.rest{color:#8a879a;padding-left:26px}.fc-more{color:#6A2BF0!important}.fc-pick{font-size:10px;font-weight:700;color:#6A2BF0;background:#efe9ff;border-radius:999px;padding:2px 8px}.fc-sin{width:100%;box-sizing:border-box;border:1px dashed #e4e2ea;background:#fbfaff;border-radius:9px;padding:7px 10px;font:12.5px inherit;font-family:inherit;margin-top:8px}.fc-sin:focus{outline:none;border-color:#6A2BF0;background:#fff}
+.fc-sload{font-size:11.5px;color:#9a97a8;padding:6px 0}.fc-sx{border:0;background:none;color:#c3bfd0;font-size:15px;line-height:1;cursor:pointer;padding:0 3px;flex:none;opacity:0;transition:opacity .15s}.fc-sb:hover .fc-sx,.fc-sx:focus{opacity:1}@media(hover:none){.fc-sx{opacity:1}}.fc-sx:hover{color:#d0453b}.fc-sb.rest{color:#8a879a;padding-left:26px}.fc-more{color:#6A2BF0!important}.fc-pick{font-size:10px;font-weight:700;color:#6A2BF0;background:#efe9ff;border-radius:999px;padding:2px 8px}.fc-sinw{display:flex;gap:6px;align-items:center;margin-top:8px}.fc-sinw .fc-sin{margin-top:0;flex:1;min-width:0}.fc-sinb{flex:none;border:0;border-radius:9px;padding:7px 12px;background:#efedf3;color:#9a97a8;font:700 12px inherit;font-family:inherit;cursor:pointer}.fc-sinw.has .fc-sinb{background:#6A2BF0;color:#fff}
+.fc-sin{width:100%;box-sizing:border-box;border:1px dashed #e4e2ea;background:#fbfaff;border-radius:9px;padding:7px 10px;font:12.5px inherit;font-family:inherit;margin-top:8px}.fc-sin:focus{outline:none;border-color:#6A2BF0;background:#fff}
 .fc-slot.empty{border:2px dashed #dcd6ef;background:#fbfaff;color:#9a97a8;font-size:12.5px;display:flex;align-items:center;gap:10px;min-height:64px}.fc-slot.empty .n{background:#e6e1f5;color:#8a79c9}
 .fc-ov{outline:2px dashed #6A2BF0!important;outline-offset:2px;background:#f3eeff!important}body.fc-dragging .fc-slot.empty{border-color:#6A2BF0;color:#6A2BF0}
 .fc-two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.fc-two .fc-box{margin-bottom:0}.fc-tag.up{background:#eef3fd;color:#2f6fe0}
@@ -286,6 +287,9 @@ div.note-card{cursor:text}div.note-card:hover{transform:none}
 .act-undo{background:#f0f0f0;color:#777;border:.5px solid #ddd}
 .rng{background:#f7f6f3;border-radius:8px;border:.5px solid var(--border);padding:12px 14px;margin-bottom:10px;overflow:hidden}
 .rng-row{display:flex;align-items:center;gap:10px}
+.rdate-b{border:0;font-family:inherit;cursor:pointer;transition:transform .12s,box-shadow .12s}.rdate-b:hover{transform:translateY(-1px);box-shadow:0 0 0 2px currentColor inset}.rdate-b:focus-visible{outline:2px solid #6A2BF0;outline-offset:2px}
+.rd-f{display:flex;flex-direction:column;gap:10px}.rd-n{font-weight:700;font-size:14px}.rd-now{font-size:12px;color:#8a879a}.rd-q{display:flex;gap:6px;flex-wrap:wrap}.rd-q button{border:1px solid #e4e2ea;background:#fff;border-radius:999px;padding:6px 12px;font:600 12px inherit;font-family:inherit;cursor:pointer}.rd-q button:hover{border-color:#6A2BF0;color:#6A2BF0}
+#rd-in{border:1px solid #e4e2ea;border-radius:10px;padding:10px 12px;font:15px inherit;font-family:inherit}.rd-b{display:flex;gap:8px;justify-content:flex-end}.rd-b button{border:0;border-radius:10px;padding:10px 16px;font:600 13px inherit;font-family:inherit;cursor:pointer}.rd-b .p{background:#17151f;color:#fff}.rd-b .d{background:#f3f1f8;color:#5b5770;margin-right:auto}
 .rdate{padding:6px 10px;border-radius:6px;text-align:center;flex-shrink:0;min-width:44px}
 .rdate .d{font-size:16px;font-weight:700;font-family:var(--mono);display:block;line-height:1}
 .rdate .m{font-size:9px;display:block;margin-top:2px}
@@ -2859,7 +2863,7 @@ function rangeBar(t){
     var label=status==='overdue'?'เลยกำหนด '+overDays+' วัน':status==='today'?'วันนี้':'';
     if(!label)return'';
     var parts=['<div class="rng" style="padding:8px 12px"><div style="display:flex;align-items:center;gap:10px">',
-      '<div class="rdate" style="background:'+stBg+';color:'+stCol+'"><span class="d">'+dAd.getDate()+'</span><span class="m">'+mNames[dAd.getMonth()]+'</span></div>',
+      '<button type="button" class="rdate rdate-b" title="แตะเพื่อเปลี่ยนวัน" aria-label="เปลี่ยนวันที่" data-rdid="'+t.id+'" data-rdw="start" style="background:'+stBg+';color:'+stCol+'"><span class="d">'+dAd.getDate()+'</span><span class="m">'+mNames[dAd.getMonth()]+'</span></button>',
       '<div style="flex:1"><div style="height:5px;background:#e0e0e0;border-radius:3px"><div style="width:100%;height:100%;background:'+col+';border-radius:3px"></div></div>',
       '<div style="font-size:10px;color:'+col+';font-weight:600;margin-top:4px">'+label+'</div></div>',
       '</div></div>'];
@@ -2872,11 +2876,11 @@ function rangeBar(t){
   var dSt=new Date(st+'T00:00:00+07:00'),dEn=new Date(en+'T00:00:00+07:00');
   var midLabel=status==='overdue'?mnI('alert',10)+' วันนี้ · เลย '+diffD(t.endDate,TODAY_STR)+' วัน':status==='ongoing'?passed+'/'+total+' วัน':status==='upcoming'?'ยังไม่เริ่ม · '+total+' วัน':'';
   return '<div class="rng"><div class="rng-row">'
-    +'<div class="rdate" style="background:'+stBg+';color:'+stCol+'"><span class="d">'+dSt.getDate()+'</span><span class="m">'+mNames[dSt.getMonth()]+'</span></div>'
+    +'<button type="button" class="rdate rdate-b" title="แตะเพื่อเปลี่ยนวันเริ่ม" aria-label="เปลี่ยนวันเริ่ม" data-rdid="'+t.id+'" data-rdw="start" style="background:'+stBg+';color:'+stCol+'"><span class="d">'+dSt.getDate()+'</span><span class="m">'+mNames[dSt.getMonth()]+'</span></button>'
     +'<div class="rbar-wrap"><div class="rbar-label"><span>เริ่ม</span><span class="mid" style="color:'+col+'">'+midLabel+'</span><span>สิ้นสุด</span></div>'
     +'<div class="rbar"><div class="rbar-f" style="width:'+pct+'%;background:'+col+'"></div></div>'
     +'<div class="rbar-meta"><span>ผ่านมา '+passed+' วัน</span><span>ครบ '+total+' วัน</span></div></div>'
-    +'<div class="rdate" style="background:'+stBg+';color:'+stCol+'"><span class="d">'+dEn.getDate()+'</span><span class="m">'+mNames[dEn.getMonth()]+'</span></div>'
+    +'<button type="button" class="rdate rdate-b" title="แตะเพื่อเปลี่ยนวันสิ้นสุด" aria-label="เปลี่ยนวันสิ้นสุด" data-rdid="'+t.id+'" data-rdw="end" style="background:'+stBg+';color:'+stCol+'"><span class="d">'+dEn.getDate()+'</span><span class="m">'+mNames[dEn.getMonth()]+'</span></button>'
     +'</div></div>';
 }
 /* NOTE BLOCK — RICH TEXT + RUDY */
@@ -3590,7 +3594,7 @@ function fcFocusDel(k){fcFocusSet(fcFocusKeys().filter(function(x){return x!==k;
 function fcFocusSubDel(tid,bid){var L=fcFocusKeys(),j=fcSlotOf(L,tid);if(j<0)return;var p=fcKP(L[j]),S=fcSubsOf(fcFindT(tid))||[];
   var ids=(p.ids||S.filter(function(s){return!s.done;}).map(function(s){return s.id;})).filter(function(x){return x!==bid;});
   if(ids.length)L[j]=fcKS(tid,ids);else L.splice(j,1);fcFocusSet(L);}
-function fcSubAdd(tid,inp){var nm=(inp.value||'').replace(/\s+/g,' ').trim();if(!nm)return;var t=fcFindT(tid);if(!t)return;
+function fcSubAdd(tid,inp){var nm=(inp.value||'').replace(/\s+/g,' ').trim();if(!nm){showToast('พิมพ์ชื่องานย่อยก่อน แล้วกด + เพิ่ม');inp.focus();return;}var t=fcFindT(tid);if(!t)return;
   var tmp='tmp_'+Date.now().toString(36);if(!Array.isArray(t._subtasks))t._subtasks=[];t._subtasks.push({id:tmp,name:nm,done:false});
   var P=fcPlan();P.tmp=P.tmp||{};P.tmp[tmp]={n:nm,tid:tid};var L=(P.focus&&P.focus.d===TODAY_STR)?P.focus.items:[];var j=fcSlotOf(L,tid);if(j>=0){var p=fcKP(L[j]);if(p.ids)L[j]=fcKS(tid,p.ids.concat([tmp]));}fcPlanSave(P);
   apiS({action:'addSubtask',id:tid,name:encodeURIComponent(nm)});inp.value='';showToast('✅ เพิ่มงานย่อยแล้ว (บันทึกลง Notion)');
@@ -3627,7 +3631,7 @@ function fcSlot(k,i){var p=fcKP(k),t=fcFindT(p.tid);if(!t)return '';var col=fcCo
     var rest=open.filter(function(s){return sel.indexOf(s)<0;});
     if(rest.length){var ro=!!_fcFold['r:'+t.id];h+='<button type="button" class="fc-sdh fc-more" data-id="'+t.id+'" onclick="fcFoldTg(\'r:\'+this.dataset.id)">'+(ro?'▾':'▸')+' งานย่อยอื่นของงานนี้ '+rest.length+' ข้อ</button>';
       if(ro)rest.forEach(function(s){h+='<div class="fc-sb rest"><span class="t">'+escH(s.name)+'</span><button type="button" class="fc-plus" aria-label="เพิ่มข้อนี้เข้าโฟกัส" data-k="'+escH(t.id+':'+s.id)+'" onclick="fcFocusAdd(this.dataset.k)">+</button></div>';});}}
-  h+='<input class="fc-sin" maxlength="200" placeholder="+ เพิ่มงานย่อย แล้วกด Enter" aria-label="เพิ่มงานย่อยให้ '+escH(t.name)+'" data-tid="'+t.id+'" onkeydown="if(event.key===\'Enter\'&&!event.isComposing){event.preventDefault();fcSubAdd(this.dataset.tid,this)}">';
+  h+='<div class="fc-sinw"><input class="fc-sin" maxlength="200" enterkeyhint="done" placeholder="+ เพิ่มงานย่อย…" aria-label="เพิ่มงานย่อยให้ '+escH(t.name)+'" data-tid="'+t.id+'" oninput="this.parentNode.classList.toggle(\'has\',!!this.value.trim())" onkeydown="if(event.key===\'Enter\'&&!event.isComposing){event.preventDefault();fcSubAdd(this.dataset.tid,this)}"><button type="button" class="fc-sinb" data-tid="'+t.id+'" onmousedown="event.preventDefault()" onclick="fcSubAdd(this.dataset.tid,this.previousElementSibling)">+ เพิ่ม</button></div>';
   return h+'</div></div>';}
 function fcLibHtml(){var F=fcFocusKeys(),q=_fcQ.trim().toLowerCase(),T=fcLibTasks(),tm=addDays(TODAY_STR,1),now=[],later=[];
   var FP={};F.forEach(function(k){var p=fcKP(k);FP[p.tid]=p.ids||'all';});
@@ -10808,6 +10812,21 @@ function doAssign(id,date,endDate){
   renderMain();
   renderNDTasks();
 }
+/* แตะกล่องวันที่บนแถบช่วงเวลา (rangeBar) เพื่อเปลี่ยนวันเริ่ม / วันสิ้นสุด (30 ธ.ค. "กดคลิกที่วันสิ้นสุดเพื่อเปลี่ยนได้") → doAssign (setTaskDate) */
+function rdDlg(id,w){var t=findAnyTask(id);if(!t)return;var st=t.actionDate||TODAY_STR,en=t.endDate||'',cur=w==='end'?(en||st):st;
+  var q=w==='end'?[['พรุ่งนี้',addDays(TODAY_STR,1)],['+3 วัน',addDays(TODAY_STR,3)],['+7 วัน',addDays(TODAY_STR,7)],['สิ้นเดือน',d2s(new Date(TODAY.getFullYear(),TODAY.getMonth()+1,0))]]:[['วันนี้',TODAY_STR],['พรุ่งนี้',addDays(TODAY_STR,1)],['จันทร์หน้า',addDays(TODAY_STR,((8-TODAY.getDay())%7)||7)]];
+  showModal('<div class="modal-title">'+(w==='end'?'เปลี่ยนวันสิ้นสุด':'เปลี่ยนวันเริ่ม')+' <button class="modal-x" onclick="closeModal()" aria-label="ปิด">×</button></div>'
+    +'<div class="rd-f"><div class="rd-n">'+escH(t.name)+'</div><div class="rd-now">ตอนนี้: '+fmtThai(st)+(en?' – '+fmtThai(en):'')+'</div>'
+    +'<div class="rd-q">'+q.map(function(x){return '<button type="button" data-d="'+x[1]+'" onclick="document.getElementById(\'rd-in\').value=this.dataset.d">'+x[0]+'</button>';}).join('')+'</div>'
+    +'<input id="rd-in" type="date" value="'+cur+'" aria-label="วันที่ใหม่">'
+    +'<div class="rd-b">'+(w==='end'&&en?'<button type="button" class="d" data-id="'+id+'" onclick="rdSave(this.dataset.id,\'clear\')">ไม่มีวันสิ้นสุด</button>':'')+'<button type="button" class="p" data-id="'+id+'" data-w="'+w+'" onclick="rdSave(this.dataset.id,this.dataset.w)">บันทึก</button></div></div>');}
+function rdSave(id,w){var t=findAnyTask(id);if(!t)return;var st=t.actionDate||TODAY_STR,en=t.endDate||'',v=(document.getElementById('rd-in')||{}).value||'';
+  if(w==='clear'){doAssign(id,st,'');}
+  else{if(!/^\d{4}-\d{2}-\d{2}$/.test(v)){showToast('⚠️ เลือกวันที่ก่อน');return;}
+    if(w==='end'){if(v<st){showToast('⚠️ วันสิ้นสุดต้องไม่ก่อนวันเริ่ม ('+fmtThai(st)+')');return;}doAssign(id,st,v===st?'':v);}
+    else doAssign(id,v,en&&en>=v?en:'');}
+  var u=findAnyTask(id);if(u&&getStatus(u)!=='overdue'){var o=overdueTasks.filter(function(x){return x.id===id;})[0];if(o){overdueTasks=overdueTasks.filter(function(x){return x.id!==id;});if(!todayTasks.some(function(x){return x.id===id;})&&getStatus(o)!=='upcoming')todayTasks.push(o);renderMain();}}}
+document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('.rdate-b[data-rdid]');if(!b)return;ev.preventDefault();ev.stopPropagation();rdDlg(b.dataset.rdid,b.dataset.rdw);},true);
 function doAssignDate(){var id=document.getElementById('as-id').value,d=document.getElementById('as-d').value;if(d)doAssign(id,d);}
 function renderHistory(){
   // ใช้ session cache — ยิง API ใหม่เฉพาะเมื่อ _historyCache=null (หลัง task เสร็จ/ลบ)

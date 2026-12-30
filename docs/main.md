@@ -101,3 +101,10 @@ Dech: "แก้ไขให้ใช้งานได้ปกติ UX UI ด
 - เพิ่มงานย่อยในช่อง: ช่องพิมพ์ `.fc-sin` (Enter) → `fcSubAdd` = `apiS addSubtask` ลง Notion (เห็นในทุกหน้า) + ใส่ใน `t._subtasks` ทันทีด้วย id `tmp_…`
   - ถ้าช่องเป็นบางข้อจะใส่ tmp id ในช่องด้วย · `plan.tmp[tmpId]={n,tid}` · 1.5 วิ แล้ว `fetchSubtasks` · `fcResolveTmp` จับคู่ชื่อแทน tmp ด้วย id จริง
 - `fcRefresh` ไม่ re-render ระหว่างที่มีช่องพิมพ์ใน #main-od โฟกัสอยู่
+
+## แตะวันที่บนแถบช่วงเวลาเพื่อเปลี่ยน (30 ธ.ค. 2026)
+- กล่องวันเริ่ม/วันสิ้นสุดใน `rangeBar` เป็นปุ่ม `.rdate-b[data-rdid][data-rdw=start|end]` (ทุกการ์ด tcCard ทุกหน้า) → `rdDlg` (ปุ่มลัด + date input) → `rdSave` → `doAssign` (setTaskDate)
+- วันสิ้นสุดต้องไม่ก่อนวันเริ่ม · "ไม่มีวันสิ้นสุด" = ล้าง endDate · วันเริ่มใหม่หลังวันสิ้นสุด = ล้าง endDate
+- ถ้างานไม่เลยกำหนดแล้ว ย้ายจาก overdueTasks ไป todayTasks ทันที (ไม่ต้องรีโหลด)
+- smoke: `change start/end date from range bar`
+- ช่องเพิ่มงานย่อยในช่องโฟกัสมีปุ่ม "+ เพิ่ม" `.fc-sinb` (เป็นสีม่วงเมื่อพิมพ์แล้ว) นอกจาก Enter
