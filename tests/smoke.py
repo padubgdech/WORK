@@ -212,6 +212,16 @@ with sync_playwright() as p:
                   return moved&&del?'ok':JSON.stringify({moved,del});}
                   finally{apiS=oa;overdueTasks=bo;todayTasks=bt;_tlDay='today';localStorage.removeItem('khum_fplan_v1');localStorage.removeItem('khum_mview');_mView='topic';closeModal();renderMain();}})()""")
                 if r!='ok':bad('%d: focus timeline ribbon: %s'%(W,r))
+                r=pg.evaluate("""(async()=>{var w=ms=>new Promise(r=>setTimeout(r,ms));var bk=localStorage.getItem(WP_KEY),bo=localStorage.getItem(WO_KEY);
+                  try{goTab('training',document.querySelector('.tab[data-tab=training]'));await w(400);var b=document.querySelector('#page-training .wb-sw');if(!b)return 'no switch button';b.click();await w(150);
+                  if(!document.querySelector('#overlay.open .wr-swl'))return 'no dialog';var part=document.querySelector('#overlay.open .wr-swp[data-c=chest]');
+                  if(part){part.click();}else{var o0=woLoad(),pc=o0.progs.filter(function(x){return x.name==='อก';})[0];if(!pc)return 'no chest option';wrSwSet(pc.id);}await w(250);
+                  var o=woLoad(),pg=o.progs.filter(function(x){return x.name==='อก';})[0],P=wpLoad(),it=(P.d[TODAY_STR]||[]).filter(function(x){return x.k==='prog';});
+                  var ok=pg&&it.length===1&&it[0].pid===pg.id&&document.querySelector('#page-training .wb-today b').textContent==='อก'&&pg.items.length>0;
+                  wrSwSet('rest');await w(150);var rest=(wpLoad().d[TODAY_STR]||[]).some(function(x){return x.k==='rest';})&&!(wpLoad().d[TODAY_STR]||[]).some(function(x){return x.k==='prog';});
+                  return ok&&rest?'ok':JSON.stringify({ok:!!ok,rest,it:it});}
+                  finally{if(bk)localStorage.setItem(WP_KEY,bk);else localStorage.removeItem(WP_KEY);if(bo)localStorage.setItem(WO_KEY,bo);closeModal();goTab('main',document.querySelector('.tab[data-tab=main]'));}})()""")
+                if r!='ok':bad('%d: workout switch today program: %s'%(W,r))
                 r=pg.evaluate("""(async()=>{localStorage.removeItem('ps_v1');goTab('personal',document.querySelector('.tab[data-tab=personal]'));
                   psMerge({birth:'2000-01-15',chapters:[{t:'บท A',a:'18–20',dt:'2018–2020',bl:['เดิม']}]});await new Promise(r=>setTimeout(r,200));
                   if(innerWidth<761){psView('st');if(!document.querySelector('.ps-stb').offsetHeight||document.querySelector('.ps-main').offsetHeight||document.querySelector('.ps-awb').offsetHeight)return 'mobile st view';}
