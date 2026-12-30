@@ -172,15 +172,20 @@ with sync_playwright() as p:
                   todayTasks=[{id:'f3',name:'งาน F3',priority:'Low',actionDate:A(T,1),endDate:A(T,1),_subtasks:[]}];localStorage.removeItem('khum_fplan_v1');goTab('main',document.querySelector('.tab[data-tab=main]'));fcSetView('focus');await w(150);
                   var sl=function(){return [].slice.call(document.querySelectorAll('#main-od .fc-slot:not(.empty)')).map(function(x){return x.dataset.k;}).join(',');};if(sl()!=='f2,f1')return 'auto '+sl();
                   if(!document.querySelector('#main-od .fc-lib [data-k="f3"]')||!document.querySelector('#main-od .fc-lib .fc-ls[data-k="f1:c"]'))return 'library';
-                  document.querySelector('#main-od .fc-lib .fc-ls[data-k="f1:c"] .fc-plus').click();await w(150);if(sl()!=='f2,f1,f1:c')return 'add '+sl();
-                  document.querySelector('#main-od .fc-slot[data-k="f1"] .fc-ck2[data-bid="b"]').click();await w(300);var sub=calls.some(function(c){return c.action==='toggleSubtask'&&c.blockId==='b'&&c.done===true;});
-                  document.querySelector('#main-od .fc-slot[data-k="f2"] .fc-x').click();await w(150);if(sl()!=='f1,f1:c')return 'del '+sl();
-                  fcDropAt({preventDefault:function(){},dataTransfer:{getData:function(){return 'f3';}}},0);await w(150);if(sl()!=='f3,f1,f1:c')return 'drop '+sl();
-                  fcDropTmr({preventDefault:function(){},dataTransfer:{getData:function(){return 'f1:c';}}});await w(150);var mv=fcPlan().mv;var moved=sl()==='f3,f1'&&mv['f1:c']&&mv['f1:c'].b==='tmr';
+                  document.querySelector('#main-od .fc-slot[data-k="f1"] .fc-sx[data-bid="b"]').click();await w(150);if(sl()!=='f2,f1:c')return 'subdel '+sl();
+                  document.querySelector('#main-od .fc-lib .fc-ls[data-k="f1:b"] .fc-plus').click();await w(150);if(sl()!=='f2,f1:c+b')return 'merge '+sl();
+                  if(document.querySelector('#main-od .fc-slot[data-tid="f1"] .fc-pick').textContent.indexOf('เลือก 2')<0)return 'pick label';
+                  document.querySelector('#main-od .fc-slot[data-tid="f1"] .fc-ck2[data-bid="b"]').click();await w(300);var sub=calls.some(function(c){return c.action==='toggleSubtask'&&c.blockId==='b'&&c.done===true;});
+                  var si=document.querySelector('#main-od .fc-slot[data-tid="f1"] .fc-sin');si.value='ย่อยใหม่';fcSubAdd('f1',si);await w(150);
+                  var add=calls.some(function(c){return c.action==='addSubtask'&&c.id==='f1';})&&/^f2,f1:c\+b\+tmp_/.test(sl())&&document.querySelector('#main-od .fc-slot[data-tid="f1"]').textContent.indexOf('ย่อยใหม่')>=0;if(!add)return 'add '+sl();
+                  var ok1=fcFindT('f1');ok1._subtasks=ok1._subtasks.filter(function(x){return x.id.indexOf('tmp_')!==0;}).concat([{id:'n1',name:'ย่อยใหม่',done:false}]);fcFocusKeys();if(fcPlan().focus.items[1]!=='f1:c+b+n1')return 'tmp '+fcPlan().focus.items[1];
+                  document.querySelector('#main-od .fc-slot[data-k="f2"] .fc-x').click();await w(150);if(sl()!=='f1:c+b+n1')return 'del '+sl();
+                  fcDropAt({preventDefault:function(){},dataTransfer:{getData:function(){return 'f3';}}},0);await w(150);if(sl()!=='f3,f1:c+b+n1')return 'drop '+sl();
+                  fcDropTmr({preventDefault:function(){},dataTransfer:{getData:function(){return 'f3';}}});await w(150);var mv=fcPlan().mv;var moved=sl()==='f1:c+b+n1'&&mv['f3']&&mv['f3'].b==='tmr';
                   var inp=document.querySelector('#main-od .fc-pin');inp.value='เอกสารทดสอบ';fcPrepAdd(inp);await w(100);var prep=fcPlan().prep.length===1&&document.querySelector('#main-od .fc-prep').textContent.indexOf('เอกสารทดสอบ')>=0;
                   fcSetView('board');await w(150);var cols=document.querySelectorAll('#main-od .fc-col').length,kc=document.querySelectorAll('#main-od .fc-kc').length,over=document.documentElement.scrollWidth>innerWidth+1;
                   fcSetView('topic');await w(100);var back=!document.querySelector('#main-od .fc')&&!!document.querySelector('#main-od .fc-seg')&&localStorage.getItem('khum_mview')==='topic';
-                  return sub&&moved&&prep&&cols===4&&kc===3&&!over&&back?'ok':JSON.stringify({sub,moved,prep,cols,kc,over,back});}
+                  return sub&&moved&&prep&&cols===4&&kc===4&&!over&&back?'ok':JSON.stringify({sub,moved,prep,cols,kc,over,back});}
                   finally{apiS=oa;overdueTasks=bo;todayTasks=bt;localStorage.removeItem('khum_fplan_v1');localStorage.removeItem('khum_mview');_mView='topic';renderMain();}})()""")
                 if r!='ok':bad('%d: main focus/board view: %s'%(W,r))
                 r=pg.evaluate("""(async()=>{localStorage.removeItem('ps_v1');goTab('personal',document.querySelector('.tab[data-tab=personal]'));

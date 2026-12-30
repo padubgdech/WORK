@@ -139,7 +139,7 @@ div.note-card{cursor:text}div.note-card:hover{transform:none}
 .fc-ck2{width:18px;height:18px;border-radius:6px;border:1.6px solid #d6d2e0;background:#fff;cursor:pointer;flex:none;padding:0;display:flex;align-items:center;justify-content:center;color:#fff}.fc-sb.cur .fc-ck2{border-color:#6A2BF0;border-width:2px}.fc-ck2:hover{border-color:#2f9e6e}.fc-sb.dn .fc-ck2{background:#2f9e6e;border-color:#2f9e6e}
 .fc-now{font-size:9.5px;font-weight:800;color:#6A2BF0;background:#efe9ff;border-radius:999px;padding:1px 7px;white-space:nowrap;flex:none}
 .fc-sdh,.fc-sadd{border:0;background:none;font:600 11px inherit;font-family:inherit;cursor:pointer;padding:5px 0 3px;display:block}.fc-sdh{color:#2f9e6e}.fc-sadd{color:#8a879a}.fc-sadd:hover{color:#6A2BF0}
-.fc-sload{font-size:11.5px;color:#9a97a8;padding:6px 0}
+.fc-sload{font-size:11.5px;color:#9a97a8;padding:6px 0}.fc-sx{border:0;background:none;color:#c3bfd0;font-size:15px;line-height:1;cursor:pointer;padding:0 3px;flex:none;opacity:0;transition:opacity .15s}.fc-sb:hover .fc-sx,.fc-sx:focus{opacity:1}@media(hover:none){.fc-sx{opacity:1}}.fc-sx:hover{color:#d0453b}.fc-sb.rest{color:#8a879a;padding-left:26px}.fc-more{color:#6A2BF0!important}.fc-pick{font-size:10px;font-weight:700;color:#6A2BF0;background:#efe9ff;border-radius:999px;padding:2px 8px}.fc-sin{width:100%;box-sizing:border-box;border:1px dashed #e4e2ea;background:#fbfaff;border-radius:9px;padding:7px 10px;font:12.5px inherit;font-family:inherit;margin-top:8px}.fc-sin:focus{outline:none;border-color:#6A2BF0;background:#fff}
 .fc-slot.empty{border:2px dashed #dcd6ef;background:#fbfaff;color:#9a97a8;font-size:12.5px;display:flex;align-items:center;gap:10px;min-height:64px}.fc-slot.empty .n{background:#e6e1f5;color:#8a79c9}
 .fc-ov{outline:2px dashed #6A2BF0!important;outline-offset:2px;background:#f3eeff!important}body.fc-dragging .fc-slot.empty{border-color:#6A2BF0;color:#6A2BF0}
 .fc-two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.fc-two .fc-box{margin-bottom:0}.fc-tag.up{background:#eef3fd;color:#2f6fe0}
@@ -3506,7 +3506,7 @@ function fcPull(){if(Date.now()-_fcPulled<20000||typeof nxGetKeys!=='function')r
   try{nxGetKeys(['ui__fplan'],function(st,got){if(st!=='ok'||!got||!got.ui__fplan||!got.ui__fplan.html)return;var r=null;try{r=JSON.parse(got.ui__fplan.html);}catch(e){}
     var l=fcPlan();if(r&&(r.ts||0)>(l.ts||0)){try{localStorage.setItem(FC_PKEY,JSON.stringify(r));}catch(e){}if(_mView!=='topic')fcRefresh();}});}catch(e){}}
 function fcSoon(){if(_mView==='topic')return;clearTimeout(fcSoon._t);fcSoon._t=setTimeout(fcRefresh,120);}
-function fcRefresh(){if(_mView==='topic')return;var el=document.getElementById('main-od');if(!el||el.querySelector('.fc-prep input:focus'))return;renderMain();}
+function fcRefresh(){if(_mView==='topic')return;var el=document.getElementById('main-od');if(!el||el.querySelector('input:focus'))return;renderMain();}
 function fcSegHtml(){return '<div class="fc-seg" role="group" aria-label="มุมมองงานวันนี้">'+[['topic','ตามหัวข้อ'],['focus','โฟกัส'],['board','บอร์ด']].map(function(v){return '<button type="button" class="'+(_mView===v[0]?'on':'')+'" aria-pressed="'+(_mView===v[0])+'" onclick="fcSetView(\''+v[0]+'\')">'+v[1]+'</button>';}).join('')+'</div>';}
 var FC_COLS=['#8a2a2e','#6A2BF0','#2f9e6e','#3d7be0','#e0902a','#0e8f8f','#c0507a','#7c8aa5'];
 function fcCol(id){var h=0;String(id).split('').forEach(function(c){h=(h*31+c.charCodeAt(0))>>>0;});return FC_COLS[h%FC_COLS.length];}
@@ -3553,24 +3553,49 @@ function fcPrepTg(id){var P=fcPlan();P.prep.forEach(function(p){if(p.id===id){p.
 function fcPrepDel(id){var P=fcPlan();P.prep=P.prep.filter(function(p){return p.id!==id;});fcPlanSave(P);renderMain();}
 function fcRow(it,acts){return '<div class="fc-li'+(it.lock?' lk':'')+'">'+(it.lock?'<span class="fc-lock" title="รองานก่อนหน้า">'+mnI('clock',12)+'</span>':fcCk(it))+'<span class="t" role="button" tabindex="0" data-id="'+it.t.id+'" onclick="fcOpen(this.dataset.id)">'+escH(it.title)+(it.lock?'<small>รอ: '+escH(it.lock)+'</small>':'')+'</span>'+(it.sub?fcPar(it):'')+fcTags(it)+(acts||'')+'</div>';}
 function fcMvBtn(it){return '<button type="button" class="fc-mv" data-k="'+escH(it.key)+'" onclick="fcMoveDlg(this.dataset.k)" aria-label="ย้ายวัน">⇄</button>';}
-/* โฟกัส v2 (30 ธ.ค. — canvas "หน้า Focus v2" แบบ B + C): คลังงานซ้าย (งานใหญ่ → งานย่อยที่ยังไม่เสร็จ, ค้นหา, ลากทั้งงานหรือรายข้อ, ปุ่ม +)
-   + ช่องโฟกัสขวา (การ์ดใหญ่ กางงานย่อยครบ + แถบความคืบหน้า, ช่องว่างเส้นประรอวาง, สูงสุด 6) · มือถือ: ช่องโฟกัสก่อน แล้วคลังงานด้านล่าง (แตะ +)
-   รายการโฟกัสของวัน = plan.focus {d, items:[key]} key = taskId (ทั้งงาน) หรือ taskId:blockId (งานย่อยข้อเดียว)
+/* โฟกัส v2 (30 ธ.ค. — canvas "หน้า Focus v2" แบบ B + C) + เลือกบางงานย่อย (30 ธ.ค. 21:00 Dech: "focus แค่บางหัวข้อย่อยได้ ไม่ต้องเอาใหม่หมด เพิ่มหัวข้อย่อยได้ ลิงก์ทุกหน้า")
+   คลังงานซ้าย (งานใหญ่ → งานย่อยที่ยังไม่เสร็จ, ค้นหา, ลากทั้งงานหรือรายข้อ, ปุ่ม +) + ช่องโฟกัสขวา (สูงสุด 6)
+   key ของช่อง = taskId (ทั้งงาน) หรือ taskId:b1+b2 (เลือกบางข้อ) · งานเดียวกันมีได้ช่องเดียว — เพิ่มงานย่อยของงานที่อยู่ในโฟกัสแล้ว = รวมเข้าช่องเดิม
+   เพิ่มงานย่อยในช่อง = addSubtask ลง Notion (เห็นทุกหน้า) · ระหว่างรอ id จริงใช้ tmp_ แล้วจับคู่ด้วยชื่อ (plan.tmp)
    วันใหม่: ยกที่ยังไม่เสร็จจากเมื่อวานมา แล้วเติมอัตโนมัติจากคะแนนจนครบ 3 */
 var FC_MAXS=6,_fcQ='',_fcFold=(function(){try{return JSON.parse(localStorage.getItem('khum_fc_fold')||'{}')||{};}catch(e){return {};}})();
 function fcLibTasks(){var seen={},out=[];fcTasks().concat((allActiveTasks||[]).filter(function(t){return t&&!t.done;})).forEach(function(t){if(!t||t.done||seen[t.id])return;seen[t.id]=1;out.push(t);});return out;}
 function fcFindT(id){var f=null;fcLibTasks().forEach(function(t){if(!f&&t.id===id)f=t;});return f;}
-function fcKeyAlive(k){var p=String(k).split(':'),t=fcFindT(p[0]);if(!t)return false;if(!p[1])return true;if(!Array.isArray(t._subtasks))return true;var s=t._subtasks.filter(function(x){return x.id===p[1];})[0];return !!s;}
+function fcKP(k){var i=String(k).indexOf(':');return i<0?{tid:String(k),ids:null}:{tid:String(k).slice(0,i),ids:String(k).slice(i+1).split('+').filter(Boolean)};}
+function fcKS(tid,ids){return ids?tid+':'+ids.join('+'):tid;}
+function fcSubsOf(t){return Array.isArray(t&&t._subtasks)?t._subtasks:null;}
+function fcKeyAlive(k){var p=fcKP(k),t=fcFindT(p.tid);if(!t)return false;if(!p.ids)return true;var S=fcSubsOf(t);if(!S)return true;return p.ids.some(function(id){return id.indexOf('tmp_')===0||S.some(function(s){return s.id===id;});});}
+// tmp_ id → id จริง เมื่อโหลดงานย่อยใหม่แล้ว (จับคู่ด้วยชื่อ)
+function fcResolveTmp(P){var ch=false;P.tmp=P.tmp||{};(P.focus&&P.focus.items||[]).forEach(function(k,i){var p=fcKP(k);if(!p.ids)return;var t=fcFindT(p.tid),S=fcSubsOf(t);if(!S)return;
+  var ids=p.ids.map(function(id){if(id.indexOf('tmp_')!==0)return id;if(S.some(function(s){return s.id===id;}))return id;var nm=(P.tmp[id]||{}).n;var m=S.filter(function(s){return s.name===nm&&p.ids.indexOf(s.id)<0;}).pop();ch=true;delete P.tmp[id];return m?m.id:null;}).filter(Boolean);
+  if(ids.join('+')!==p.ids.join('+')){P.focus.items[i]=ids.length?fcKS(p.tid,ids):null;ch=true;}});
+  if(ch&&P.focus)P.focus.items=P.focus.items.filter(Boolean);return ch;}
 function fcFocusKeys(){var P=fcPlan();
   if(!P.focus||P.focus.d!==TODAY_STR){if(!fcTasks().length)return [];
-    var keep=((P.focus&&P.focus.items)||[]).filter(function(k){if(!fcKeyAlive(k))return false;var p=k.split(':'),t=fcFindT(p[0]);if(p[1]&&Array.isArray(t._subtasks)){var s=t._subtasks.filter(function(x){return x.id===p[1];})[0];return s&&!s.done;}return true;});
-    var auto=[];fcBuild(fcTasks()).B.today.forEach(function(it){if(keep.length+auto.length>=3)return;var tk=it.t.id;if(auto.indexOf(tk)>=0||keep.some(function(k){return k.split(':')[0]===tk;}))return;auto.push(tk);});
+    var keep=[];((P.focus&&P.focus.items)||[]).forEach(function(k){if(!fcKeyAlive(k))return;var p=fcKP(k),S=fcSubsOf(fcFindT(p.tid));
+      if(p.ids&&S){var ids=p.ids.filter(function(id){var s=S.filter(function(x){return x.id===id;})[0];return s&&!s.done;});if(ids.length)keep.push(fcKS(p.tid,ids));}else keep.push(k);});
+    var auto=[];fcBuild(fcTasks()).B.today.forEach(function(it){if(keep.length+auto.length>=3)return;var tk=it.t.id;if(auto.indexOf(tk)>=0||keep.some(function(k){return fcKP(k).tid===tk;}))return;auto.push(tk);});
     P.focus={d:TODAY_STR,items:keep.concat(auto)};fcPlanSave(P);}
+  else if(fcResolveTmp(P))fcPlanSave(P);
   return P.focus.items.filter(fcKeyAlive);}
 function fcFocusSet(items){var P=fcPlan();P.focus={d:TODAY_STR,items:items.slice(0,FC_MAXS)};fcPlanSave(P);renderMain();}
-function fcFocusAdd(k,at){var L=fcFocusKeys().filter(function(x){return x!==k;});if(L.length>=FC_MAXS&&at==null){showToast('โฟกัสเต็มแล้ว ('+FC_MAXS+' ช่อง) — เอาออกก่อน 1 ช่อง');return;}
+function fcSlotOf(L,tid){for(var i=0;i<L.length;i++)if(fcKP(L[i]).tid===tid)return i;return -1;}
+function fcFocusAdd(k,at){var L=fcFocusKeys(),p=fcKP(k),j=fcSlotOf(L,p.tid);
+  if(j>=0&&L[j]!==k){var q=fcKP(L[j]),nk=(!p.ids||!q.ids)?p.tid:fcKS(p.tid,q.ids.concat(p.ids.filter(function(x){return q.ids.indexOf(x)<0;})));L[j]=nk;
+    if(at!=null&&at!==j){L.splice(j,1);if(at>j)at--;L.splice(Math.min(at,L.length),0,nk);}fcFocusSet(L);showToast(p.ids&&q.ids?'เพิ่มงานย่อยเข้าช่องเดิมแล้ว':'อยู่ในโฟกัสทั้งงานแล้ว');return;}
+  L=L.filter(function(x){return x!==k;});if(L.length>=FC_MAXS&&j<0){showToast('โฟกัสเต็มแล้ว ('+FC_MAXS+' ช่อง) — เอาออกก่อน 1 ช่อง');return;}
   if(at==null||at>L.length)at=L.length;L.splice(at,0,k);var P=fcPlan();if(P.mv[k])delete P.mv[k];fcPlanSave(P);fcFocusSet(L);}
 function fcFocusDel(k){fcFocusSet(fcFocusKeys().filter(function(x){return x!==k;}));}
+// เอางานย่อยข้อเดียวออกจากช่อง (ช่องทั้งงาน → เปลี่ยนเป็นเลือกบางข้อ = ข้อที่ยังไม่เสร็จที่เหลือ)
+function fcFocusSubDel(tid,bid){var L=fcFocusKeys(),j=fcSlotOf(L,tid);if(j<0)return;var p=fcKP(L[j]),S=fcSubsOf(fcFindT(tid))||[];
+  var ids=(p.ids||S.filter(function(s){return!s.done;}).map(function(s){return s.id;})).filter(function(x){return x!==bid;});
+  if(ids.length)L[j]=fcKS(tid,ids);else L.splice(j,1);fcFocusSet(L);}
+function fcSubAdd(tid,inp){var nm=(inp.value||'').replace(/\s+/g,' ').trim();if(!nm)return;var t=fcFindT(tid);if(!t)return;
+  var tmp='tmp_'+Date.now().toString(36);if(!Array.isArray(t._subtasks))t._subtasks=[];t._subtasks.push({id:tmp,name:nm,done:false});
+  var P=fcPlan();P.tmp=P.tmp||{};P.tmp[tmp]={n:nm,tid:tid};var L=(P.focus&&P.focus.d===TODAY_STR)?P.focus.items:[];var j=fcSlotOf(L,tid);if(j>=0){var p=fcKP(L[j]);if(p.ids)L[j]=fcKS(tid,p.ids.concat([tmp]));}fcPlanSave(P);
+  apiS({action:'addSubtask',id:tid,name:encodeURIComponent(nm)});inp.value='';showToast('✅ เพิ่มงานย่อยแล้ว (บันทึกลง Notion)');
+  try{rerenderTaskCard(tid);}catch(e){}renderMain();setTimeout(function(){var i=document.querySelector('#main-od .fc-slot[data-tid="'+tid+'"] .fc-sin');if(i)i.focus();},40);
+  clearTimeout(fcSubAdd['_'+tid]);fcSubAdd['_'+tid]=setTimeout(function(){var t2=getTask(tid);if(t2)t2._subtasks=undefined;fetchSubtasks(tid);},1500);}
 function fcDragStart(ev,k){try{ev.dataTransfer.setData('text/plain',k);ev.dataTransfer.effectAllowed='move';}catch(e){}document.body.classList.add('fc-dragging');}
 function fcDragEnd(){document.body.classList.remove('fc-dragging');document.querySelectorAll('.fc-ov').forEach(function(x){x.classList.remove('fc-ov');});}
 function fcDropAt(ev,i){ev.preventDefault();fcDragEnd();var k=ev.dataTransfer.getData('text/plain');if(!k)return;
@@ -3580,34 +3605,40 @@ function fcOver(ev,el){ev.preventDefault();el.classList.add('fc-ov');}
 function fcTaskTags(t){var st=getStatus(t),tm=addDays(TODAY_STR,1),g='';if(st==='overdue')g+='<span class="fc-tag late">เลย '+Math.max(1,diffD(t.endDate||t.actionDate||TODAY_STR,TODAY_STR))+' วัน</span>';
   else if(t.endDate===TODAY_STR)g+='<span class="fc-tag soon">ครบวันนี้</span>';else if(t.endDate===tm)g+='<span class="fc-tag soon">ครบพรุ่งนี้</span>';else if(st==='upcoming'&&t.actionDate)g+='<span class="fc-tag up">เริ่ม '+fmtShort(t.actionDate)+'</span>';
   if(t.priority==='High')g+='<span class="fc-tag hi">HIGH</span>';return g;}
-function fcSubRows(t,onlyId){var subs=Array.isArray(t._subtasks)?t._subtasks:null;if(!subs)return '<div class="fc-sload">กำลังโหลดงานย่อย…</div>';
-  var open=subs.filter(function(s){return!s.done;}),done=subs.length-open.length,cur=open[0]?open[0].id:'',h='',showDone=!!_fcFold['d:'+t.id];
-  var list=onlyId?subs.filter(function(s){return s.id===onlyId;}):subs.filter(function(s){return!s.done||showDone;});
-  if(!onlyId&&done)h+='<button type="button" class="fc-sdh" data-id="'+t.id+'" onclick="fcFoldTg(\'d:\'+this.dataset.id)">✓ เสร็จแล้ว '+done+' ข้อ · '+(showDone?'ซ่อน':'ดู')+'</button>';
-  list.forEach(function(s){var st=s.done?'dn':s.id===cur?'cur':'lk';
-    h+='<div class="fc-sb '+st+'"><button type="button" class="fc-ck2" aria-pressed="'+!!s.done+'" aria-label="'+(s.done?'ยกเลิกเสร็จ':'งานย่อยเสร็จ')+'" data-tid="'+t.id+'" data-bid="'+s.id+'" data-done="'+!!s.done+'" onclick="fcSubTg(this.dataset.tid,this.dataset.bid,this.dataset.done)">'+(s.done?mnI('check',10):'')+'</button><span class="t">'+escH(s.name)+'</span>'+(st==='cur'&&!onlyId?'<span class="fc-now">ทำตอนนี้</span>':'')+'</div>';});
-  if(!onlyId&&!subs.length)h+='<div class="fc-sload">ไม่มีงานย่อย · ติ๊กช่องด้านบนเมื่อเสร็จทั้งงาน</div>';
-  if(!onlyId)h+='<button type="button" class="fc-sadd" data-id="'+t.id+'" onclick="addSubtask(this.dataset.id)">+ เพิ่มงานย่อย</button>';
-  return h;}
 function fcSubTg(tid,bid,done){toggleSubtask(tid,bid,done);if(done!=='true')showToast('✅ เสร็จแล้ว');fcSoon();}
 function fcFoldTg(k){if(_fcFold[k])delete _fcFold[k];else _fcFold[k]=1;try{localStorage.setItem('khum_fc_fold',JSON.stringify(_fcFold));}catch(e){}renderMain();}
-function fcSlot(k,i){var p=k.split(':'),t=fcFindT(p[0]);if(!t)return '';var col=fcCol(t.id),subs=Array.isArray(t._subtasks)?t._subtasks:[],nd=subs.filter(function(s){return s.done;}).length,pc=subs.length?Math.round(nd/subs.length*100):0;
-  var sub=p[1]?subs.filter(function(s){return s.id===p[1];})[0]:null;
-  var h='<div class="fc-slot'+(i===0?' f1':'')+'" style="--c:'+col+'" draggable="true" data-k="'+escH(k)+'" ondragstart="fcDragStart(event,this.dataset.k)" ondragend="fcDragEnd()" ondragover="fcOver(event,this)" ondragleave="this.classList.remove(\'fc-ov\')" ondrop="fcDropAt(event,'+i+')">'
-   +'<div class="hd"><span class="fc-grip" aria-hidden="true">⋮⋮</span><span class="n">'+(i+1)+'</span><b role="button" tabindex="0" data-id="'+t.id+'" onclick="fcOpen(this.dataset.id)">'+escH(p[1]?(sub?sub.name:'งานย่อย'):t.name)+'</b>'
-   +(p[1]?'':'<button type="button" class="fc-ck" aria-label="งานเสร็จทั้งงาน" data-doneid="'+t.id+'"></button>')+'<button type="button" class="fc-x" aria-label="เอาออกจากโฟกัส" data-k="'+escH(k)+'" onclick="fcFocusDel(this.dataset.k)">×</button></div>'
-   +'<div class="fc-meta">'+(p[1]?'<span class="fc-pc" style="--c:'+col+'"><i></i>'+escH(t.name)+'</span>':'')+fcTaskTags(t)+'</div>';
-  if(!p[1]&&subs.length)h+='<div class="fc-rg"><span class="fc-bar"><i style="width:'+Math.max(pc,3)+'%"></i></span><small>'+(subs.length?nd+'/'+subs.length:Array.isArray(t._subtasks)?'ไม่มีงานย่อย':'')+'</small></div>';
-  return h+'<div class="fc-sbs">'+fcSubRows(t,p[1]||'')+'</div></div>';}
+function fcSlot(k,i){var p=fcKP(k),t=fcFindT(p.tid);if(!t)return '';var col=fcCol(t.id),S=fcSubsOf(t),subs=S||[];
+  var sel=p.ids?subs.filter(function(s){return p.ids.indexOf(s.id)>=0;}):subs,nd=sel.filter(function(s){return s.done;}).length,pc=sel.length?Math.round(nd/sel.length*100):0;
+  var open=subs.filter(function(s){return!s.done;}),cur=open[0]?open[0].id:'',showDone=!!_fcFold['d:'+t.id];
+  var h='<div class="fc-slot'+(i===0?' f1':'')+'" style="--c:'+col+'" draggable="true" data-k="'+escH(k)+'" data-tid="'+t.id+'" ondragstart="if(event.target.closest(\'input\'))return;fcDragStart(event,this.dataset.k)" ondragend="fcDragEnd()" ondragover="fcOver(event,this)" ondragleave="this.classList.remove(\'fc-ov\')" ondrop="fcDropAt(event,'+i+')">'
+   +'<div class="hd"><span class="fc-grip" aria-hidden="true">⋮⋮</span><span class="n">'+(i+1)+'</span><b role="button" tabindex="0" data-id="'+t.id+'" onclick="fcOpen(this.dataset.id)">'+escH(t.name)+'</b>'
+   +'<button type="button" class="fc-ck" aria-label="งานเสร็จทั้งงาน" title="เสร็จทั้งงาน" data-doneid="'+t.id+'"></button><button type="button" class="fc-x" aria-label="เอาออกจากโฟกัส" data-k="'+escH(k)+'" onclick="fcFocusDel(this.dataset.k)">×</button></div>'
+   +'<div class="fc-meta">'+(p.ids?'<span class="fc-pick">เลือก '+sel.length+(S?' จาก '+subs.length:'')+' ข้อ</span>':'')+fcTaskTags(t)+'</div>';
+  if(sel.length)h+='<div class="fc-rg"><span class="fc-bar"><i style="width:'+Math.max(pc,3)+'%"></i></span><small>'+nd+'/'+sel.length+(p.ids?' วันนี้':'')+'</small></div>';
+  h+='<div class="fc-sbs">';
+  if(!S)h+='<div class="fc-sload">กำลังโหลดงานย่อย…</div>';
+  else{var dn=sel.filter(function(s){return s.done;}).length,rows=p.ids?sel:sel.filter(function(s){return!s.done||showDone;});
+    if(!p.ids&&dn)h+='<button type="button" class="fc-sdh" data-id="'+t.id+'" onclick="fcFoldTg(\'d:\'+this.dataset.id)">✓ เสร็จแล้ว '+dn+' ข้อ · '+(showDone?'ซ่อน':'ดู')+'</button>';
+    rows.forEach(function(s){var st=s.done?'dn':s.id===cur?'cur':'lk';
+      h+='<div class="fc-sb '+st+'"><button type="button" class="fc-ck2" aria-pressed="'+!!s.done+'" aria-label="'+(s.done?'ยกเลิกเสร็จ':'งานย่อยเสร็จ')+'" data-tid="'+t.id+'" data-bid="'+s.id+'" data-done="'+!!s.done+'"'+(s.id.indexOf('tmp_')===0?' disabled':'')+' onclick="fcSubTg(this.dataset.tid,this.dataset.bid,this.dataset.done)">'+(s.done?mnI('check',10):'')+'</button><span class="t">'+escH(s.name)+'</span>'
+        +(st==='cur'?'<span class="fc-now">ทำตอนนี้</span>':'')+(s.id.indexOf('tmp_')===0?'<span class="fc-inf">กำลังบันทึก</span>':'')
+        +(s.done?'':'<button type="button" class="fc-sx" title="เอาข้อนี้ออกจากโฟกัส (งานย่อยยังอยู่ในงาน)" aria-label="เอาข้อนี้ออกจากโฟกัส" data-tid="'+t.id+'" data-bid="'+s.id+'" onclick="fcFocusSubDel(this.dataset.tid,this.dataset.bid)">−</button>')+'</div>';});
+    if(!subs.length)h+='<div class="fc-sload">ไม่มีงานย่อย · ติ๊กช่องด้านบนเมื่อเสร็จทั้งงาน</div>';
+    var rest=open.filter(function(s){return sel.indexOf(s)<0;});
+    if(rest.length){var ro=!!_fcFold['r:'+t.id];h+='<button type="button" class="fc-sdh fc-more" data-id="'+t.id+'" onclick="fcFoldTg(\'r:\'+this.dataset.id)">'+(ro?'▾':'▸')+' งานย่อยอื่นของงานนี้ '+rest.length+' ข้อ</button>';
+      if(ro)rest.forEach(function(s){h+='<div class="fc-sb rest"><span class="t">'+escH(s.name)+'</span><button type="button" class="fc-plus" aria-label="เพิ่มข้อนี้เข้าโฟกัส" data-k="'+escH(t.id+':'+s.id)+'" onclick="fcFocusAdd(this.dataset.k)">+</button></div>';});}}
+  h+='<input class="fc-sin" maxlength="200" placeholder="+ เพิ่มงานย่อย แล้วกด Enter" aria-label="เพิ่มงานย่อยให้ '+escH(t.name)+'" data-tid="'+t.id+'" onkeydown="if(event.key===\'Enter\'&&!event.isComposing){event.preventDefault();fcSubAdd(this.dataset.tid,this)}">';
+  return h+'</div></div>';}
 function fcLibHtml(){var F=fcFocusKeys(),q=_fcQ.trim().toLowerCase(),T=fcLibTasks(),tm=addDays(TODAY_STR,1),now=[],later=[];
-  T.forEach(function(t){var sb=Array.isArray(t._subtasks)?t._subtasks:[];if(q&&(t.name||'').toLowerCase().indexOf(q)<0&&!sb.some(function(s){return(s.name||'').toLowerCase().indexOf(q)>=0;}))return;var st=getStatus(t);(st==='upcoming'&&t.actionDate>tm?later:now).push(t);});
-  var row=function(t){var inF=F.indexOf(t.id)>=0,subs=Array.isArray(t._subtasks)?t._subtasks:null,open=subs?subs.filter(function(s){return!s.done;}):[],fold=!!_fcFold['l:'+t.id];
+  var FP={};F.forEach(function(k){var p=fcKP(k);FP[p.tid]=p.ids||'all';});
+  T.forEach(function(t){var sb=fcSubsOf(t)||[];if(q&&(t.name||'').toLowerCase().indexOf(q)<0&&!sb.some(function(s){return(s.name||'').toLowerCase().indexOf(q)>=0;}))return;var st=getStatus(t);(st==='upcoming'&&t.actionDate>tm?later:now).push(t);});
+  var row=function(t){var fp=FP[t.id],inF=fp==='all',subs=fcSubsOf(t),open=subs?subs.filter(function(s){return!s.done;}):[],fold=!!_fcFold['l:'+t.id];
     var h='<div class="fc-lt2'+(inF?' in':'')+'"><div class="tp" draggable="true" data-k="'+t.id+'" ondragstart="fcDragStart(event,this.dataset.k)" ondragend="fcDragEnd()">'
       +(subs&&open.length?'<button type="button" class="fc-car'+(fold?'':' op')+'" aria-label="'+(fold?'กางงานย่อย':'ยุบงานย่อย')+'" data-id="'+t.id+'" onclick="fcFoldTg(\'l:\'+this.dataset.id)">›</button>':'<span class="fc-car sp"></span>')
       +'<span class="dt" style="background:'+fcCol(t.id)+'"></span><b role="button" tabindex="0" data-id="'+t.id+'" onclick="fcOpen(this.dataset.id)">'+escH(t.name)+'</b>'+fcTaskTags(t)+(subs&&subs.length?'<small>'+(subs.length-open.length)+'/'+subs.length+'</small>':'')
-      +(inF?'<span class="fc-inf">ในโฟกัส</span>':'<button type="button" class="fc-plus" aria-label="เพิ่มทั้งงานเข้าโฟกัส" data-k="'+t.id+'" onclick="fcFocusAdd(this.dataset.k)">+</button>')+'</div>';
+      +(inF?'<span class="fc-inf">ในโฟกัส</span>':fp?'<span class="fc-inf">บางข้อ</span><button type="button" class="fc-plus" title="เอาทั้งงาน" aria-label="เพิ่มทั้งงานเข้าโฟกัส" data-k="'+t.id+'" onclick="fcFocusAdd(this.dataset.k)">+</button>':'<button type="button" class="fc-plus" aria-label="เพิ่มทั้งงานเข้าโฟกัส" data-k="'+t.id+'" onclick="fcFocusAdd(this.dataset.k)">+</button>')+'</div>';
     if(subs===null&&!fold)h+='<div class="fc-sload" style="margin-left:30px">กำลังโหลดงานย่อย…</div>';
-    if(open.length&&!fold){h+='<div class="fc-lsub">';open.forEach(function(s,j){var k=t.id+':'+s.id,inS=F.indexOf(k)>=0;
+    if(open.length&&!fold){h+='<div class="fc-lsub">';open.forEach(function(s,j){var k=t.id+':'+s.id,inS=inF||(fp&&fp!=='all'&&fp.indexOf(s.id)>=0);
       h+='<div class="fc-ls'+(j===0?' cur':'')+(inS?' in':'')+'" draggable="true" data-k="'+escH(k)+'" ondragstart="fcDragStart(event,this.dataset.k)" ondragend="fcDragEnd()"><span class="fc-grip" aria-hidden="true">⋮⋮</span><span class="t">'+escH(s.name)+'</span>'+(j===0?'<span class="fc-now">ทำตอนนี้</span>':'')
         +(inS?'<span class="fc-inf">ในโฟกัส</span>':'<button type="button" class="fc-plus" aria-label="เพิ่มงานย่อยนี้เข้าโฟกัส" data-k="'+escH(k)+'" onclick="fcFocusAdd(this.dataset.k)">+</button>')+'</div>';});h+='</div>';}
     return h+'</div>';};
