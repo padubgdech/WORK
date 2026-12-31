@@ -242,6 +242,10 @@ with sync_playwright() as p:
                   showModal('x');await w(50);closeModal();await w(200);var bar=document.querySelector('#page-training .wr-live');return !had&&bar&&bar.textContent.indexOf('พักอีก')>=0?'ok':JSON.stringify({had,bar:!!bar});}
                   finally{if(bk)localStorage.setItem(WR_SESS,bk);else localStorage.removeItem(WR_SESS);goTab('main',document.querySelector('.tab[data-tab=main]'));}})()""")
                 if r!='ok':bad('%d: live bar appears after closing session: %s'%(W,r))
+                r=pg.evaluate("""(()=>{var bk=localStorage.getItem(WR_SESS),b2=_wrS;localStorage.removeItem(WR_SESS);_wrS=null;var t=Date.now();var o={lifts:[{ex:'zz',date:TODAY_STR,t0:t-120000,t1:t-60000,sets:[{w:30,r:15}]}]};
+                  var a=wrTodaySpan(o,'zz',3);o.lifts[0].sets=[{w:30,r:15},{w:30,r:15},{w:30,r:15}];var b=wrTodaySpan(o,'zz',3);if(bk)localStorage.setItem(WR_SESS,bk);_wrS=b2;
+                  return a.indexOf('ทำแล้ว 1/3')>=0&&a.indexOf('เสร็จ')<0&&b.indexOf('เสร็จ')>=0?'ok':a+' | '+b;})()""")
+                if r!='ok':bad('%d: finish time only after last set: %s'%(W,r))
                 r=pg.evaluate("""(async()=>{localStorage.removeItem('ps_v1');goTab('personal',document.querySelector('.tab[data-tab=personal]'));
                   psMerge({birth:'2000-01-15',chapters:[{t:'บท A',a:'18–20',dt:'2018–2020',bl:['เดิม']}]});await new Promise(r=>setTimeout(r,200));
                   if(innerWidth<761){psView('st');if(!document.querySelector('.ps-stb').offsetHeight||document.querySelector('.ps-main').offsetHeight||document.querySelector('.ps-awb').offsetHeight)return 'mobile st view';}

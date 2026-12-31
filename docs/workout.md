@@ -282,3 +282,4 @@ Workout `wo*` and the separate GAS project "KHUMTONE Health" (`gas/health-sync.g
 - แถบ "กำลังเล่นอยู่" (`wrLiveHtml`): แสดง "เริ่ม HH:MM" ของเซสชัน (d.t0) + เวลาพักที่เหลือ `.wrl-r` (อัปเดตทุกวินาที, แถบสีลดลงตามเวลา, หมดแล้วเป็นสีเขียว "พักครบแล้ว · ไปเซ็ตถัดไป") · smoke `live bar shows rest left`
 - (31 ธ.ค. 07:24) `closeModal` ในแท็บ Workout (body.pg-training) เรียก `renderWorkout` (หน่วง 40ms) → แถบ "กำลังเล่นอยู่"/เวลาท่าขึ้นทันทีหลังปิดหน้าบันทึก ไม่ต้องเปิดแอปใหม่ · smoke `live bar appears after closing session`
 - ท่าที่มีเซ็ตเสร็จก่อนระบบจดเวลา (เซ็ตไม่มี st.t): `e.t0=-1` = ไม่รู้เวลาเริ่ม → แสดงแค่ "เสร็จ HH:MM" (ไม่แสดงเริ่ม=เสร็จ 1 นาทีแบบผิดๆ)
+- (31 ธ.ค. 07:28) `wrTodaySpan(o,id,plan)`: "เสร็จ HH:MM" แสดงเฉพาะเมื่อทำครบจำนวนเซ็ตตามแผน (it.sets) · ยังไม่ครบ = "เริ่ม 07:22 · ทำแล้ว 1/3 เซ็ต · ล่าสุด 07:23" (สีแดง) ทั้งจากเซสชันที่กำลังเล่นและ lift ที่บันทึกแล้ว · smoke `finish time only after last set`
