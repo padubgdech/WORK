@@ -246,6 +246,10 @@ with sync_playwright() as p:
                   var a=wrTodaySpan(o,'zz',3);o.lifts[0].sets=[{w:30,r:15},{w:30,r:15},{w:30,r:15}];var b=wrTodaySpan(o,'zz',3);if(bk)localStorage.setItem(WR_SESS,bk);_wrS=b2;
                   return a.indexOf('ทำแล้ว 1/3')>=0&&a.indexOf('เสร็จ')<0&&b.indexOf('เสร็จ')>=0?'ok':a+' | '+b;})()""")
                 if r!='ok':bad('%d: finish time only after last set: %s'%(W,r))
+                r=pg.evaluate("""(async()=>{var w=ms=>new Promise(r=>setTimeout(r,ms));try{goTab('training',document.querySelector('.tab[data-tab=training]'));await w(300);var B=document.querySelectorAll('#page-training .wr-b1');if(B.length!==6)return 'badges '+B.length;var ok=0;
+                  for(var i=0;i<6;i++){document.querySelectorAll('#page-training .wr-b1')[i].click();await w(80);var m=document.querySelector('#overlay.open .wbd');if(m&&m.textContent.length>10)ok++;closeModal();await w(80);}
+                  return ok===6?'ok':'opened '+ok;}finally{closeModal();goTab('main',document.querySelector('.tab[data-tab=main]'));}})()""")
+                if r!='ok':bad('%d: achievement detail dialogs: %s'%(W,r))
                 r=pg.evaluate("""(async()=>{localStorage.removeItem('ps_v1');goTab('personal',document.querySelector('.tab[data-tab=personal]'));
                   psMerge({birth:'2000-01-15',chapters:[{t:'บท A',a:'18–20',dt:'2018–2020',bl:['เดิม']}]});await new Promise(r=>setTimeout(r,200));
                   if(innerWidth<761){psView('st');if(!document.querySelector('.ps-stb').offsetHeight||document.querySelector('.ps-main').offsetHeight||document.querySelector('.ps-awb').offsetHeight)return 'mobile st view';}
