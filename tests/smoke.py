@@ -212,6 +212,15 @@ with sync_playwright() as p:
                   return moved&&del?'ok':JSON.stringify({moved,del});}
                   finally{apiS=oa;overdueTasks=bo;todayTasks=bt;_tlDay='today';localStorage.removeItem('khum_fplan_v1');localStorage.removeItem('khum_mview');_mView='topic';closeModal();renderMain();}})()""")
                 if r!='ok':bad('%d: focus timeline ribbon: %s'%(W,r))
+                r=pg.evaluate("""(async()=>{var w=ms=>new Promise(r=>setTimeout(r,ms));var T=TODAY_STR;try{localStorage.removeItem('khum_fplan_v1');goTab('main',document.querySelector('.tab[data-tab=main]'));fcSetView('focus');await w(150);
+                  if(TL_H0!==0||TL_H1!==24)return 'range '+TL_H0+'-'+TL_H1;var R=document.querySelectorAll('#main-od .tl-rt');if(R.length!==4)return 'routine '+R.length;
+                  if(!document.querySelector('#main-od .tl-rt.cy')||document.querySelectorAll('#main-od .tl-rt .tl-ic svg').length!==4)return 'carry/icon';
+                  tlRtDlg(T,'ex');await w(80);document.getElementById('rt-s').value='06:00';document.getElementById('rt-e').value='07:00';[...document.querySelectorAll('#overlay.open .rd-b button')].pop().click();await w(120);
+                  var a=tlRt(T).filter(x=>x.id==='ex')[0],b=tlRt(addDays(T,1)).filter(x=>x.id==='ex')[0];if(a.s!==360||a.d!==60||b.s!==330)return 'day only '+JSON.stringify([a,b]);
+                  var sl=tlRt(T).filter(x=>x.id==='sleep')[0];if(sl.s!==1260||sl.d!==480)return 'sleep';tlRtReset(T);if(tlRt(T).filter(x=>x.id==='ex')[0].s!==330)return 'reset';
+                  if(tlFree(T,60)<540)return 'free slot inside routine';return 'ok';}
+                  finally{localStorage.removeItem('khum_fplan_v1');localStorage.removeItem('khum_mview');_mView='topic';closeModal();renderMain();}})()""")
+                if r!='ok':bad('%d: timeline 24h + daily routine: %s'%(W,r))
                 r=pg.evaluate("""(async()=>{var w=ms=>new Promise(r=>setTimeout(r,ms));var bk=localStorage.getItem(WP_KEY),bo=localStorage.getItem(WO_KEY);
                   try{goTab('training',document.querySelector('.tab[data-tab=training]'));await w(400);var b=document.querySelector('#page-training .wb-sw');if(!b)return 'no switch button';b.click();await w(150);
                   if(!document.querySelector('#overlay.open .wr-swl'))return 'no dialog';var part=document.querySelector('#overlay.open .wr-swp[data-c=chest]');
