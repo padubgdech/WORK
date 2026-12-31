@@ -2122,6 +2122,8 @@ body.pg-training{background:#0e0607}body.pg-training #phdr{display:none}body.pg-
 .wb-sw{display:inline-flex;align-items:center;gap:4px;margin-top:6px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#e8c9cb;border-radius:999px;padding:4px 11px;font-size:12px;font-weight:600;font-family:inherit;cursor:pointer}.wb-sw:hover{background:rgba(255,255,255,.12);color:#fff}
 .wr-swl{display:flex;flex-direction:column;gap:6px}.wr-swi{display:flex;align-items:center;gap:10px;border:1px solid #ecebf0;background:#fff;border-radius:12px;padding:10px 12px;text-align:left;font-family:inherit;cursor:pointer}.wr-swi:hover{border-color:#e0475b}.wr-swi.on{border:1.5px solid #e0475b;background:#fff6f6}.wr-swi i{width:12px;height:30px;border-radius:5px;flex:none}.wr-swi span{flex:1;min-width:0}.wr-swi b{display:block;font-size:14px;color:#17151f}.wr-swi small{font-size:11.5px;color:#8a879a}.wr-swi em{font-style:normal;font-size:10.5px;font-weight:700;color:#e0475b}
 .wr-swps{display:flex;gap:6px;flex-wrap:wrap}.wr-swp{border:1px dashed #e0475b;background:#fff;color:#c43a4c;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer}.wr-swp small{font-weight:500;color:#8a879a}
+.wf-tm{margin-left:auto;font-style:normal;font-size:11.5px;font-weight:600;color:#8a879a;white-space:nowrap}
+.wb-tm{display:block;font-style:normal;font-size:11.5px;font-weight:600;color:#7fd39b;margin-top:2px}.wb-tm.live{color:#ff8a93}
 .wb-h b{font-size:17px;display:block}.wb-lab{font-size:11px;letter-spacing:.06em;color:#b99a9d;font-weight:700}.wb-meta{margin-left:auto;font-size:12.5px;color:#ff8a93;font-weight:600;text-align:right}.wb-ok{font-style:normal;color:#7ee0a3;display:inline-flex;align-items:center;gap:3px}
 .wb-list{display:flex;flex-direction:column}.wb-ex{display:flex;align-items:center;gap:12px;padding:9px 0;border:0;border-top:1px solid #2e1a1c;background:none;color:#f4e9ea;font:inherit;text-align:left;cursor:pointer;width:100%}.wb-ex:first-child{border-top:0}
 .wb-ex img,.wb-fig{width:46px;height:58px;border-radius:10px;object-fit:cover;flex:none;background:#22100f;display:flex;align-items:center;justify-content:center}
@@ -5590,11 +5592,17 @@ function wrLiveHtml(o){var d=wrSessLocal();if(!d||!Array.isArray(d.ex)||d.date!=
 var WR_FEEL=[['ง่าย','เหลือแรง 3+'],['พอดี','เหลือ 1–2'],['หนักมาก','หมดแรง']],_wrTick=null;
 function wrCurEx(){var S=_wrS;if(S.cur==null)S.cur=0;return S.ex[S.cur];}
 function wrCi(e){var k=e.sets.findIndex(function(st){return !st.dn;});return e.ci!=null?e.ci:(k<0?e.sets.length:k);}
-function wrAdj(f,d){var e=wrCurEx(),ci=wrCi(e),st=e.sets[ci];if(!st)return;var v=(+st[f]||0)+d;v=Math.max(0,Math.round(v*100)/100);st[f]=v;st.ed=1;wrSessKeep();wrSessRender();}
-function wrSetVal(f,v){var e=wrCurEx(),st=e.sets[wrCi(e)];if(!st)return;v=parseFloat(String(v).replace(',','.'));st[f]=isFinite(v)&&v>0?Math.round(v*100)/100:0;st.ed=1;wrSessKeep();wrSessRender();}
+function wrAdj(f,d){var e=wrCurEx(),ci=wrCi(e),st=e.sets[ci];if(!st)return;wrT0(e);var v=(+st[f]||0)+d;v=Math.max(0,Math.round(v*100)/100);st[f]=v;st.ed=1;wrSessKeep();wrSessRender();}
+function wrSetVal(f,v){var e=wrCurEx(),st=e.sets[wrCi(e)];if(!st)return;wrT0(e);v=parseFloat(String(v).replace(',','.'));st[f]=isFinite(v)&&v>0?Math.round(v*100)/100:0;st.ed=1;wrSessKeep();wrSessRender();}
 function wrStep(){var e=wrCurEx(),a=[1,2.5,5],k=a.indexOf(e.step||2.5);e.step=a[(k+1)%a.length];wrSessKeep();wrSessRender();}
 function wrFeel(n){var e=wrCurEx(),st=e.sets[wrCi(e)];if(st){st.f=n;wrSessKeep();wrSessRender();}}
-function wrSetDone(){var o=woLoad(),S=_wrS,e=wrCurEx(),ci=wrCi(e),st=e.sets[ci];if(!st)return;if(S.pid){S.ord=S.ord||[];if(S.ord.indexOf(e.id)<0)S.ord.push(e.id);}st.dn=1;st.ed=1;if(!st.f)st.f=2;e.ci=null;
+/* เวลาเริ่ม–จบของแต่ละท่า (31 ธ.ค. "แสดงเวลาเริ่มสิ้นสุดแต่ละท่า") — e.t0 = ตอนแตะท่านี้ครั้งแรก (ปรับค่า/เสร็จเซ็ต)
+   ถ้ายังไม่เคยแตะแล้วกดเสร็จเลย = เวลาที่ท่าก่อนหน้าจบ (หรือเริ่มเซสชัน) · e.t1 = เซ็ตล่าสุดที่เสร็จ · บันทึกลง lift t0/t1 */
+function wrT0(e){if(!e||e.t0)return;var S=_wrS,now=Date.now(),prev=0;(S&&S.ex||[]).forEach(function(q){if(q!==e&&q.t1&&q.t1<=now&&q.t1>prev)prev=q.t1;});
+  var any=(S&&S.ex||[]).some(function(q){return q!==e&&q.t0;});e.t0=e.sets&&e.sets.some(function(q){return q.dn;})?now:(prev||(!any&&S&&S.t0&&now-S.t0<15*60000?S.t0:now));}
+function wrHM(t){var d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
+function wrSpan(t0,t1,live){if(!t0)return '';var m=Math.max(1,Math.round(((t1||Date.now())-t0)/60000));return wrHM(t0)+(t1&&!live?'–'+wrHM(t1):' – กำลังเล่น')+' · '+m+' นาที';}
+function wrSetDone(){var o=woLoad(),S=_wrS,e=wrCurEx(),ci=wrCi(e),st=e.sets[ci];if(!st)return;if(S.pid){S.ord=S.ord||[];if(S.ord.indexOf(e.id)<0)S.ord.push(e.id);}wrT0(e);st.dn=1;st.ed=1;if(!st.f)st.f=2;e.ci=null;st.t=Date.now();e.t1=st.t;
   // 31 ธ.ค.: เซ็ตถัดไปที่ยังไม่ได้แตะ ใช้น้ำหนัก/ครั้ง/วินาทีของเซ็ตที่เพิ่งเสร็จ ("พอกดเซ็ต 2 หรือ 3 ให้เอาน้ำหนักเซ็ตแรกมาใส่ด้วย")
   for(var nx=ci+1;nx<e.sets.length;nx++){var q=e.sets[nx];if(q.dn||q.ed)continue;q.w=st.w||0;if(st.r)q.r=st.r;if(st.s)q.s=st.s;}
   var pg=S.pid?o.progs.filter(function(p){return p.id===S.pid;})[0]:null,rest=pg&&+pg.rest?+pg.rest:90;
@@ -5616,7 +5624,7 @@ function wrSessRender(){var o=woLoad(),S=_wrS;if(!S)return;var pg=S.pid?o.progs.
   var e=S.ex[S.cur],x=wrExObj(o,e.id);if(!x){closeModal();return;}var tm=x.type==='time',bw=x.cat==='bw'||x.cat==='cardio',ci=wrCi(e),st=e.sets[ci],L=wrLifts(o,x.id),last=L[L.length-1],u=woExImgU(x);
   var totS=0,dnS=0;S.ex.forEach(function(q){totS+=q.sets.length;dnS+=q.sets.filter(function(z){return z.dn;}).length;});
   var strip=S.ex.length>1?'<div class="wf-strip">'+S.ex.map(function(q,k){var xx=wrExObj(o,q.id),uu=xx&&woExImgU(xx),all=q.sets.length&&q.sets.every(function(z){return z.dn;});return '<button type="button" class="'+(k===S.cur?'on':'')+(all?' ok':'')+'" onclick="wrGoEx('+k+')" aria-label="'+woE(xx?xx.name:'')+'">'+(uu?'<img src="'+uu+'" alt="">':'<span>'+(k+1)+'</span>')+(all?'<i>'+woI('check',10)+'</i>':'')+'</button>';}).join('')+'</div>':'';
-  var dots='<div class="wf-dots"><span>'+(st?'เซ็ต '+(ci+1)+'/'+e.sets.length:'ครบ '+e.sets.length+' เซ็ต')+'</span>'+e.sets.map(function(q,k){return '<i class="'+(q.dn?'d':k===ci?'c':'')+'"></i>';}).join('')+'</div>';
+  var dots='<div class="wf-dots"><span>'+(st?'เซ็ต '+(ci+1)+'/'+e.sets.length:'ครบ '+e.sets.length+' เซ็ต')+'</span>'+e.sets.map(function(q,k){return '<i class="'+(q.dn?'d':k===ci?'c':'')+'"'+(q.t?' title="เสร็จ '+wrHM(q.t)+'"':'')+'></i>';}).join('')+(e.t0?'<em class="wf-tm">'+wrSpan(e.t0,e.t1,!!st)+'</em>':'')+'</div>';
   var sg=wrStepSlug(x);var hd='<div class="wf-hd">'+(sg?'<button type="button" class="wf-pair" onclick="wrExView(\''+x.id+'\',1)" aria-label="ดูท่าเริ่มและท่าสุด"><span class="wst-an sm"><img src="img/ex/steps/'+sg+'-1.jpg" alt=""><img class="b" src="img/ex/steps/'+sg+'-2.jpg" alt=""></span></button>':u?'<img src="'+u+'" alt="">':'<span class="wf-fig">'+woFig(x.pic||'jack',34)+'</span>')+'<div><b>'+woE(x.name)+'</b><small>'+(pg?'ท่า '+(S.cur+1)+'/'+S.ex.length+' · ':'')+(last?'ครั้งก่อน '+last.sets.map(function(q){return tm?q.s+'วิ':(+q.w>0?q.w+'×'+q.r:q.r);}).join(', '):'ยังไม่เคยบันทึก — ตั้งค่าเริ่มต้นได้เลย')+'</small></div><button type="button" class="wf-info" onclick="wrExView(\''+x.id+'\',1)" aria-label="วิธีเล่นและข้อควรระวัง">'+woI('info',18)+'</button></div>';
   var body='';
   if(S.rest){var left=Math.max(0,Math.round((S.rest.end-Date.now())/1000));
@@ -5639,7 +5647,7 @@ function wrSessRender(){var o=woLoad(),S=_wrS;if(!S)return;var pg=S.pid?o.progs.
 function wrSessSave(){var o=woLoad(),S=_wrS;if(!S)return;if(!Array.isArray(o.lifts))o.lifts=[];var pr=[],n=0;
   var wlRecs=[];
   S.ex.forEach(function(e){var x=wrExObj(o,e.id);if(!x)return;var sets=e.sets.filter(function(st){return st.dn;}).map(function(st){return x.type==='time'?{s:+st.s||0,f:st.f||2}:{w:+st.w||0,r:+st.r||0,f:st.f||2};}).filter(function(st){return st.r>0||st.s>0;});
-    if(!sets.length)return;var L=wrLifts(o,x.id),prev=L.reduce(function(m,l){return Math.max(m,wrBest(x,l));},0),rec={id:woUid('lf'),date:S.date,ex:x.id,pg:S.pid||'',sets:sets,sid:S.t0||0};
+    if(!sets.length)return;var L=wrLifts(o,x.id),prev=L.reduce(function(m,l){return Math.max(m,wrBest(x,l));},0),rec={id:woUid('lf'),date:S.date,ex:x.id,pg:S.pid||'',sets:sets,sid:S.t0||0};if(e.t0)rec.t0=e.t0;if(e.t1)rec.t1=e.t1;
     if(S.t0&&o.lifts.some(function(l){return l.sid===S.t0&&l.ex===x.id;}))return;
     if(L.length&&wrBest(x,rec)>prev+0.01)pr.push(x.name);o.lifts.push(rec);wlRecs.push(rec);n++;});
   if(!n){if(S.fin){wrSessEnd();renderWorkout();return;}showToast('ยังไม่มีเซ็ตที่กรอก');return;}
@@ -5788,6 +5796,9 @@ function wrSwSet(pid){var P=wpLoad(),L=wpMat(P,TODAY_STR).filter(function(it){re
 function wrSwPart(cat){var o=woLoad(),nm=(WR_PARTS.filter(function(c){return c[0]===cat;})[0]||[])[1]||cat,ex=o.ex.filter(function(x){return x.cat===cat;}).slice(0,6);if(!ex.length){showToast('ยังไม่มีท่าของส่วนนี้ในคลัง');return;}
   var pg={id:woUid('pg'),name:nm,color:{chest:'#FFD9E4',back:'#D8E6FF',legs:'#FFE3CC',arms:'#E3D8FF',sh:'#D9F2EC'}[cat]||'#eee',rest:90,kind:'str',items:ex.map(function(x){return x.type==='time'?{ex:x.id,reps:0,sec:45,sets:3}:{ex:x.id,reps:12,sec:0,sets:3};})};
   o.progs.push(pg);woSave(o);wrSwSet(pg.id);}
+function wrTodaySpan(o,id){var S=null;try{S=_wrS||JSON.parse(localStorage.getItem(WR_SESS)||'null');}catch(e){}
+  if(S&&S.date===TODAY_STR&&Array.isArray(S.ex)){var e=S.ex.filter(function(q){return q.id===id;})[0];if(e&&e.t0){var open=e.sets&&e.sets.some(function(q){return !q.dn;});return '<em class="wb-tm'+(open?' live':'')+'">'+wrSpan(e.t0,e.t1,open)+'</em>';}}
+  var L=(o.lifts||[]).filter(function(l){return l.ex===id&&l.date===TODAY_STR&&l.t0;});if(!L.length)return '';var a=Math.min.apply(null,L.map(function(l){return l.t0;})),b=Math.max.apply(null,L.map(function(l){return l.t1||l.t0;}));return '<em class="wb-tm">'+wrSpan(a,b,false)+'</em>';}
 function wrTodayA(o){var ref=woRefDay(o),R=woReady(ref),P=wpLoad(),items=wpItems(P,TODAY_STR),lv=R?(R.score>=65?3:R.score>=30?2:1):2,AL=[];try{AL=woAlerts(ref)||[];}catch(e){}if(AL.some(function(a){return a.w>=2;}))lv=Math.min(lv,1);
   var pit=items.filter(function(it){return it.k==='prog';})[0],pg=pit?o.progs.filter(function(p){return p.id===pit.pid;})[0]:null,rec=false;
   if(!pg&&!items.some(function(it){return it.k==='rest';})){pg=woBestProg(o,{lv:lv});rec=!!pg;}
@@ -5801,7 +5812,7 @@ function wrTodayA(o){var ref=woRefDay(o),R=woReady(ref),P=wpLoad(),items=wpItems
       :OI.n>=2?'<div class="wb-ord"><span class="wb-tag off">ลำดับตามโปรแกรม</span><button type="button" onclick="wrOrdToggle()">ตามที่เล่นจริง</button></div>'
       :'<div class="wb-ord"><small>จะเรียงตามที่คุณเล่นจริง หลังบันทึกโปรแกรมนี้ครบ 2 ครั้ง</small></div>';
     body=OI.items.map(function(it){var x=wrExObj(o,it.ex);if(!x)return '';nOrd++;var L=wrLifts(o,x.id),last=L[L.length-1],u=woExImgU(x),tm=x.type==='time';
-      return '<button type="button" class="wb-ex" onclick="wrExView(\''+x.id+'\')"><span class="wb-no'+(nOrd===1&&OI.learned?' f':'')+'">'+nOrd+'</span>'+(u?'<img src="'+u+'" alt="" loading="lazy">':'<span class="wb-fig">'+woFig(x.pic||'jack',30,'#e8c9cb')+'</span>')+'<span class="wb-n"><b>'+woE(x.name)+'</b><small>'+woExVal(x,it)+'</small></span><span class="wb-w"><small>ครั้งก่อน</small><b>'+(last?wrBestTxt(x,last).replace(' × ','×'):(x.cat==='bw'||x.cat==='cardio'?'BW':'—'))+'</b></span></button>';}).join('');
+      return '<button type="button" class="wb-ex" onclick="wrExView(\''+x.id+'\')"><span class="wb-no'+(nOrd===1&&OI.learned?' f':'')+'">'+nOrd+'</span>'+(u?'<img src="'+u+'" alt="" loading="lazy">':'<span class="wb-fig">'+woFig(x.pic||'jack',30,'#e8c9cb')+'</span>')+'<span class="wb-n"><b>'+woE(x.name)+'</b><small>'+woExVal(x,it)+'</small>'+wrTodaySpan(o,x.id)+'</span><span class="wb-w"><small>ครั้งก่อน</small><b>'+(last?wrBestTxt(x,last).replace(' × ','×'):(x.cat==='bw'||x.cat==='cardio'?'BW':'—'))+'</b></span></button>';}).join('');
     btn='<div class="wb-btns"><button type="button" class="wr-go big" onclick="wrSess(\''+pg.id+'\')">'+woI('play',14)+(done?'บันทึกเพิ่ม':'เริ่ม + บันทึกน้ำหนัก')+'</button><button type="button" class="wr-gh big" onclick="woPlay(\''+pg.id+'\')">'+woI('clock',14)+'จับเวลา</button>'+(rec?'':'<button type="button" class="wr-gh big" onclick="wpAddDlg(\''+TODAY_STR+'\')">'+woI('week',14)+'เปลี่ยนแผน</button>')+'</div>';}
   else{head='<div class="wb-h"><span class="wb-ic">'+woI('sun',17)+'</span><div><span class="wb-lab">วันนี้ · '+wd+'</span><b>วันพัก / ยืดเหยียด</b><button type="button" class="wb-sw" onclick="wrSwDlg()" aria-label="เปลี่ยนโปรแกรมวันนี้">⇄ เปลี่ยน</button></div></div>';body='<p class="wr-mut" style="margin:4px 0 10px">ให้ร่างกายฟื้นตัว · เดินเบา ๆ และยืดเหยียด 5–10 นาที</p>';btn='<div class="wb-btns"><button type="button" class="wr-gh big" onclick="wpAddDlg(\''+TODAY_STR+'\')">'+woI('week',14)+'แก้แผนวันนี้</button></div>';}
   // อื่น ๆ วันนี้ (เดิน / ยืดเหยียด / Fitbit)

@@ -271,3 +271,10 @@ Workout `wo*` and the separate GAS project "KHUMTONE Health" (`gas/health-sync.g
 - MutationObserver ดู class `open` ของ #overlay → body `position:fixed` + `top:-scrollY` (iOS Safari) · ปิดแล้วคืนตำแหน่งเลื่อน · `html.modal-lock`
 - `.modal{overscroll-behavior:contain}` · touchmove บน overlay ถูกกันถ้าไม่มีกล่องที่เลื่อนได้จริงใต้นิ้ว (กรอบสั้นเลื่อนไม่ได้ = ล็อก)
 - smoke: `modal locks background scroll`
+
+## เวลาเริ่ม–จบของแต่ละท่า (31 ธ.ค. 2026)
+- `wrT0(e)` ตั้ง `e.t0` ตอนแตะท่าครั้งแรก (wrAdj / wrSetVal / wrSetDone) · ถ้ากดเสร็จเลยโดยไม่ปรับค่า = เวลาที่ท่าก่อนหน้าจบ (หรือเวลาเริ่มเซสชันถ้าเป็นท่าแรกภายใน 15 นาที)
+- `wrSetDone` จด `st.t` และ `e.t1` · `wrSessSave` เก็บ `t0/t1` ในแต่ละ lift
+- แสดง: การ์ดวันนี้ใต้ชื่อท่า `wrTodaySpan` (เซสชันที่กำลังเล่น = สีแดง "กำลังเล่น" / บันทึกแล้ว = สีเขียว "07:12–07:20 · 8 นาที") · ในหน้าบันทึกต่อจากจุดเซ็ต `.wf-tm` · แตะค้างจุดเซ็ตเห็นเวลาเสร็จ (title)
+- บันทึกก่อน 31 ธ.ค. ไม่มีเวลา (ไม่แสดง)
+- smoke: `exercise start/end times`

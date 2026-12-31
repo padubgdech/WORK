@@ -230,6 +230,10 @@ with sync_playwright() as p:
                   _wrS={pid:null,cur:0,ex:[{id:'e1',sets:[{w:23,r:15,s:0,dn:0,f:0,ed:1},{w:0,r:12,s:0,dn:0,f:0},{w:0,r:12,s:0,dn:0,f:0,ed:1}]}]};var e=_wrS.ex[0];wrSetDone();
                   return e.sets[1].w===23&&e.sets[1].r===15&&e.sets[2].w===0?'ok':JSON.stringify(e.sets);}finally{_wrS=bk;wrSessKeep=ok0;wrSessRender=ok1;}})()""")
                 if r!='ok':bad('%d: next set copies previous weight: %s'%(W,r))
+                r=pg.evaluate("""(()=>{var bk=_wrS,a=wrSessKeep,b=wrSessRender;try{wrSessKeep=function(){};wrSessRender=function(){};var t=Date.now();
+                  _wrS={pid:null,cur:0,t0:t-600000,date:TODAY_STR,ex:[{id:'e1',t1:t-300000,t0:t-600000,sets:[{w:20,r:10,dn:1,t:t-300000}]},{id:'e2',sets:[{w:10,r:10,dn:0,f:0},{w:10,r:10,dn:0,f:0}]}]};_wrS.cur=1;wrSetDone();var e=_wrS.ex[1];
+                  var ok=e.t0===t-300000&&e.t1>=t&&e.sets[0].t>=t&&/–|กำลังเล่น/.test(wrSpan(e.t0,e.t1,true));return ok?'ok':JSON.stringify({t0:e.t0-t,t1:e.t1-t});}finally{_wrS=bk;wrSessKeep=a;wrSessRender=b;}})()""")
+                if r!='ok':bad('%d: exercise start/end times: %s'%(W,r))
                 r=pg.evaluate("""(async()=>{localStorage.removeItem('ps_v1');goTab('personal',document.querySelector('.tab[data-tab=personal]'));
                   psMerge({birth:'2000-01-15',chapters:[{t:'บท A',a:'18–20',dt:'2018–2020',bl:['เดิม']}]});await new Promise(r=>setTimeout(r,200));
                   if(innerWidth<761){psView('st');if(!document.querySelector('.ps-stb').offsetHeight||document.querySelector('.ps-main').offsetHeight||document.querySelector('.ps-awb').offsetHeight)return 'mobile st view';}
