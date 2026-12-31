@@ -4040,7 +4040,9 @@ function submitAdd(){
   });
 }
 function showModal(html){var ov=document.getElementById('overlay');ov.innerHTML='<div class="modal" onclick="event.stopPropagation()"><div id="modal-body">'+html+'</div></div>';ov.classList.add('open');}
-function closeModal(){var ov=document.getElementById('overlay');ov.classList.remove('open');ov.innerHTML='';}
+function closeModal(){var ov=document.getElementById('overlay');ov.classList.remove('open');ov.innerHTML='';
+  // 31 ธ.ค.: ปิดหน้าบันทึกน้ำหนัก (หรือ modal ใดๆ) ในแท็บ Workout → วาดหน้าใหม่ ให้แถบ "กำลังเล่นอยู่"/เวลาท่าอัปเดตทันที ไม่ต้องเปิดแอปใหม่
+  if(document.body.classList.contains('pg-training')&&typeof renderWorkout==='function'){clearTimeout(closeModal._t);closeModal._t=setTimeout(function(){try{if(!document.getElementById('overlay').classList.contains('open'))renderWorkout();}catch(e){}},40);}}
 /* ล็อกพื้นหลังตอนเปิด modal (31 ธ.ค. "เลื่อนในกรอบสีขาวแต่ดันไปเลื่อนพื้นแทน ถ้าเลื่อนไม่ได้ให้ล็อก")
    ดู class "open" ของ #overlay ด้วย MutationObserver (ครอบทุกที่ที่เปิด overlay) → body position:fixed (iOS Safari ต้องใช้วิธีนี้) แล้วคืนตำแหน่งเลื่อนเดิมตอนปิด */
 (function(){var y=0,on=false;function lock(v){var b=document.body;if(v===on||!b)return;on=v;
@@ -5603,9 +5605,9 @@ function wrFeel(n){var e=wrCurEx(),st=e.sets[wrCi(e)];if(st){st.f=n;wrSessKeep()
 /* เวลาเริ่ม–จบของแต่ละท่า (31 ธ.ค. "แสดงเวลาเริ่มสิ้นสุดแต่ละท่า") — e.t0 = ตอนแตะท่านี้ครั้งแรก (ปรับค่า/เสร็จเซ็ต)
    ถ้ายังไม่เคยแตะแล้วกดเสร็จเลย = เวลาที่ท่าก่อนหน้าจบ (หรือเริ่มเซสชัน) · e.t1 = เซ็ตล่าสุดที่เสร็จ · บันทึกลง lift t0/t1 */
 function wrT0(e){if(!e||e.t0)return;var S=_wrS,now=Date.now(),prev=0;(S&&S.ex||[]).forEach(function(q){if(q!==e&&q.t1&&q.t1<=now&&q.t1>prev)prev=q.t1;});
-  var any=(S&&S.ex||[]).some(function(q){return q!==e&&q.t0;});e.t0=e.sets&&e.sets.some(function(q){return q.dn;})?now:(prev||(!any&&S&&S.t0&&now-S.t0<15*60000?S.t0:now));}
+  var any=(S&&S.ex||[]).some(function(q){return q!==e&&q.t0;});e.t0=e.sets&&e.sets.some(function(q){return q.dn&&!q.t;})?-1:e.sets&&e.sets.some(function(q){return q.dn;})?now:(prev||(!any&&S&&S.t0&&now-S.t0<15*60000?S.t0:now));}
 function wrHM(t){var d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
-function wrSpan(t0,t1,live){if(!t0)return '';var m=Math.max(1,Math.round(((live||!t1?Date.now():t1)-t0)/60000));return 'เริ่ม '+wrHM(t0)+(live||!t1?' · กำลังเล่น '+m+' นาที':' · เสร็จ '+wrHM(t1)+' ('+m+' นาที)');}
+function wrSpan(t0,t1,live){if(t0<0)return t1&&!live?'เสร็จ '+wrHM(t1):'กำลังเล่น';if(!t0)return '';var m=Math.max(1,Math.round(((live||!t1?Date.now():t1)-t0)/60000));return 'เริ่ม '+wrHM(t0)+(live||!t1?' · กำลังเล่น '+m+' นาที':' · เสร็จ '+wrHM(t1)+' ('+m+' นาที)');}
 function wrSetDone(){var o=woLoad(),S=_wrS,e=wrCurEx(),ci=wrCi(e),st=e.sets[ci];if(!st)return;if(S.pid){S.ord=S.ord||[];if(S.ord.indexOf(e.id)<0)S.ord.push(e.id);}wrT0(e);st.dn=1;st.ed=1;if(!st.f)st.f=2;e.ci=null;st.t=Date.now();e.t1=st.t;
   // 31 ธ.ค.: เซ็ตถัดไปที่ยังไม่ได้แตะ ใช้น้ำหนัก/ครั้ง/วินาทีของเซ็ตที่เพิ่งเสร็จ ("พอกดเซ็ต 2 หรือ 3 ให้เอาน้ำหนักเซ็ตแรกมาใส่ด้วย")
   for(var nx=ci+1;nx<e.sets.length;nx++){var q=e.sets[nx];if(q.dn||q.ed)continue;q.w=st.w||0;if(st.r)q.r=st.r;if(st.s)q.s=st.s;}
@@ -5651,7 +5653,7 @@ function wrSessRender(){var o=woLoad(),S=_wrS;if(!S)return;var pg=S.pid?o.progs.
 function wrSessSave(){var o=woLoad(),S=_wrS;if(!S)return;if(!Array.isArray(o.lifts))o.lifts=[];var pr=[],n=0;
   var wlRecs=[];
   S.ex.forEach(function(e){var x=wrExObj(o,e.id);if(!x)return;var sets=e.sets.filter(function(st){return st.dn;}).map(function(st){return x.type==='time'?{s:+st.s||0,f:st.f||2}:{w:+st.w||0,r:+st.r||0,f:st.f||2};}).filter(function(st){return st.r>0||st.s>0;});
-    if(!sets.length)return;var L=wrLifts(o,x.id),prev=L.reduce(function(m,l){return Math.max(m,wrBest(x,l));},0),rec={id:woUid('lf'),date:S.date,ex:x.id,pg:S.pid||'',sets:sets,sid:S.t0||0};if(e.t0)rec.t0=e.t0;if(e.t1)rec.t1=e.t1;
+    if(!sets.length)return;var L=wrLifts(o,x.id),prev=L.reduce(function(m,l){return Math.max(m,wrBest(x,l));},0),rec={id:woUid('lf'),date:S.date,ex:x.id,pg:S.pid||'',sets:sets,sid:S.t0||0};if(e.t0>0)rec.t0=e.t0;else if(e.t0<0)rec.t0=-1;if(e.t1)rec.t1=e.t1;
     if(S.t0&&o.lifts.some(function(l){return l.sid===S.t0&&l.ex===x.id;}))return;
     if(L.length&&wrBest(x,rec)>prev+0.01)pr.push(x.name);o.lifts.push(rec);wlRecs.push(rec);n++;});
   if(!n){if(S.fin){wrSessEnd();renderWorkout();return;}showToast('ยังไม่มีเซ็ตที่กรอก');return;}
@@ -5802,7 +5804,7 @@ function wrSwPart(cat){var o=woLoad(),nm=(WR_PARTS.filter(function(c){return c[0
   o.progs.push(pg);woSave(o);wrSwSet(pg.id);}
 function wrTodaySpan(o,id){var S=null;try{S=_wrS||JSON.parse(localStorage.getItem(WR_SESS)||'null');}catch(e){}
   if(S&&S.date===TODAY_STR&&Array.isArray(S.ex)){var e=S.ex.filter(function(q){return q.id===id;})[0];var ts=e&&e.sets?e.sets.filter(function(q){return q.t;}).map(function(q){return q.t;}):[];if(e&&!e.t0&&ts.length)e.t0=Math.min.apply(null,ts);if(e&&!e.t1&&ts.length)e.t1=Math.max.apply(null,ts);if(e&&e.t0){var open=e.sets&&e.sets.some(function(q){return !q.dn;});return '<em class="wb-tm'+(open?' live':'')+'">'+wrSpan(e.t0,e.t1,open)+'</em>';}}
-  var L=(o.lifts||[]).filter(function(l){return l.ex===id&&l.date===TODAY_STR&&l.t0;});if(!L.length)return '';var a=Math.min.apply(null,L.map(function(l){return l.t0;})),b=Math.max.apply(null,L.map(function(l){return l.t1||l.t0;}));return '<em class="wb-tm">'+wrSpan(a,b,false)+'</em>';}
+  var L=(o.lifts||[]).filter(function(l){return l.ex===id&&l.date===TODAY_STR&&(l.t0||l.t1);});if(!L.length)return '';var a=Math.min.apply(null,L.map(function(l){return l.t0>0?l.t0:9e15;}));if(a===9e15)a=-1;var b=Math.max.apply(null,L.map(function(l){return l.t1||l.t0;}));return '<em class="wb-tm">'+wrSpan(a,b,false)+'</em>';}
 function wrTodayA(o){var ref=woRefDay(o),R=woReady(ref),P=wpLoad(),items=wpItems(P,TODAY_STR),lv=R?(R.score>=65?3:R.score>=30?2:1):2,AL=[];try{AL=woAlerts(ref)||[];}catch(e){}if(AL.some(function(a){return a.w>=2;}))lv=Math.min(lv,1);
   var pit=items.filter(function(it){return it.k==='prog';})[0],pg=pit?o.progs.filter(function(p){return p.id===pit.pid;})[0]:null,rec=false;
   if(!pg&&!items.some(function(it){return it.k==='rest';})){pg=woBestProg(o,{lv:lv});rec=!!pg;}

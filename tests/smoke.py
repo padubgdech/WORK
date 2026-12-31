@@ -237,6 +237,11 @@ with sync_playwright() as p:
                 r=pg.evaluate("""(()=>{var bk=localStorage.getItem(WR_SESS);try{var o=woLoad(),ex=o.ex[0];localStorage.setItem(WR_SESS,JSON.stringify({date:TODAY_STR,cur:0,t0:Date.now(),ex:[{id:ex.id,sets:[{w:10,r:10,dn:1},{w:10,r:10,dn:0}]}],rest:{end:Date.now()+75000,tot:90}}));
                   var h=wrLiveHtml(o);return /พักอีก 1:1[45]/.test(h)?'ok':h.slice(0,300);}finally{if(bk)localStorage.setItem(WR_SESS,bk);else localStorage.removeItem(WR_SESS);}})()""")
                 if r!='ok':bad('%d: live bar shows rest left: %s'%(W,r))
+                r=pg.evaluate("""(async()=>{var w=ms=>new Promise(r=>setTimeout(r,ms));var bk=localStorage.getItem(WR_SESS);try{goTab('training',document.querySelector('.tab[data-tab=training]'));await w(300);var had=!!document.querySelector('#page-training .wr-live');
+                  var o=woLoad(),ex=o.ex[0];localStorage.setItem(WR_SESS,JSON.stringify({date:TODAY_STR,cur:0,t0:Date.now(),ex:[{id:ex.id,sets:[{w:10,r:10,dn:1,t:Date.now()},{w:10,r:10,dn:0}]}],rest:{end:Date.now()+60000,tot:90}}));
+                  showModal('x');await w(50);closeModal();await w(200);var bar=document.querySelector('#page-training .wr-live');return !had&&bar&&bar.textContent.indexOf('พักอีก')>=0?'ok':JSON.stringify({had,bar:!!bar});}
+                  finally{if(bk)localStorage.setItem(WR_SESS,bk);else localStorage.removeItem(WR_SESS);goTab('main',document.querySelector('.tab[data-tab=main]'));}})()""")
+                if r!='ok':bad('%d: live bar appears after closing session: %s'%(W,r))
                 r=pg.evaluate("""(async()=>{localStorage.removeItem('ps_v1');goTab('personal',document.querySelector('.tab[data-tab=personal]'));
                   psMerge({birth:'2000-01-15',chapters:[{t:'บท A',a:'18–20',dt:'2018–2020',bl:['เดิม']}]});await new Promise(r=>setTimeout(r,200));
                   if(innerWidth<761){psView('st');if(!document.querySelector('.ps-stb').offsetHeight||document.querySelector('.ps-main').offsetHeight||document.querySelector('.ps-awb').offsetHeight)return 'mobile st view';}
