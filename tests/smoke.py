@@ -221,6 +221,13 @@ with sync_playwright() as p:
                   if(tlFree(T,60)<540)return 'free slot inside routine';return 'ok';}
                   finally{localStorage.removeItem('khum_fplan_v1');localStorage.removeItem('khum_mview');_mView='topic';closeModal();renderMain();}})()""")
                 if r!='ok':bad('%d: timeline 24h + daily routine: %s'%(W,r))
+                r=pg.evaluate("""(async()=>{var w=ms=>new Promise(r=>setTimeout(r,ms));var bt=todayTasks,pf=pqFlush,q0=localStorage.getItem('khum_pending_v1');try{pqFlush=function(){};pqSave([]);
+                  todayTasks=[{id:'m1',name:'งาน M1',priority:'Low',actionDate:TODAY_STR,endDate:TODAY_STR,_subtasks:[]}];addSubtask('m1');await w(150);var ta=document.getElementById('subtask-name-input');if(!ta||ta.tagName!=='TEXTAREA')return 'no textarea';
+                  ta.value='- ย่อย A\\n\\n• ย่อย B\\n2. ย่อย C';ta.oninput();if(document.getElementById('subtask-add-btn').textContent.indexOf('3')<0)return 'counter';submitAddSubtask('m1');
+                  var q=pqLoad().filter(o=>o.p.action==='addSubtask').map(o=>decodeURIComponent(o.p.name));if(q.join('|')!=='ย่อย A|ย่อย B|ย่อย C')return 'queue '+q.join('|');
+                  return getTask('m1')._subtasks.length===3?'ok':'optimistic';}
+                  finally{pqFlush=pf;pqSave([]);if(q0)localStorage.setItem('khum_pending_v1',q0);todayTasks=bt;closeModal();}})()""")
+                if r!='ok':bad('%d: add many subtasks at once: %s'%(W,r))
                 r=pg.evaluate("""(async()=>{var w=ms=>new Promise(r=>setTimeout(r,ms));var bk=localStorage.getItem(WP_KEY),bo=localStorage.getItem(WO_KEY);
                   try{goTab('training',document.querySelector('.tab[data-tab=training]'));await w(400);var b=document.querySelector('#page-training .wb-sw');if(!b)return 'no switch button';b.click();await w(150);
                   if(!document.querySelector('#overlay.open .wr-swl'))return 'no dialog';var part=document.querySelector('#overlay.open .wr-swp[data-c=chest]');

@@ -3060,31 +3060,35 @@ function rerenderTaskCard(tid){
 }
 function addSubtask(tid){
   // prompt() ถูกบล็อกใน LINE LIFF WebView ส่วนใหญ่ — ใช้ modal เดิมของแอปแทน
+  // 31 ธ.ค.: เพิ่มได้หลายงานในครั้งเดียว — 1 บรรทัด = 1 งานย่อย (วางรายการที่มี "-", "•", "1." นำหน้าได้) · Enter = ขึ้นบรรทัดใหม่ · ⌘/Ctrl+Enter = เพิ่ม
   var h='<div class="modal-title">เพิ่มงานย่อย <button class="modal-x" onclick="closeModal()">×</button></div>';
-  h+='<div class="fld"><label>ชื่องานย่อย</label><input type="text" id="subtask-name-input" placeholder="ชื่องานย่อย..."></div>';
-  h+='<button class="btn-submit" data-stid="'+tid+'" onclick="submitAddSubtask(this.dataset.stid)">+ เพิ่มงานย่อย</button>';
+  h+='<div class="fld"><label>ชื่องานย่อย <small style="font-weight:400;color:#9a97a8">· 1 บรรทัด = 1 งาน</small></label><textarea id="subtask-name-input" rows="4" placeholder="พิมพ์ทีละบรรทัด เพื่อเพิ่มหลายงานพร้อมกัน&#10;เช่น&#10;เช็กสต็อก&#10;ส่งใบเสนอราคา" style="width:100%;box-sizing:border-box;resize:vertical;min-height:96px;font:inherit;font-size:15px;line-height:1.5;padding:10px 12px;border:1px solid #d9d6e0;border-radius:10px"></textarea></div>';
+  h+='<button class="btn-submit" id="subtask-add-btn" data-stid="'+tid+'" onclick="submitAddSubtask(this.dataset.stid)">+ เพิ่มงานย่อย</button>';
   showModal(h);
   setTimeout(function(){
     var el=document.getElementById('subtask-name-input');
     if(el){
       el.focus();
-      el.onkeydown=function(e){ if(e.key==='Enter') submitAddSubtask(tid); };
+      el.oninput=function(){var n=subtaskLines(el.value).length,b=document.getElementById('subtask-add-btn');if(b)b.textContent=n>1?'+ เพิ่ม '+n+' งานย่อย':'+ เพิ่มงานย่อย';el.style.height='auto';el.style.height=Math.min(260,el.scrollHeight+2)+'px';};
+      el.onkeydown=function(e){ if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();submitAddSubtask(tid);} };
     }
   },80);
 }
+function subtaskLines(v){return String(v||'').split(/\r?\n/).map(function(x){return x.replace(/^\s*(?:[-*•·▪◦]|\[\s?\]|\d+[.)])\s*/,'').replace(/\s+/g,' ').trim();}).filter(Boolean);}
 function submitAddSubtask(tid){
   var input=document.getElementById('subtask-name-input');
-  var name=input?input.value.trim():'';
-  if(!name){showToast('⚠️ กรุณาใส่ชื่องานย่อย');return;}
+  var names=subtaskLines(input?input.value:'');
+  if(!names.length){showToast('⚠️ กรุณาใส่ชื่องานย่อย');return;}
   closeModal();
-  showToast('⏳ กำลังเพิ่ม...');
-  apiS({action:'addSubtask', id:tid, name:encodeURIComponent(name)});
-  // รอ Notion เขียนเสร็จ แล้วโหลดรายการใหม่ทั้งหมด (จะได้ blockId จริงของอันที่เพิ่ม)
-  setTimeout(function(){
-    var t=getTask(tid);
-    if(t) t._subtasks=undefined; // force reload รอบหน้า
-    fetchSubtasks(tid);
-  }, 700);
+  var t=getTask(tid);
+  // แสดงทันที (id ชั่วคราว) แล้วส่งเข้าคิวเขียนทีละรายการตามลำดับ — คิว apiS ทำงานทีละอัน ลำดับใน Notion จึงตรงกับที่พิมพ์
+  if(t&&Array.isArray(t._subtasks)){names.forEach(function(nm,i){t._subtasks.push({id:'tmp_'+Date.now().toString(36)+i,name:nm,done:false});});try{rerenderTaskCard(tid);}catch(e){}}
+  showToast('⏳ กำลังเพิ่ม '+names.length+' งานย่อย...');
+  if(names.length===1)apiS({action:'addSubtask', id:tid, name:encodeURIComponent(names[0])});
+  else{var q=pqLoad();names.forEach(function(nm){q.push({p:{action:'addSubtask',id:tid,name:encodeURIComponent(nm)},tries:0,at:Date.now()});});pqSave(q);pqFlush();}
+  // รอคิวว่าง (Notion เขียนครบ) แล้วโหลดรายการใหม่ทั้งหมด (จะได้ blockId จริง)
+  var tries=0;(function wait(){tries++;if(pqLoad().length&&tries<40){setTimeout(wait,800);return;}
+    setTimeout(function(){var t=getTask(tid);if(t)t._subtasks=undefined;fetchSubtasks(tid);if(names.length>1)showToast('✅ เพิ่ม '+names.length+' งานย่อยแล้ว');},700);})();
 }
 function toggleSubtask(tid, blockId, currentlyDoneStr){
   var newDone = !(currentlyDoneStr === 'true');

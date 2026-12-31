@@ -18,3 +18,8 @@ Task rename, Tasks column headers, Tasks views.
   {d,ids,done,ts}, synced key `ui__focus`; pool = overdue + today + Tasks list; ✨ auto-pick). Title click → `tvOpen` (tcCard in a modal).
   `#tv-board[hidden]` needs `display:none!important` (grid3 CSS). Test: test_tv.py.
 - 10 Dec: ปุ่ม **Drop** บนการ์ดงาน (ข้าง เลื่อน) → `doDrop(id)` เอาวันที่ออก งานย้ายไป noDateTasks (หน้า Tasks ไม่กำหนดวัน) · `apiS({action:'dropTaskDate',id})` → GAS `dropTaskDate_` (dashboard-extra.gs) ล้าง Action Date + End Date ใน Notion.
+
+## เพิ่มงานย่อยหลายงานในครั้งเดียว (31 ธ.ค. 2026)
+- `addSubtask(tid)` modal เป็น textarea: 1 บรรทัด = 1 งานย่อย · ตัด "-", "•", "1.", "[ ]" นำหน้า + บรรทัดว่าง (`subtaskLines`) · ปุ่มนับ "+ เพิ่ม n งานย่อย" · Enter = ขึ้นบรรทัด, ⌘/Ctrl+Enter = เพิ่ม
+- หลายรายการ: แสดงในการ์ดทันที (id `tmp_`) แล้วดันเข้าคิว `khum_pending_v1` ทั้งชุด → `pqFlush` ส่งทีละอันตามลำดับ (ลำดับใน Notion = ที่พิมพ์) · รอคิวว่างแล้ว `fetchSubtasks` ใหม่
+- smoke: `add many subtasks at once`
