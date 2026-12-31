@@ -255,6 +255,18 @@ with sync_playwright() as p:
                   var m=document.querySelector('#overlay.open .wmb-l');var ok=m&&m.textContent.indexOf('มัดหลัก')>=0&&document.querySelectorAll('#overlay.open .wmm-svg path').length>0;return ok?'ok':'dialog';}
                   finally{closeModal();goTab('main',document.querySelector('.tab[data-tab=main]'));}})()""")
                 if r!='ok':bad('%d: muscle mini badge: %s'%(W,r))
+                r=pg.evaluate("""(async()=>{var w=ms=>new Promise(r=>setTimeout(r,ms));var bk=localStorage.getItem(WR_SESS),o0=localStorage.getItem(WO_KEY);try{wlClose();goTab('training',document.querySelector('.tab[data-tab=training]'));await w(300);
+                  var o=woLoad(),p=o.progs.filter(x=>x.name==='หลัง + อก')[0]||o.progs[0];var P=o.progs.filter(x=>x===p)[0];var e1=p.items[0].ex,e2=p.items[1].ex,y=addDays(TODAY_STR,-7);
+                  o.lifts=(o.lifts||[]).filter(l=>l.date!==TODAY_STR).concat([{id:'t1',date:y,ex:e1,pg:p.id,sets:[{w:20,r:10},{w:20,r:10}]},{id:'t2',date:y,ex:e2,pg:p.id,sets:[{w:30,r:12}]}]);o.logs.push({id:'tl',date:y,kind:'prog',progId:p.id,name:p.name,min:50});woSave(o);
+                  localStorage.setItem(WR_SESS,JSON.stringify({pid:p.id,date:TODAY_STR,cur:0,t0:Date.now()-3600000,ex:[{id:e1,sets:[{w:22.5,r:10,dn:1,t:Date.now()},{w:22.5,r:10,dn:1}]},{id:e2,sets:[{w:30,r:10,dn:1},{w:30,r:10,dn:0}]}]}));
+                  renderWorkout();await w(150);var b=document.querySelector('#page-training .wr-end');if(!b)return 'no end button';b.click();await w(150);
+                  var m=document.querySelector('#overlay.open .ws-kp'),rs=document.querySelectorAll('#overlay.open .ws-r');if(!m||rs.length!==2)return 'summary '+!!m+' '+rs.length;var t=document.querySelector('#overlay.open .modal').textContent;
+                  if(t.indexOf('+2.5 กก.')<0||t.indexOf('-2 ครั้ง')<0||t.indexOf('3/4')<0||t.indexOf('+10 นาที')<0||t.indexOf('PR')<0)return 'text '+t.slice(0,300);
+                  [...document.querySelectorAll('#overlay.open .ws-cta button')].pop().click();await w(200);var o2=woLoad();if(o2.lifts.filter(l=>l.date===TODAY_STR).length!==2||localStorage.getItem(WR_SESS)||document.getElementById('wl-ov'))return 'save';
+                  renderWorkout();await w(100);var v=[...document.querySelectorAll('#page-training .wr-gh')].find(x=>x.textContent.indexOf('ดูสรุปวันนี้')>=0);if(!v)return 'no view btn';v.click();await w(120);
+                  return document.querySelectorAll('#overlay.open .ws-r').length===2?'ok':'saved view';}
+                  finally{closeModal();if(bk)localStorage.setItem(WR_SESS,bk);else localStorage.removeItem(WR_SESS);if(o0)localStorage.setItem(WO_KEY,o0);_wrS=null;goTab('main',document.querySelector('.tab[data-tab=main]'));}})()""")
+                if r!='ok':bad('%d: end workout summary vs last time: %s'%(W,r))
                 r=pg.evaluate("""(async()=>{localStorage.removeItem('ps_v1');goTab('personal',document.querySelector('.tab[data-tab=personal]'));
                   psMerge({birth:'2000-01-15',chapters:[{t:'บท A',a:'18–20',dt:'2018–2020',bl:['เดิม']}]});await new Promise(r=>setTimeout(r,200));
                   if(innerWidth<761){psView('st');if(!document.querySelector('.ps-stb').offsetHeight||document.querySelector('.ps-main').offsetHeight||document.querySelector('.ps-awb').offsetHeight)return 'mobile st view';}
