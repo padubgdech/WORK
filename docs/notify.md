@@ -41,3 +41,8 @@
   - Monthly stats go in `ntf_reply_stats`.
   - Action `ntfQuota` returns `{limit, used, reply}`. The usage comes from LINE's `/v2/bot/message/quota` + `/quota/consumption`.
   - The settings view shows a usage bar (`#ntf-quota`).
+
+**2 Jan 2027 — `tl` type (timeline blocks + routines).**
+- `ntfTlItems_` reads `ui__fplan` (`sched[day]` blocks with stored name `n`, routines `rtd[day] || rt || NTF_RT0_`). Fires in
+  `[start − lead, start + 10 min)`, dedupe key `tl:<day>:<b:id|r:id>:<start>`. Settings `tl:{on,lead:0|5|10,rt}` (card in ⚙︎ view).
+- Not held by quiet hours (user scheduled it). Shown in the bell timeline via `ntfUpcoming_`.

@@ -122,7 +122,7 @@ with sync_playwright() as p:
                   var li=document.querySelectorAll('.ntf-li').length,un=document.querySelectorAll('.ntf-li.un').length;ntfView('today');var tl=document.querySelectorAll('.ntf-tl').length,nx=document.querySelectorAll('.ntf-tl.nx').length,ps=document.querySelectorAll('.ntf-tl.past').length;
                   ntfView('alarm');var al=document.querySelectorAll('.ntf-al').length,off=document.querySelectorAll('.ntf-al.off').length;ntfView('set');await new Promise(r=>setTimeout(r,400));var cards=document.querySelectorAll('.ntf-card').length,chips=document.querySelectorAll('.ntf-chips button').length,qt=(document.getElementById('ntf-quota')||{}).textContent||'';
                   var pn=document.querySelector('.ntf-pn').getBoundingClientRect(),over=pn.right>innerWidth+1||pn.left<-1;ntfClose();
-                  return li==2&&un==1&&tl==4&&nx==1&&ps==1&&al==2&&off==1&&cards==7&&chips>=14&&qt.indexOf('42')>=0&&!over?'ok':JSON.stringify({li,un,tl,nx,ps,al,off,cards,chips,over,qt});})()""")
+                  return li==2&&un==1&&tl==4&&nx==1&&ps==1&&al==2&&off==1&&cards==8&&chips>=14&&qt.indexOf('42')>=0&&!over?'ok':JSON.stringify({li,un,tl,nx,ps,al,off,cards,chips,over,qt});})()""")
                 if r!='ok':bad('%d: notifications: %s'%(W,r))
                 r=pg.evaluate("""(async()=>{goTab('training',document.querySelector('.tab[data-tab=training]'));await new Promise(r=>setTimeout(r,700));
                   var sl=document.querySelector('.wb-slim'),r1=document.querySelector('#wo .wb-r1'),td=document.querySelector('.wb-today');if(!td)return 'no today';
@@ -243,6 +243,30 @@ with sync_playwright() as p:
                   var fl=document.querySelector('link[rel=stylesheet][href*="IBM+Plex+Sans"]');if(!fl||fl.href.indexOf('Mitr')>=0||fl.href.indexOf('300')>=0)return 'start fonts';if(!nxFontsLoad._d)return 'note fonts not loaded after note tab';return 'ok';}
                   finally{if(g0)localStorage.setItem('wo_hg',g0);else localStorage.removeItem('wo_hg');_woHG=g0||'ov';goTab('main',document.querySelector('.tab[data-tab=main]'));}})()""")
                 if r!='ok':bad('%d: health insight sub-tabs: %s'%(W,r))
+                r=pg.evaluate("""(async()=>{var w=ms=>new Promise(r=>setTimeout(r,ms));var T=TODAY_STR,Y=addDays(T,-1),x0=localStorage.getItem(WO_EXT),o0=localStorage.getItem(WO_KEY),bt=todayTasks;try{localStorage.removeItem('khum_fplan_v1');
+                  var x=woExt();x.fitbit=x.fitbit||{};x.fitbit.days=x.fitbit.days||{};x.fitbit.days[T]={sl:{m:400,st:'21:20',en:'05:10'}};x.fitbit.days[Y]={sl:{m:400,st:'21:10',en:'05:00'}};localStorage.setItem(WO_EXT,JSON.stringify(x));
+                  var o=woLoad();o.logs.push({id:'rtx',date:T,kind:'prog',min:30});woSave(o);_tlFx.t=0;_tlStk={};
+                  var sl=tlRt(Y).filter(r=>r.id==='sleep')[0],ex=tlRt(T).filter(r=>r.id==='ex')[0],rd=tlRt(T).filter(r=>r.id==='read')[0];
+                  if(tlRtSt(Y,sl).st!=='done'||tlRtSt(T,ex).st!=='done'||tlRtSt(T,rd).st!=='wait')return 'status '+[tlRtSt(Y,sl).st,tlRtSt(T,ex).st,tlRtSt(T,rd).st];
+                  if(tlRtStreak('sleep')<2)return 'streak '+tlRtStreak('sleep');
+                  tlRtDlg(T,'read');await w(80);var tk=document.querySelector('#overlay.open .rt-tk');if(!tk)return 'no tick btn';tk.click();await w(100);if(!tlRtTick(T,'read'))return 'tick';
+                  goTab('main',document.querySelector('.tab[data-tab=main]'));fcSetView('focus');await w(150);if(!document.querySelector('#main-od .tl-slp'))return 'sleep bar';if(!document.querySelector('#main-od .tl-rst.done'))return 'badge';
+                  todayTasks=[{id:'d1',name:'งาน D1',priority:'Low',actionDate:T,endDate:T,done:false},{id:'d2',name:'งาน D2',priority:'Low',actionDate:T,endDate:T,done:true}];
+                  var P=fcPlan();P.sched={};P.sched[T]=[{id:'s1',k:'d1',n:'งาน D1',s:600,d:60},{id:'s2',k:'d2',n:'งาน D2',s:700,d:60}];P.focus={d:T,items:['d1','d2']};fcPlanSave(P);
+                  var S=dayStats(T);if(S.b.join()!=='1,2'||S.f.join()!=='1,2')return 'stats '+S.b+' '+S.f;
+                  dayCloseDlg();await w(100);if(document.querySelectorAll('#dc-left input').length!==1)return 'left';[...document.querySelectorAll('#overlay.open .ws-cta button')].pop().click();await w(100);
+                  var P2=fcPlan();if(!P2.days||!P2.days[T]||P2.days[T].mv!==1)return 'saved';if(!tlList(addDays(T,1)).some(b=>b.k==='d1')||tlList(T).some(b=>b.k==='d1'))return 'moved';if((P2.mv||{}).d1.b!=='tmr')return 'focus mv';
+                  goTab('summary',document.querySelector('.tab[data-tab=summary]'));await w(300);if(!document.querySelector('#rv .rvp'))return 'review card';return 'ok';}
+                  finally{closeModal();todayTasks=bt;localStorage.removeItem('khum_fplan_v1');if(x0)localStorage.setItem(WO_EXT,x0);else localStorage.removeItem(WO_EXT);if(o0)localStorage.setItem(WO_KEY,o0);_tlFx.t=0;goTab('main',document.querySelector('.tab[data-tab=main]'));localStorage.removeItem('khum_mview');_mView='topic';renderMain();}})()""")
+                if r!='ok':bad('%d: routine auto-check + close day: %s'%(W,r))
+                r=pg.evaluate("""(async()=>{var w=ms=>new Promise(r=>setTimeout(r,ms));var bk=localStorage.getItem(WR_SESS),o0=localStorage.getItem(WO_KEY);try{wlClose();goTab('training',document.querySelector('.tab[data-tab=training]'));await w(250);
+                  var o=woLoad(),p=o.progs.filter(x=>x.name==='หลัง + อก')[0]||o.progs[0],it=p.items.filter(i=>(wrExObj(o,i.ex)||{}).type!=='time')[0],e1=it.ex,tr=+it.reps||+wrExObj(o,e1).reps||10;delete o.next;woSave(o);
+                  localStorage.setItem(WR_SESS,JSON.stringify({pid:p.id,date:TODAY_STR,cur:0,t0:Date.now()-1800000,ex:[{id:e1,sets:[1,2,3].map(()=>({w:20,r:tr,dn:1}))}]}));renderWorkout();await w(100);wrEndDay();await w(150);
+                  var nx=document.querySelector('#ws-nx input');if(!nx||!nx.checked||nx.dataset.w!=='22.5')return 'sug '+(nx&&nx.dataset.w);
+                  [...document.querySelectorAll('#overlay.open .ws-cta button')].pop().click();await w(200);var o2=woLoad();if(!o2.next||!o2.next[e1]||o2.next[e1].w!==22.5)return 'saved next';
+                  localStorage.removeItem(WR_SESS);_wrS=null;wrSess(p.id);await w(100);var s0=_wrS.ex.filter(e=>e.id===e1)[0];closeModal();return s0&&s0.sets[0].w===22.5&&s0.sets[2].w===22.5?'ok':'prefill '+JSON.stringify(s0&&s0.sets[0]);}
+                  finally{closeModal();wlClose();if(bk)localStorage.setItem(WR_SESS,bk);else localStorage.removeItem(WR_SESS);if(o0)localStorage.setItem(WO_KEY,o0);_wrS=null;goTab('main',document.querySelector('.tab[data-tab=main]'));}})()""")
+                if r!='ok':bad('%d: workout next-time plan: %s'%(W,r))
                 r=pg.evaluate("""(async()=>{var w=ms=>new Promise(r=>setTimeout(r,ms));var bk=localStorage.getItem(WP_KEY),bo=localStorage.getItem(WO_KEY);
                   try{goTab('training',document.querySelector('.tab[data-tab=training]'));await w(400);var b=document.querySelector('#page-training .wb-sw');if(!b)return 'no switch button';b.click();await w(150);
                   if(!document.querySelector('#overlay.open .wr-swl'))return 'no dialog';var part=document.querySelector('#overlay.open .wr-swp[data-c=chest]');
@@ -336,7 +360,7 @@ with sync_playwright() as p:
                   var pg=document.getElementById('page-summary');if(!pg.classList.contains('show'))return 'history did not redirect';var c=pg.querySelectorAll('.rv-c').length,big=+(pg.querySelector('.rv-big')||{}).textContent,rows=pg.querySelectorAll('.rv-hr').length,late=pg.querySelectorAll('.rv-tg.late').length,ai=(document.getElementById('rv-ai')||{}).textContent;
                   var tab=!!document.querySelector('.tabs .tab[data-tab=history]');rvSet(30);await w(300);var b30=+pg.querySelector('.rv-big').textContent,bars=pg.querySelectorAll('.rv-bars>div').length;
                   pg.querySelector('.rv-hr').click();await w(200);var md=!!document.querySelector('#overlay.open');closeModal();var over=document.documentElement.scrollWidth>innerWidth+1;rvSet(7);goTab('main',document.querySelector('.tab[data-tab=main]'));
-                  return c===8&&big>0&&rows>=4&&late>=1&&ai==='ทดสอบ'&&!tab&&b30===14&&bars===30&&md&&!over?'ok':JSON.stringify({c,big,rows,late,ai,tab,b30,bars,md,over});})()""")
+                  return c===9&&big>0&&rows>=4&&late>=1&&ai==='ทดสอบ'&&!tab&&b30===14&&bars===30&&md&&!over?'ok':JSON.stringify({c,big,rows,late,ai,tab,b30,bars,md,over});})()""")
                 if r!='ok':bad('%d: review page (ทบทวน): %s'%(W,r))
                 r=pg.evaluate("""(async()=>{var w=ms=>new Promise(r=>setTimeout(r,ms));goTab('summary',document.querySelector('.tab[data-tab=summary]'));await w(600);var calls=[];var oa=api;
                   window.api=function(p,cb){calls.push(p.action);return oa(p,cb);};var b=document.getElementById('rv-rf');b.click();var dis=document.getElementById('rv-rf').disabled;b.click();await w(1200);window.api=oa;

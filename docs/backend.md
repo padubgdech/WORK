@@ -50,3 +50,10 @@ Dashboard actions installed in the LINE/Rudy Apps Script project. Read before ch
 - index.html ~1.7 MB / gzip ~445 KB · วัดด้วย CPU ช้าลง 4 เท่า: first paint ~0.4 วิ, DOMContentLoaded ~0.6 วิ → ตัวถ่วงคือเน็ต ไม่ใช่การประมวลผล จึงยังไม่แยกไฟล์ (แยกต้องรื้อโครงสร้างทั้งแอป เสี่ยงกว่าที่ได้)
 - sw.js: มีตัวเก็บไว้ → รอเน็ตแค่ 1.5 วิ (เดิม 3.5) แล้วเปิดตัวเก็บไว้ · เน็ตตอบทีหลังและไฟล์เปลี่ยน (ETag/Last-Modified) → เก็บตัวใหม่ + ส่ง `sw-updated` → ปุ่ม "มีเวอร์ชันใหม่ · แตะเพื่อโหลด"
 - ฟอนต์: ตัด IBM Plex weight 300 (ไม่ได้ใช้) · Sarabun/Noto Serif Thai/Mitr (ฟอนต์เลือกได้ของ Note) โหลดตอนเปิด Note ครั้งแรก (`nxFontsLoad`) · preconnect script.google.com
+
+## Rudy ทนขึ้น (2 ม.ค. 2027)
+- `gas/rudy-queue.gs` (ไฟล์ใหม่): trigger ทุกนาทีเรียก `rqTick` แทน `processMessage` → จด `rq_inflight {m,n,at}` ก่อนเรียก processMessage, จบแล้วลบ
+  · เจอ inflight อายุ >6.5 นาที = รอบก่อนโดน GAS ตัด → ใส่คืน pending_message + push "⏳ ระบบช้า กำลังลองใหม่" (ลองใหม่ 1 ครั้ง แล้วขอให้ส่งใหม่)
+  · อายุน้อยกว่า = ยังทำอยู่ → ข้าม (ไม่ใช้ LockService ไม่ให้ ntfTick ต้องรอ) · ข้อความใหม่ระหว่างลองใหม่ → `rq_q`
+  · ติดตั้ง `rqSetup()` (ลบ trigger processMessage) · ย้อน `rqUndo()` · ดูสถานะ `rqStatus()`
+- `rudyAgent_`: งบเวลา `RUDY_BUDGET_MS_` 240 วิ → หยุดแล้วตอบว่าระบบช้า · LINE เกิน 90 วิ ส่ง "⏳ กำลังทำให้อยู่" 1 ครั้ง · ไม่ retry รุ่นใหญ่ถ้าใช้เวลาไปเกินครึ่งงบ

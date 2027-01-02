@@ -307,3 +307,8 @@ Workout `wo*` and the separate GAS project "KHUMTONE Health" (`gas/health-sync.g
 - หน้ายาว ~8,000px บนมือถือ → แบ่ง 4 กลุ่ม (`woInsightHtml`): ภาพรวม (fresh, hero, ไทม์ไลน์, ดีที่สุด/แย่ที่สุด) · กิจกรรม (ก้าว, นาทีออกกำลัง, ปฏิทิน, ประวัติ) · นอน·หัวใจ (นอน, RHR, HRV, ความสัมพันธ์) · ตัวชี้วัด·ผลตรวจ (การ์ดนาฬิกา aside, น้ำหนัก, Evolt, ผลตรวจประจำปี, ตา)
 - กลุ่ม = `.woi-g{display:contents}` + `data-g` · <760px ซ่อนกลุ่มอื่นตาม class `hg-*` บน `.woi-L` · แถบ `.woi-hg` sticky · `woHGSet` สลับโดยไม่ render ใหม่ · จำใน `wo_hg` · คอมเห็นครบเหมือนเดิม (แถบซ่อน)
 - smoke: `health insight sub-tabs`
+
+## แผนครั้งหน้า (2 ม.ค. 2027 — mockup D)
+- หน้าสรุป (`wrSumDlg`) มีส่วน "ครั้งหน้าลองแบบนี้": `wrNextSug` (double progression) — มีน้ำหนัก: ครบทุกเซ็ตและถึงครั้งเป้า (program item reps || x.reps || 10) → +2.5 กก. (<10 กก. → +1) ไม่งั้นน้ำหนักเดิม +1 ครั้ง · ไม่ครบเซ็ต = ทำซ้ำเหมือนวันนี้ · BW +1 ครั้ง · จับเวลา +5 วิ
+- ติ๊ก = บันทึกลง `o.next[exId]={w,r,s,at}` (pre: ตอนกดบันทึก `wrSumSave`; saved: ปุ่ม "ใช้แผนครั้งหน้า") · ไม่ติ๊ก = ลบของเดิม
+- `wrSess` เซสชันใหม่: `wrNextFill` ใส่ค่าจาก o.next ให้ทุกเซ็ต (`e.nx=true`) · smoke: `workout next-time plan`

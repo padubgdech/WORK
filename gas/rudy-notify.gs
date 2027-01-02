@@ -7,8 +7,8 @@
 // ห้ามรบกวน: เก็บไว้ส่งตอนหมดช่วง ยกเว้นนัด (ev) · ปิดทั้งระบบชั่วคราว: NTF_OFF = 1
 // ประหยัดโควตา LINE: doPost เก็บ replyToken → processMessage ตั้ง _replyTok → pushToSelf ลอง reply ก่อน (ฟรี) ไม่ได้ค่อย push · สถิติ ntf_reply_stats
 
-var NTF_DEF_ = { ev: { on: true, lead: 30, travel: true }, task: { on: true, time: '16:00' }, rem: { on: true }, trip: { on: true, checkin: true, pack: true }, alarm: { on: true }, wo: { on: true, time: '18:00', sync: true }, quiet: { on: true, from: '22:00', to: '07:00' } };
-var NTF_IC_ = { ev: '📅', task: '✅', rem: '⏰', trip: '✈️', alarm: '⏰', wo: '🏃' };
+var NTF_DEF_ = { ev: { on: true, lead: 30, travel: true }, task: { on: true, time: '16:00' }, rem: { on: true }, trip: { on: true, checkin: true, pack: true }, alarm: { on: true }, wo: { on: true, time: '18:00', sync: true }, tl: { on: true, lead: 5, rt: true }, quiet: { on: true, from: '22:00', to: '07:00' } };
+var NTF_IC_ = { ev: '📅', task: '✅', rem: '⏰', trip: '✈️', alarm: '⏰', wo: '🏃', tl: '🗓️' };
 var _replyTok = '';
 
 function ntfP_() { return PropertiesService.getScriptProperties(); }
@@ -231,11 +231,13 @@ if (changed) ntfPut_('ntf_rem', rems.filter(function (rm) { return !rm.gone; }))
 if (s.trip.on) ntfTripItems_(s, now, mark).forEach(function (x) { items.push(x); });
 // 5) ออกกำลังกาย
 if (s.wo.on) ntfWoItems_(s, now, mark).forEach(function (x) { items.push(x); });
+// 6) บล็อกเวลา + กิจวัตรบนไทม์ไลน์ (2 ม.ค. 2027)
+if (s.tl && s.tl.on) ntfTlItems_(s, now, mark).forEach(function (x) { items.push(x); });
 // ห้ามรบกวน: พักไว้ (ยกเว้นนัด)
 var q = ntfGet_('ntf_q', []);
 var quiet = ntfInQuiet_(now.hm, s.quiet);
 var go = [];
-items.forEach(function (x) { if (quiet && x.k !== 'ev') q.push(x); else go.push(x); });
+items.forEach(function (x) { if (quiet && x.k !== 'ev' && x.k !== 'tl') q.push(x); else go.push(x); });
 if (!quiet && q.length) { go = q.concat(go); q = []; }
 ntfPut_('ntf_q', q.slice(-20));
 // ล้างกุญแจกันซ้ำเก่ากว่า 3 วัน
@@ -248,6 +250,29 @@ Logger.log('ntfTick error: ' + err);
 _dxInternal_ = prevInt;
 lock.releaseLock();
 }
+}
+
+// ---------- ไทม์ไลน์หน้างานวันนี้ (2 ม.ค. 2027) ----------
+// อ่าน ui__fplan (แผนโฟกัสที่แดชบอร์ด sync ไว้): sched[วัน]=[{id,k,n,s,d}] (s,d = นาที) · กิจวัตร rtd[วัน] || rt || ค่าเริ่มต้น
+// เตือนเมื่อ now อยู่ในช่วง [เริ่ม − lead, เริ่ม + 10 นาที) · กันซ้ำด้วย ntf_sent · ส่งแม้ช่วงห้ามรบกวน (ผู้ใช้ลงเวลาเอง)
+var NTF_RT0_ = [{ id: 'sleep', n: 'นอน', s: 1260, d: 480 }, { id: 'ex', n: 'ออกกำลังกาย', s: 330, d: 120 }, { id: 'read', n: 'อ่านหนังสือ', s: 480, d: 60 }];
+function ntfM2S_(m) { m = ((Math.round(m) % 1440) + 1440) % 1440; return ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + (m % 60)).slice(-2); }
+function ntfPlan_() { try { return ntfStore_(['ui__fplan']).ui__fplan || {}; } catch (e) { return {}; } }
+function ntfTlList_(P, d, s) {
+var out = [];
+((P.sched || {})[d] || []).forEach(function (b) { out.push({ id: 'b:' + b.id, s: +b.s || 0, d: +b.d || 60, n: b.n || 'งานที่ลงเวลาไว้', rt: false }); });
+if (!s.tl || s.tl.rt !== false) { var R = (P.rtd && P.rtd[d]) || P.rt || NTF_RT0_; (R || []).forEach(function (r) { out.push({ id: 'r:' + r.id, s: +r.s || 0, d: +r.d || 60, n: r.n || 'กิจวัตร', rt: true }); }); }
+return out;
+}
+function ntfTlItems_(s, now, mark) {
+var P = ntfPlan_(), out = [], nm = +now.hm.slice(0, 2) * 60 + (+now.hm.slice(3, 5)), lead = +((s.tl || {}).lead) || 0;
+ntfTlList_(P, now.d, s).forEach(function (x) {
+if (nm >= x.s - lead && nm < x.s + 10 && mark('tl:' + now.d + ':' + x.id + ':' + x.s)) {
+var left = x.s - nm;
+out.push({ k: 'tl', t: x.n + ' ' + ntfM2S_(x.s) + '–' + ntfM2S_(x.s + x.d), s: (x.rt ? 'กิจวัตร · ' : 'บล็อกที่ลงเวลาไว้ · ') + (left > 0 ? 'อีก ' + left + ' นาที' : 'ถึงเวลาแล้ว'), q: x.rt ? [] : ['เตือนอีก 10 นาที'] });
+}
+});
+return out;
 }
 
 function ntfTripItems_(s, now, mark) {
@@ -307,6 +332,7 @@ var dow = new Date(d + 'T12:00:00+07:00').getDay();
 var hit = a.rep ? (a.rep === 'daily' || (a.rep === 'weekdays' && dow > 0 && dow < 6)) : a.d === d;
 if (hit) out.push({ k: 'alarm', ms: ntfMs_(d, a.hm), t: 'ปลุก ' + a.hm + ' · ' + a.label, s: a.sent ? 'ส่งเข้า iPhone แล้ว' : 'รอส่งเข้า iPhone', id: a.id });
 });
+if (s.tl && s.tl.on) { var lead0 = +s.tl.lead || 0; ntfTlList_(ntfPlan_(), d, s).forEach(function (x) { out.push({ k: 'tl', ms: ntfMs_(d, ntfM2S_(x.s)) - lead0 * 60000, t: x.n + ' ' + ntfM2S_(x.s) + '–' + ntfM2S_(x.s + x.d), s: x.rt ? 'กิจวัตร' : 'บล็อกเวลา' }); }); }
 if (s.wo.on) { try { var pl = ((ntfStore_(['workout__plan']).workout__plan || {}).d || {})[d] || []; pl = pl.filter(function (x) { return x.k !== 'rest'; }); if (pl.length) out.push({ k: 'wo', ms: ntfMs_(d, s.wo.time), t: 'เช็กแผนออกกำลังกาย (' + pl.length + ' รายการ)', s: 'ถ้ายังไม่ได้เล่นจะเตือน' }); } catch (e) {} }
 out.forEach(function (x) { x.hm = ntfHm_(x.ms); x.past = x.ms < now.ms; });
 out.sort(function (a, b) { return a.ms - b.ms; });

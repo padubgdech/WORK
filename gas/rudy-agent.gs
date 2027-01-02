@@ -340,6 +340,7 @@ return { key: key, total: txt.length, offset: o, text: txt.slice(o, o + 7000), m
 return { ok: false, error: 'not found' };
 }
 
+var RUDY_BUDGET_MS_ = 240000;
 function rudyAgent_(msg, opt) {
 opt = opt || {};
 _rudyActs_ = []; _rudySeen_ = {};
@@ -361,6 +362,10 @@ var start = contents.length;
 for (var attempt = 0; attempt < 2; attempt++) {
 var calledLite = models[0] === 'gemini-3.5-flash-lite';
 for (var step = 0; step < RUDY_MAX_STEPS_; step++) {
+// 2 ม.ค. 2027: งบเวลา — LINE ทำนานเกิน 90 วิ แจ้ง "กำลังทำ" 1 ครั้ง · เกิน 4 นาที หยุดแล้วตอบว่าระบบช้า (กัน GAS ตัดที่ 6 นาทีจนข้อความหาย)
+var el = Date.now() - t0;
+if (opt.src === 'line' && !opt._warned && el > 90000) { opt._warned = true; try { pushToSelf('⏳ กำลังทำให้อยู่ค่ะ งานนี้ใช้เวลานานหน่อยนะคะ'); } catch (e) {} }
+if (el > RUDY_BUDGET_MS_) { if (!reply) reply = nCalls ? 'ทำไปได้บางส่วนแล้วค่ะ แต่ระบบช้าเกินไปเลยหยุดไว้ก่อน ลองสั่งต่ออีกครั้งนะคะ' : 'ขอโทษค่ะ ตอนนี้ระบบ AI ช้ามาก ลองส่งใหม่อีกครั้งนะคะ'; break; }
 var body = JSON.parse(JSON.stringify(base));
 body.contents = contents;
 var g = geminiGenerate_(body, { models: models, raw: true });
@@ -386,7 +391,7 @@ contents.push({ role: 'user', parts: resp });
 }
 // กันรุ่นเล็กตอบว่า "ทำแล้ว" โดยไม่ได้เรียกเครื่องมือจริง → ลองใหม่ด้วยรุ่นที่ฉลาดกว่า 1 ครั้ง
 var claims = /บันทึกเซ็ต|ทำแล้ว|เรียบร้อย|ลบ.{0,30}แล้ว|เพิ่ม.{0,30}แล้ว|ย้าย.{0,30}แล้ว|ปิด.{0,30}แล้ว|ลง.{0,20}แล้ว|จำไว้|ลืม.{0,20}แล้ว/;
-if (attempt === 0 && calledLite && !nCalls && claims.test(reply) && /เพิ่ม|ย้าย|เลื่อน|ปิด|เสร็จ|ลง|นัด|จำ|ลืม|ปักหมุด|แก้|เปลี่ยน|ทำ/.test(msg)) {
+if (attempt === 0 && calledLite && !nCalls && Date.now() - t0 < RUDY_BUDGET_MS_ / 2 && claims.test(reply) && /เพิ่ม|ย้าย|เลื่อน|ปิด|เสร็จ|ลง|นัด|จำ|ลืม|ปักหมุด|แก้|เปลี่ยน|ทำ/.test(msg)) {
 Logger.log('rudyAgent: lite claimed an action without tools, retrying');
 contents = contents.slice(0, start);
 models = ['gemini-3.8-flash', 'gemini-4-hydrogen'];
