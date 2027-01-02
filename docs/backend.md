@@ -57,3 +57,5 @@ Dashboard actions installed in the LINE/Rudy Apps Script project. Read before ch
   · อายุน้อยกว่า = ยังทำอยู่ → ข้าม (ไม่ใช้ LockService ไม่ให้ ntfTick ต้องรอ) · ข้อความใหม่ระหว่างลองใหม่ → `rq_q`
   · ติดตั้ง `rqSetup()` (ลบ trigger processMessage) · ย้อน `rqUndo()` · ดูสถานะ `rqStatus()`
 - `rudyAgent_`: งบเวลา `RUDY_BUDGET_MS_` 240 วิ → หยุดแล้วตอบว่าระบบช้า · LINE เกิน 90 วิ ส่ง "⏳ กำลังทำให้อยู่" 1 ครั้ง · ไม่ retry รุ่นใหญ่ถ้าใช้เวลาไปเกินครึ่งงบ
+- **Version 213 (2 ม.ค. 2027 14:17)** บน deployment เดิม (…FrnjvFc4eHA): rudy-notify.gs (tl), rudy-agent.gs (งบเวลา), ไฟล์ใหม่ rudy-queue.gs · รัน `rqSetup` แล้ว — triggers ตอนนี้: eveningReview, rqTick, morningRoutine, ntfTick, dxMainWarm
+- ข้อจำกัดที่ยังเหลือ: `doPost` (รหัส.gs) เขียนทับ `pending_message` ถ้าส่ง 2 ข้อความภายในนาทีเดียว ข้อความแรกอาจหาย (ไม่ได้แก้ รหัส.gs)

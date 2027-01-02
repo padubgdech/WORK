@@ -41,7 +41,7 @@ Shared frontend core (all tabs): JSONP `api()` reads, `apiS()` write queue, `nxP
 ## Pending
 1. Security: rotate the old LINE/Notion/Gemini tokens (still in GAS version history) — details in `docs/auth-security.md`. Emergency unlock: run `authDisable`.
 2. Separate HR/employee app: profile "แก้ไขข้อมูล" opens the first-login modal (only "ออกจากระบบ", no ✕, save button stuck on "กำลังบันทึก..."). Location of that code unknown — ask Dech.
-3. Workout phase 2: Rudy LINE workout reminders (not started). Fitbit Air last synced to Google 24 Nov 2026 (Dech must sync the app); iPhone Shortcut set-up is on Dech's side.
+3. Workout phase 2: Rudy LINE workout reminders — partly done 2 Jan 2027 via timeline/routine reminders (`tl` type in rudy-notify.gs, see docs/notify.md). Fitbit Air last synced to Google 24 Nov 2026 (Dech must sync the app); iPhone Shortcut set-up is on Dech's side.
 
 ## Working notes (learned the hard way)
 - Dech's machine is a **Mac**: in the Apps Script editor use `cmd+…` (cmd+a, cmd+z, cmd+f, cmd+s). Ctrl shortcuts get typed as text.
