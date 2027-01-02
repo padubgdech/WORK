@@ -118,7 +118,7 @@ div.note-card{cursor:text}div.note-card:hover{transform:none}
 /* Compact 3-per-row task grid (Main page งานค้าง/กำลังดำเนินการ/etc) — same tcCard markup, just resized via cascade */
 /* งานวันนี้ · มุมมองโฟกัส (30 ธ.ค.) */
 .tl-rt{position:absolute;top:15px;bottom:0;box-sizing:border-box;border-radius:8px;background:color-mix(in srgb,var(--c) 11%,transparent);border:0;color:color-mix(in srgb,var(--c) 75%,#17151f);font-size:11px;font-weight:700;padding:5px 8px;display:flex;align-items:flex-start;gap:5px;white-space:nowrap;overflow:hidden;cursor:grab;touch-action:none;user-select:none;z-index:1}
-.tl-rt small{font-weight:500;opacity:.75}.tl-ic{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:6px;background:color-mix(in srgb,var(--c,#6A2BF0) 22%,#fff);flex:none}.rt-ic .tl-ic{width:30px;height:30px;border-radius:9px;background:color-mix(in srgb,currentColor 14%,#fff)}.tl-rt.cy{cursor:pointer;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--c) 11%,transparent) 0 8px,color-mix(in srgb,var(--c) 6%,transparent) 8px 16px)}.tl-ev{z-index:2}.tl-rt.ov2{}.tl-rt.ov2{box-shadow:inset 0 0 0 1.5px var(--c)}.tl-rt .tl-rs{width:8px}.tl-rt .tl-rs:after{top:6px;bottom:auto;height:14px;opacity:.5}
+.tl-rt small{font-weight:500;opacity:.75}.tl-rt.nr{flex-direction:column;gap:2px;padding:4px 5px;white-space:normal;line-height:1.15;font-size:10.5px}.tl-rt.nr small{font-size:9.5px}.tl-rt.xs small,.tl-rt.xs .tl-rn{display:none}.tl-ic{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:6px;background:color-mix(in srgb,var(--c,#6A2BF0) 22%,#fff);flex:none}.rt-ic .tl-ic{width:30px;height:30px;border-radius:9px;background:color-mix(in srgb,currentColor 14%,#fff)}.tl-rt.cy{cursor:pointer;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--c) 11%,transparent) 0 8px,color-mix(in srgb,var(--c) 6%,transparent) 8px 16px)}.tl-ev{z-index:2}.tl-rt.ov2{}.tl-rt.ov2{box-shadow:inset 0 0 0 1.5px var(--c)}.tl-rt .tl-rs{width:8px}.tl-rt .tl-rs:after{top:6px;bottom:auto;height:14px;opacity:.5}
 .tl-rtb{border:0;background:#f3f1f8;color:#5b5770;border-radius:999px;padding:4px 10px;font:inherit;font-size:11px;font-weight:600;cursor:pointer}
 .rt-row{display:flex;gap:6px;align-items:center;margin-bottom:8px}.rt-row input{border:1px solid #e4e2ea;border-radius:10px;padding:8px;font-size:14px;font-family:inherit;min-width:0;box-sizing:border-box}.rt-row input.n{flex:1}.rt-row input[type=time]{width:112px}.rt-row button{border:0;background:#f3f1f8;border-radius:8px;width:30px;height:34px;cursor:pointer;font-size:15px;color:#8a879a;flex:none}
 .tl-rib{background:#fff;border:1px solid #ecebf0;border-radius:16px;padding:10px 14px 8px;margin-bottom:14px}
@@ -132,7 +132,7 @@ div.note-card{cursor:text}div.note-card:hover{transform:none}
 .tl-b.dn{opacity:.55}.tl-b.dn b{text-decoration:line-through}.tl-rs{position:absolute;right:0;top:0;bottom:0;width:9px;cursor:ew-resize}.tl-rs:after{content:'';position:absolute;right:3px;top:12px;bottom:12px;width:2px;border-radius:2px;background:color-mix(in srgb,var(--c) 45%,#fff)}
 .tl-ev{position:absolute;height:24px;box-sizing:border-box;border-radius:7px;background:repeating-linear-gradient(135deg,#f5f4f8,#f5f4f8 6px,#ebe9f0 6px,#ebe9f0 12px);border-left:3px solid #9a97a8;font-size:10.5px;color:#5b5770;padding:4px 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tl-now{position:absolute;top:14px;bottom:0;border-left:2px solid #d0453b;z-index:3;pointer-events:none}.tl-now:before{content:'';position:absolute;left:-5px;top:-4px;width:8px;height:8px;border-radius:50%;background:#d0453b}
-.tl-empty{position:absolute;left:0;right:0;height:40px;display:flex;align-items:center;justify-content:center;font-size:12px;color:#a7a3b5;border:1.5px dashed #e4e2ea;border-radius:10px;pointer-events:none}
+.tl-empty{position:absolute;left:0;right:0;height:40px;z-index:4;background:rgba(255,255,255,.88);display:flex;align-items:center;justify-content:center;font-size:12px;color:#a7a3b5;border:1.5px dashed #e4e2ea;border-radius:10px;pointer-events:none}
 .tl-gh{display:none;position:absolute;top:38px;height:40px;box-sizing:border-box;border:2px dashed #6A2BF0;border-radius:9px;background:rgba(106,43,240,.08);color:#6A2BF0;font-size:11px;font-weight:700;padding:4px 7px;pointer-events:none;z-index:4}
 .fc-tm{border:1px dashed #d6d2e0;background:#fff;color:#9a97a8;border-radius:999px;padding:1px 6px;font-weight:700;font-size:9.5px;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:3px;flex:none;opacity:0;transition:opacity .15s}.fc-sb:hover .fc-tm,.fc-tm.on,.fc-tm:focus{opacity:1}@media(hover:none){.fc-tm{opacity:1}}
 .fc-tm.on{border:0;background:#eef3fd;color:#2f6fe0}.fc-sb[draggable=true]{cursor:grab}
@@ -813,7 +813,7 @@ div.note-card{cursor:text}div.note-card:hover{transform:none}
 .woe-ch{display:flex;align-items:center;gap:10px;margin-bottom:10px;min-width:0}.woe-ch>b{font-size:14.5px}.woe-chr{margin-left:auto;font-size:11.5px;color:#8a879a;display:flex;align-items:center;gap:6px;white-space:nowrap}.woe-chr.old{color:#a7a3b5}
 .woe-ib{border:0;background:transparent;color:#a29fb3;padding:2px;border-radius:50%;cursor:pointer;display:inline-flex;vertical-align:middle;min-width:24px;min-height:24px;align-items:center;justify-content:center}.woe-ib:hover,.woe-ib:focus-visible{color:#6A2BF0;background:#f1ecff;outline:none}
 .woe-big{font-size:28px;font-weight:700;letter-spacing:-.6px}.woe-u{font-size:12px;color:#8a879a;margin-left:3px}.woe-muted{font-size:11.5px;color:#8a879a;margin:0}
-.woe-lnk{border:0;background:none;color:#6A2BF0;font:inherit;font-size:11.5px;font-weight:600;cursor:pointer;padding:0}
+.woe-lnk{border:0;background:none;color:#6A2BF0;font:inherit;font-size:11.5px;font-weight:600;cursor:pointer;padding:0}.wp-wk .woe-lnk[aria-label]{min-width:32px;min-height:32px;font-size:16px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle}.wp-wk .woe-lnk[aria-label]:active{background:rgba(255,255,255,.08)}
 .woe-banner{display:flex;align-items:center;gap:10px;background:#fff8ec;border:1px solid #f6dfb5;color:#7a4b00;border-radius:16px;padding:10px 14px;font-size:12.5px;margin-bottom:14px}.woe-banner b{color:#5a3700}
 .woe-ready{background:linear-gradient(140deg,#1d1a2b,#2b2048);color:#fff;border:0}.woe-ready .woe-ib{color:#c9c3e6}.woe-ready .woe-ib:hover{background:rgba(255,255,255,.12);color:#fff}
 .woe-rd{display:flex;gap:20px;align-items:center}.woe-rd-r{position:relative;flex:0 0 132px}.woe-rd-r>div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}.woe-rd-r b{font-size:46px;font-weight:700;letter-spacing:-1.5px;line-height:1}.woe-rd-r small{color:#c9c3e6;font-size:11px}
@@ -3742,7 +3742,7 @@ function tlRt(ds){var P=fcPlan(),o=P.rtd&&P.rtd[ds];return JSON.parse(JSON.strin
 function tlRtSaveDay(ds,L){var P=fcPlan();P.rtd=P.rtd||{};P.rtd[ds]=L;Object.keys(P.rtd).forEach(function(d){if(d<addDays(TODAY_STR,-14))delete P.rtd[d];});fcPlanSave(P);}
 function tlRtSegs(ds){var out=[];tlRt(ds).forEach(function(r){out.push({r:r,ds:ds,a:r.s,z:Math.min(1440,r.s+r.d)});});tlRt(addDays(ds,-1)).forEach(function(r){if(r.s+r.d>1440)out.push({r:r,ds:addDays(ds,-1),a:0,z:r.s+r.d-1440,cy:1});});return out;}
 function tlRtHtml(ds){return tlRtSegs(ds).map(function(g){var a=Math.max(g.a,TL_H0*60),z=Math.min(g.z,TL_H1*60);if(z<=a)return '';var r=g.r,l=tlPct(a),w=tlPct(z)-l,e=(r.s+r.d)%1440;
-  return '<div class="tl-rt'+(g.cy?' cy':'')+'" style="left:'+l+'%;width:'+w+'%;--c:'+(r.c||'#8a879a')+'" data-rid="'+escH(r.id)+'" data-ds="'+g.ds+'"'+(g.cy?' onclick="tlRtDlg(this.dataset.ds,this.dataset.rid)"':' onpointerdown="tlRPD(event,this)"')+' title="'+escH(r.n)+' · '+tlM2S(r.s)+'–'+tlM2S(e)+'">'+tlRtIc(r)+escH(r.n)+' <small>'+tlM2S(r.s)+'–'+tlM2S(e)+'</small>'+(g.cy?'':'<i class="tl-rs" data-rs="1"></i>')+'</div>';}).join('');}
+  var ppm=innerWidth<760?(innerWidth-60)/360:Math.max(500,Math.min(innerWidth-330,1150))/((TL_H1-TL_H0)*60),bw=(z-a)*ppm;return '<div class="tl-rt'+(g.cy?' cy':'')+(bw<34?' xs':bw<140?' nr':'')+'" style="left:'+l+'%;width:'+w+'%;--c:'+(r.c||'#8a879a')+'" data-rid="'+escH(r.id)+'" data-ds="'+g.ds+'"'+(g.cy?' onclick="tlRtDlg(this.dataset.ds,this.dataset.rid)"':' onpointerdown="tlRPD(event,this)"')+' title="'+escH(r.n)+' · '+tlM2S(r.s)+'–'+tlM2S(e)+'">'+tlRtIc(r)+'<span class="tl-rn">'+escH(r.n)+'</span> <small>'+tlM2S(r.s)+'–'+tlM2S(e)+'</small>'+(g.cy?'':'<i class="tl-rs" data-rs="1"></i>')+'</div>';}).join('');}
 function tlRPD(ev,el){if(ev.button&&ev.button!==0)return;ev.preventDefault();var L=tlRt(el.dataset.ds),r=L.filter(function(x){return x.id===el.dataset.rid;})[0];if(!r)return;
   _tlRtD={el:el,tr:el.parentNode,ds:el.dataset.ds,L:L,r:r,x0:ev.clientX,s0:r.s,d0:r.d,rs:!!(ev.target&&ev.target.dataset&&ev.target.dataset.rs),moved:false};try{el.setPointerCapture(ev.pointerId);}catch(e){}
   el.onpointermove=function(e){var D=_tlRtD;if(!D)return;tlSetR(D.tr);var w=D.tr.getBoundingClientRect().width,dm=Math.round((e.clientX-D.x0)/w*(TL_H1-TL_H0)*60/15)*15;if(Math.abs(e.clientX-D.x0)>4)D.moved=true;if(!D.moved)return;
@@ -4367,7 +4367,6 @@ function woCh(k,cat,title,right,info){return '<div class="woe-ch">'+woTile(k,cat
 function woAna(items){items=items.filter(Boolean);if(!items.length)return '';var C={g:'ok',y:'warn',r:'bad',b:'note'};
   return '<div class="woe-ana">'+items.map(function(x){return '<div><span class="woe-dt '+C[x[0]]+'">'+x[1]+'</span><span>'+x[2]+'</span></div>';}).join('')+'</div>';}
 function woAvg(a){a=a.filter(function(v){return v!=null&&!isNaN(v);});return a.length?a.reduce(function(x,y){return x+y;},0)/a.length:null;}
-function woBase(fn,end,n){var a=[];for(var i=1;i<=(n||14);i++){var v=fn(woFb(addDays(end,-i)));if(v!=null&&!isNaN(+v))a.push(+v);}return woAvg(a);}
 function woRefDay(o){var t=TODAY_STR,f=woFb(t),h=woH(o,t);if(f.steps||f.sl||h.steps||h.sleep)return t;var x=woExt().fitbit||{};return x.last&&x.last<t?x.last:t;}
 function woMinOf(o,d){var f=woFb(d),am=f.am?(f.am.m||0)+(f.am.v||0):0;return Math.max(woDayMin(o,d),am);}
 function woTmin(t){if(!t)return null;var p=t.split(':');var m=+p[0]*60+(+p[1]||0);return m<12*60?m+24*60:m;} // นาทีนับจากเที่ยงวัน (เวลาเข้านอน)
@@ -10638,8 +10637,6 @@ function renderCalDetail(ds){
     }
   }
 }
-function saveDayNote(ds){/* ลบแล้ว */}
-function editDayNote(ds){/* ลบแล้ว */}
 function saveDayNote(ds){
   var el=document.getElementById('cal-ne-'+ds);
   if(!el)return;
