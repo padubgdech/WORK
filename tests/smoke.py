@@ -267,6 +267,19 @@ with sync_playwright() as p:
                   localStorage.removeItem(WR_SESS);_wrS=null;wrSess(p.id);await w(100);var s0=_wrS.ex.filter(e=>e.id===e1)[0];closeModal();return s0&&s0.sets[0].w===22.5&&s0.sets[2].w===22.5?'ok':'prefill '+JSON.stringify(s0&&s0.sets[0]);}
                   finally{closeModal();wlClose();if(bk)localStorage.setItem(WR_SESS,bk);else localStorage.removeItem(WR_SESS);if(o0)localStorage.setItem(WO_KEY,o0);_wrS=null;goTab('main',document.querySelector('.tab[data-tab=main]'));}})()""")
                 if r!='ok':bad('%d: workout next-time plan: %s'%(W,r))
+                r=pg.evaluate("""(async()=>{var w=ms=>new Promise(r=>setTimeout(r,ms));var n0=localStorage.getItem('rudy_notes'),ts=window.toggleSubtask,calls=[];try{goTab('main',document.querySelector('.tab[data-tab=main]'));localStorage.setItem('khum_mview','topic');_mView='topic';
+                  var t=todayTasks[0]||overdueTasks[0];if(!t)return 'no task';t._subtasks=[{id:'b1',name:'ย่อย P1',done:false},{id:'b2',name:'ย่อย P2',done:false}];renderMain();await w(120);
+                  var sp=document.querySelector('.st-item[draggable=true] .st-pin[data-bid=b2]');if(!sp)return 'no pin btn';
+                  var nid=psNewNote();var dt=new DataTransfer();dt.setData('text/khsub',t.id+'|b1');psDrop({dataTransfer:dt,preventDefault:function(){}},nid,document.body);
+                  sp.click();await w(100);var pk=document.querySelectorAll('#overlay.open .ps-pk button');if(pk.length<2)return 'picker '+pk.length;pk[0].click();await w(100);
+                  var n=notesLoad().find(x=>x.id===nid);if(!n||!n.subs||n.subs.length!==2)return 'subs '+JSON.stringify(n&&n.subs);
+                  renderPinned();await w(80);if(document.querySelectorAll('#main-pinned .pin-qn[data-qn="'+nid+'"] .ps-r').length!==2)return 'render';
+                  psHl(nid,0);if(notesLoad().find(x=>x.id===nid).subs[0].hl!=='y')return 'hl';
+                  window.toggleSubtask=function(a,b,c){calls.push([a,b,c]);};psToggle(nid,1);if(!calls.length||calls[0][1]!=='b2'||calls[0][2]!=='false')return 'toggle '+JSON.stringify(calls);
+                  psDel(nid,0);if(notesLoad().find(x=>x.id===nid).subs.length!==1)return 'del';
+                  var nd=notesLoad().length;var dt2=new DataTransfer();dt2.setData('text/khsub',t.id+'|b1');psDrop({dataTransfer:dt2,preventDefault:function(){}},'',document.body);if(notesLoad().length!==nd+1)return 'drop new note';
+                  return 'ok';}finally{window.toggleSubtask=ts;closeModal();if(n0)localStorage.setItem('rudy_notes',n0);else localStorage.removeItem('rudy_notes');localStorage.removeItem('khum_mview');renderPinned();}})()""")
+                if r!='ok':bad('%d: pinned notes with subtasks: %s'%(W,r))
                 r=pg.evaluate("""(async()=>{var w=ms=>new Promise(r=>setTimeout(r,ms));var bk=localStorage.getItem(WP_KEY),bo=localStorage.getItem(WO_KEY);
                   try{goTab('training',document.querySelector('.tab[data-tab=training]'));await w(400);var b=document.querySelector('#page-training .wb-sw');if(!b)return 'no switch button';b.click();await w(150);
                   if(!document.querySelector('#overlay.open .wr-swl'))return 'no dialog';var part=document.querySelector('#overlay.open .wr-swp[data-c=chest]');
