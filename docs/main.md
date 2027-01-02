@@ -140,3 +140,4 @@ Dech: "แก้ไขให้ใช้งานได้ปกติ UX UI ด
 - `tlFindT` = `fcFindT` || `getTask` (fcLibTasks ไม่มีงานที่เสร็จแล้ว → เดิม tlDone ไม่เคยขึ้น ✓ ให้งานที่เสร็จ)
 - แท็บทบทวน: การ์ด `rvPlanCard` "ปิดวัน · แผน vs ทำจริง" (แท่ง 14 วัน + เฉลี่ย)
 - smoke: `routine auto-check + close day`
+- **2 ม.ค. 2027:** เอาคอลัมน์ขวาของหน้า Main (นัดหมายวันนี้ / RUDY บอก) ออก — `#page-main .grid2` เหลือคอลัมน์เดียว · การ์ดงาน `.tc-grid3` / `.timed-grid` ในหน้า Main = 4 ต่อแถว (≤1280px 3, ≤1100px 2, ≤760px 1) · `renderEvents` และการเรียก askRudy สรุปสัปดาห์ข้ามถ้าไม่มี element

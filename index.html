@@ -52,7 +52,9 @@ body{background:var(--bg);min-height:100vh;overflow-x:hidden}
 .page{display:none;padding:28px 32px;min-height:calc(100vh - 120px);overflow-x:hidden}
 .page.show{display:block}
 .grid2{display:grid;grid-template-columns:1fr 340px;gap:24px;min-width:0}
-#page-main .grid2{grid-template-columns:1fr 250px}
+#page-main .grid2{grid-template-columns:minmax(0,1fr)}
+#page-main .tc-grid3,#page-main .timed-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1280px){#page-main .tc-grid3,#page-main .timed-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
 .note-card{display:block;width:100%;text-align:left;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','IBM Plex Sans Thai',sans-serif;border-radius:22px;padding:16px 18px;margin-bottom:14px;break-inside:avoid;cursor:pointer;background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);border:.5px solid rgba(0,0,0,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.06);transition:box-shadow .15s,transform .15s}
 .note-card:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 2px 4px rgba(0,0,0,.05),0 12px 30px rgba(0,0,0,.09);transform:translateY(-1px)}
@@ -2569,17 +2571,7 @@ body.pg-training .avatar{background:#1f1012;color:#e8c9cb;border-color:#3a1f1f}
       <div id="main-done"></div>
       <div id="main-timed"></div>
     </div>
-    <div class="scroll-y">
-      <!-- นัดหมายวันนี้ -->
-      <div class="sec"><span>นัดหมายวันนี้</span></div>
-      <div id="main-events"><div class="ld">⏳</div></div>
-      <!-- RUDY บอก -->
-      <div class="sec" style="margin-top:18px"><span>RUDY บอก</span></div>
-      <div id="main-rudy" style="background:#111;border-radius:12px;padding:16px">
-        <div style="font-size:10px;color:rgba(255,255,255,.4);font-weight:700;letter-spacing:.8px;text-transform:uppercase;margin-bottom:6px">วิเคราะห์วันนี้</div>
-        <div id="main-rudy-text" style="font-size:13px;color:rgba(255,255,255,.75);line-height:1.75">กำลังโหลด...</div>
-      </div>
-    </div>
+    <!-- 2 ม.ค. 2027: เอาคอลัมน์ขวา (นัดหมายวันนี้ / RUDY บอก) ออก — นัดอยู่บนไทม์ไลน์แล้ว · การ์ดงานได้ 4 ต่อแถว -->
   </div>
 </div>
 <div id="page-trip" class="page"><div id="tp"></div></div>
@@ -3961,7 +3953,7 @@ function renderRoutine(){
   el.innerHTML=h;
 }
 function renderEvents(){if(typeof fcSoon==='function')fcSoon();
-  var el=document.getElementById('main-events');
+  var el=document.getElementById('main-events');if(!el)return;
   if(!todayEvents.length){el.innerHTML='<div style="color:#bbb;font-size:12px;padding:6px 0">ไม่มีนัดหมาย</div>';return;}
   var h='';
   todayEvents.forEach(function(e){h+='<div class="ev-card"><div style="font-size:13px;font-weight:500;color:#111">'+e.title+'</div><div style="font-size:11px;color:#2383e2;margin-top:3px;display:flex;align-items:center;gap:4px">'+mnI('clock',11)+e.start+' – '+e.end+'</div></div>';});
@@ -12203,7 +12195,7 @@ function init(){
   setTimeout(pqFlush,1000); // ส่งของที่ค้างจากรอบก่อน
   setTimeout(loadMonthTasks,1500); // โหลดงานกำลังจะเริ่มเดือนนี้ (delay เล็กน้อยเพื่อไม่ชนกับ request หลัก)
   loadMainNote();
-  setTimeout(function(){
+  if(document.getElementById('main-rudy-text'))setTimeout(function(){
     api({action:'getCompletedTasks',days:7},function(data){
       var tasks=data?data.tasks||[]:[]; 
       if(!tasks.length){document.getElementById('main-rudy-text').textContent='ยังไม่มีงานเสร็จในสัปดาห์นี้ ไปลุยเลยครับ';return;}
