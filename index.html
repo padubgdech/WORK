@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="KHUMTONE">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Sarabun:wght@400;600;700&family=Noto+Serif+Thai:wght@400;600;700&family=Mitr:wght@400;500&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Sarabun:wght@400;600;700&family=Noto+Serif+Thai:wght@400;600;700&family=Mitr:wght@400;500&display=swap"></noscript>
+<link rel="preconnect" href="https://script.google.com"><link rel="dns-prefetch" href="https://script.googleusercontent.com"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap"></noscript>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:'IBM Plex Sans Thai',sans-serif}
 html{overflow-x:hidden;width:100%}
@@ -125,7 +125,7 @@ div.note-card{cursor:text}div.note-card:hover{transform:none}
 .tl-h{display:flex;align-items:center;gap:7px;font-size:12.5px;margin-bottom:4px;flex-wrap:wrap}.tl-h b{font-size:13px}.tl-hint{font-size:11px;color:#9a97a8}.tl-h .sp{flex:1}
 .tl-tot{font-size:10.5px;font-weight:700;color:#2f6fe0;background:#eef3fd;border-radius:999px;padding:2px 8px}
 .tl-seg{display:inline-flex;background:#f3f1f8;border-radius:999px;padding:2px}.tl-seg button{border:0;background:none;font-weight:600;font-size:11px;font-family:inherit;color:#6d6984;padding:4px 10px;border-radius:999px;cursor:pointer}.tl-seg button.on{background:#fff;color:#17151f;box-shadow:0 1px 2px rgba(0,0,0,.1)}
-.tl-sc{overflow-x:auto;scrollbar-width:thin}.tl-rl{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:#5b5770;margin:8px 0 3px}.tl-rl small{font-weight:500;color:#9a97a8}.tl-tr{position:relative;overflow:hidden;border-radius:10px;transition:background .15s}.tl-tr.ov{background:#f7f3ff}
+.tl-sc{overflow-x:auto;scrollbar-width:thin}.tl-rl{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:#5b5770;margin:8px 0 3px}.tl-rl small{font-weight:500;color:#9a97a8}.tl-rl .sp{flex:1}.tl-nv{width:34px;height:30px;border:0;border-radius:9px;background:#f3f1f8;color:#5b5770;font-size:16px;cursor:pointer}.tl-nv:disabled{opacity:.35;cursor:default}.tl-xb{font-weight:700}.tl-tr{position:relative;overflow:hidden;border-radius:10px;transition:background .15s}.tl-tr.ov{background:#f7f3ff}
 .tl-tk{position:absolute;top:0;bottom:0;border-left:1px solid #f0eef4}.tl-tk span{position:absolute;top:0;left:3px;font-size:10px;color:#9a97a8}
 .tl-b{position:absolute;height:40px;box-sizing:border-box;border-radius:9px;border-left:4px solid var(--c);background:color-mix(in srgb,var(--c) 13%,#fff);padding:4px 10px 4px 7px;font-size:11.5px;overflow:hidden;cursor:grab;touch-action:none;user-select:none;z-index:2}
 .tl-b:hover{box-shadow:0 4px 12px rgba(23,21,31,.12)}.tl-b b{display:block;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tl-b small{font-size:10px;color:#6d6984;white-space:nowrap}
@@ -813,6 +813,15 @@ div.note-card{cursor:text}div.note-card:hover{transform:none}
 .woe-ch{display:flex;align-items:center;gap:10px;margin-bottom:10px;min-width:0}.woe-ch>b{font-size:14.5px}.woe-chr{margin-left:auto;font-size:11.5px;color:#8a879a;display:flex;align-items:center;gap:6px;white-space:nowrap}.woe-chr.old{color:#a7a3b5}
 .woe-ib{border:0;background:transparent;color:#a29fb3;padding:2px;border-radius:50%;cursor:pointer;display:inline-flex;vertical-align:middle;min-width:24px;min-height:24px;align-items:center;justify-content:center}.woe-ib:hover,.woe-ib:focus-visible{color:#6A2BF0;background:#f1ecff;outline:none}
 .woe-big{font-size:28px;font-weight:700;letter-spacing:-.6px}.woe-u{font-size:12px;color:#8a879a;margin-left:3px}.woe-muted{font-size:11.5px;color:#8a879a;margin:0}
+/* พื้นที่กดบนมือถือ (2 ม.ค. 2027): ปุ่มเล็กบนการ์ดงาน/หุ่นจิ๋ว ขยายพื้นที่แตะด้วย ::before โปร่งใส (หน้าตาเดิม) + ปุ่มแบ่งมุมมองสูงขึ้น */
+@media (max-width:759px){.tc-dt,.st-toggle-btn,.st-del{position:relative}.tc-dt::before,.st-toggle-btn::before,.st-del::before{content:'';position:absolute;inset:-10px -4px}
+.wb-mb::before{content:'';position:absolute;inset:-12px -10px -8px -12px}
+.st-add-row{min-height:36px;padding-top:8px}.fc-seg button{min-height:36px}.tl-seg button,.tl-rtb{min-height:32px}}
+.woi-g{display:contents}.woi-hg{display:none}
+@media (max-width:759px){.woi-hg{display:flex;gap:4px;grid-column:1/-1;position:sticky;top:0;z-index:5;background:#f1eff5;border-radius:999px;padding:3px;margin:0 0 4px;overflow-x:auto;scrollbar-width:none}
+.woi-hg button{flex:1 0 auto;border:0;background:none;border-radius:999px;padding:9px 12px;font:inherit;font-size:12.5px;font-weight:600;color:#6d6984;white-space:nowrap;min-height:38px;cursor:pointer}.woi-hg button.on{background:#fff;color:#17151f;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.woi-L.hg-ov .woi-g:not([data-g=ov]),.woi-L.hg-act .woi-g:not([data-g=act]),.woi-L.hg-sleep .woi-g:not([data-g=sleep]),.woi-L.hg-body .woi-g:not([data-g=body]){display:none}
+.woi-L:not(.hg-body) .woi-side{display:none}.woi-L.hg-body .woi-side{order:2}.woi-L.hg-body .woi-main{order:1}}
 .woe-lnk{border:0;background:none;color:#6A2BF0;font:inherit;font-size:11.5px;font-weight:600;cursor:pointer;padding:0}.wp-wk .woe-lnk[aria-label]{min-width:32px;min-height:32px;font-size:16px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle}.wp-wk .woe-lnk[aria-label]:active{background:rgba(255,255,255,.08)}
 .woe-banner{display:flex;align-items:center;gap:10px;background:#fff8ec;border:1px solid #f6dfb5;color:#7a4b00;border-radius:16px;padding:10px 14px;font-size:12.5px;margin-bottom:14px}.woe-banner b{color:#5a3700}
 .woe-ready{background:linear-gradient(140deg,#1d1a2b,#2b2048);color:#fff;border:0}.woe-ready .woe-ib{color:#c9c3e6}.woe-ready .woe-ib:hover{background:rgba(255,255,255,.12);color:#fff}
@@ -3457,7 +3466,7 @@ function tcCard(t,opts){
   var hasDates=t.actionDate||t.endDate;
   var editBtn=(!isDone&&hasDates)?
     ' <button onclick="editDates(\''+t.id+'\',\''+sn+'\',\''+(t.actionDate||'')+'\',\''+(t.endDate||'')+'\')" '
-    +'style="background:transparent;color:#aaa;font-size:9.5px;font-weight:600;padding:2px 7px;border-radius:5px;border:1px solid #e5e3de;cursor:pointer;white-space:nowrap">'+mnI('cal',10)+'วัน</button>':'';
+    +'class="tc-dt" aria-label="เปลี่ยนวันเริ่ม/สิ้นสุด" style="background:transparent;color:#aaa;font-size:9.5px;font-weight:600;padding:2px 7px;border-radius:5px;border:1px solid #e5e3de;cursor:pointer;white-space:nowrap">'+mnI('cal',10)+'วัน</button>':'';
   var h='<div class="tc" id="tc-'+t.id+'" style="border-left-color:'+col+(isDone?';opacity:.7':'')+'">'+
     '<div class="tc-hdr"><div class="tc-name'+(isDone?' done-name':' tc-ren')+'"'+(isDone?'':' role="button" tabindex="0" title="แตะเพื่อแก้ชื่องาน" data-renid="'+t.id+'"')+'>'+t.name+(isDone?'':'<span class="tc-ren-ic" aria-hidden="true">'+mnI('pen',11)+'</span>')+'</div>'+
     '<div class="tc-acts" style="gap:5px">'+editBtn+statusBadge(st,t)+' <span class="'+priCls(t.priority)+'">'+t.priority.toUpperCase()+'</span></div></div>'+((t._pinBox&&!t.actionDate&&!t.endDate)?pinDateBox(t):rangeBar(t));
@@ -3773,13 +3782,20 @@ function tlScroll(ds){var sc=document.querySelector('#main-od .tl-sc');if(!sc)re
 function tlSetR(tr){if(tr&&tr.dataset&&tr.dataset.h1){TL_H0=+tr.dataset.h0;TL_H1=+tr.dataset.h1;}}
 function tlRows(){return window.innerWidth<760?[[0,6,'ตี 0 – 6','moon','#5b6bd6'],[6,12,'เช้า','sun','#d99100'],[12,18,'บ่าย','sun','#e0902a'],[18,24,'เย็น – ค่ำ','sunset','#e0702a']]:[[0,12,'ช่วงเช้า','sun','#d99100'],[12,24,'บ่าย – ค่ำ','sunset','#e0702a']];}
 var TL_RICN={sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',sunset:'<path d="M17 18a5 5 0 0 0-10 0M12 9V2M4.2 10.2l1.4 1.4M1 18h2M21 18h2M18.4 11.6l1.4-1.4M23 22H1"/>'};
+/* ย่อ/ขยายไทม์ไลน์ (2 ม.ค. 2027): ย่อ = แสดงแถวเดียว (แถวของเวลาปัจจุบัน; พรุ่งนี้ = แถวเช้า) + ‹ › เลื่อนดูแถวอื่น
+   ค่าเริ่มต้น: มือถือ (<760px) ย่อ · คอม ขยาย · จำค่าใน localStorage khum_tlx ('1' ย่อ / '0' ขยาย) แยกตามเครื่อง */
+var _tlOff=0;
+function tlCol(){var v=null;try{v=localStorage.getItem('khum_tlx');}catch(e){}return v===null?window.innerWidth<760:v==='1';}
+function tlColSet(on){try{localStorage.setItem('khum_tlx',on?'1':'0');}catch(e){}_tlOff=0;renderMain();}
+function tlOffSet(d){_tlOff+=d;renderMain();}
 function tlRibbon(){var ds=tlDate(),all=tlList(ds),tot=all.reduce(function(a,b){return a+b.d;},0);
   var ev=ds===TODAY_STR?(todayEvents||[]):((calCache.e||{})[ds]);if(ds!==TODAY_STR&&ev===undefined&&!tlRibbon._f){tlRibbon._f=1;api({action:'getCalendarEvents',date:ds},function(r){calCache.e[ds]=r?r.events||[]:[];fcSoon();});}ev=(ev||[]).filter(function(e){return e.start&&e.end;});
-  var h='<div class="tl-rib"><div class="tl-h">'+mnI('clock',13)+'<b>'+(ds===TODAY_STR?'วันนี้':'พรุ่งนี้ '+fmtShort(ds))+'</b><span class="tl-hint">ลากงานย่อยจากช่องโฟกัสหรือคลังมาวาง · ลากบล็อกเพื่อเลื่อน · ลากขอบขวาเพื่อยืด</span><span class="sp"></span><button type="button" class="tl-rtb" onclick="tlRtEdit()">⚙ กิจวัตร</button>'
+  var h='<div class="tl-rib"><div class="tl-h">'+mnI('clock',13)+'<b>'+(ds===TODAY_STR?'วันนี้':'พรุ่งนี้ '+fmtShort(ds))+'</b><span class="tl-hint">ลากงานย่อยจากช่องโฟกัสหรือคลังมาวาง · ลากบล็อกเพื่อเลื่อน · ลากขอบขวาเพื่อยืด</span><span class="sp"></span><button type="button" class="tl-rtb" onclick="tlRtEdit()">⚙ กิจวัตร</button><button type="button" class="tl-rtb tl-xb" onclick="tlColSet('+(tlCol()?0:1)+')" aria-expanded="'+(!tlCol())+'">'+(tlCol()?'ทั้งวัน ▾':'ย่อ ▴')+'</button>'
     +(tot?'<span class="tl-tot">ลงแล้ว '+(Math.round(tot/6)/10)+' ชม.</span>':'')+'<div class="tl-seg"><button type="button" class="'+(_tlDay==='today'?'on':'')+'" onclick="_tlDay=\'today\';renderMain()">วันนี้</button><button type="button" class="'+(_tlDay==='tmr'?'on':'')+'" onclick="_tlDay=\'tmr\';renderMain()">พรุ่งนี้</button></div></div>';
-  var rows=tlRows(),nw=new Date(),nm=nw.getHours()*60+nw.getMinutes(),emptyAt=ds===TODAY_STR?rows.findIndex(function(r){return nm>=r[0]*60&&nm<r[1]*60;}):(rows.length>2?1:0);
+  var rows=tlRows(),nw=new Date(),nm=nw.getHours()*60+nw.getMinutes(),emptyAt=ds===TODAY_STR?rows.findIndex(function(r){return nm>=r[0]*60&&nm<r[1]*60;}):(rows.length>2?1:0),col=tlCol(),ri0=0;
+  if(col){var ix=Math.max(0,Math.min(rows.length-1,emptyAt+_tlOff));_tlOff=ix-emptyAt;ri0=ix;rows=[rows[ix]];emptyAt=0;}var nR=tlRows().length;
   rows.forEach(function(R,ri){TL_H0=R[0];TL_H1=R[1];var L=all.filter(function(b){return b.s<TL_H1*60&&b.s+b.d>TL_H0*60;}).map(function(b){var c={};for(var x in b)c[x]=b[x];return c;}),nl=L.length?tlLanes(L):1,evr=ev.filter(function(e){return tlS2M(e.end)>TL_H0*60&&tlS2M(e.start)<TL_H1*60;});
-    h+='<div class="tl-rl"><span class="tl-ic" style="--c:'+R[4]+';color:'+R[4]+'"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(TL_RICN[R[3]]||TL_IC[R[3]])+'</svg></span>'+R[2]+' <small>'+String(R[0]).padStart(2,'0')+'–'+String(R[1]).padStart(2,'0')+'</small></div>';
+    h+='<div class="tl-rl"><span class="tl-ic" style="--c:'+R[4]+';color:'+R[4]+'"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(TL_RICN[R[3]]||TL_IC[R[3]])+'</svg></span>'+R[2]+' <small>'+String(R[0]).padStart(2,'0')+'–'+String(R[1]).padStart(2,'0')+'</small>'+(col?'<span class="sp"></span><button type="button" class="tl-nv" onclick="tlOffSet(-1)" aria-label="ช่วงก่อนหน้า"'+(ri0<=0?' disabled':'')+'>‹</button><button type="button" class="tl-nv" onclick="tlOffSet(1)" aria-label="ช่วงถัดไป"'+(ri0>=nR-1?' disabled':'')+'>›</button>':'')+'</div>';
     h+='<div class="tl-tr" data-ds="'+ds+'" data-h0="'+R[0]+'" data-h1="'+R[1]+'" style="height:'+(40+nl*44+(evr.length?26:0))+'px" ondragover="tlOver(event,this)" ondragleave="tlLeave(this)" ondrop="tlDrop(event,this)">';
     for(var x=TL_H0;x<TL_H1;x++)h+='<div class="tl-tk" style="left:'+tlPct(x*60)+'%"><span>'+String(x).padStart(2,'0')+'</span></div>';
     h+=tlRtHtml(ds);
@@ -5455,10 +5471,18 @@ function woInsightHtml(o){_woLC=o;var end=woRefDay(o),n=_woHN,days=woDays(end,n)
   var all=o.logs.slice().sort(function(a,b){return (b.date+(b.at||''))>(a.date+(a.at||''))?1:-1;}).slice(0,30);
   var dh=woDays(TODAY_STR,n);
   var wc=woWatchCard(woDays(end,n),n,1);
-  return '<div class="woi-L'+(wc?'':' nos')+'">'+(wc?'<aside class="woi-side">'+wc+'</aside>':'')+'<div class="woe woi woi-main">'+woFreshHtml()+woOvTop(o,end,n)+woTlCard(o,end)+woBodyCard()+woEvCard()+woCkCard()+woEyeCard()
-    +woOrdApply('sec',['steps','sleep','min','rhr','hrv']).map(function(k){return woSection(o,k,days,prev);}).join('')
-    +woBestWorst(o,days)+woCalendar(o,end)+woCorr(o,end)
-    +'<div class="woe-card woe-s4">'+woCh('clock','move','ประวัติการออกกำลัง',o.logs.length+' รายการ')+woLogList(o,all,'ยังไม่มีบันทึก',true)+'</div></div></div>';}
+  /* แท็บย่อยบนมือถือ (2 ม.ค. 2027): หน้ายาว ~8,000px → แบ่ง 4 กลุ่ม ภาพรวม / กิจกรรม / การนอน·หัวใจ / ร่างกาย·ผลตรวจ
+     กลุ่ม = .woi-g{display:contents} (การ์ดยังอยู่ใน grid เดิม) · <760px แสดงเฉพาะกลุ่มที่เลือก (_woHG, localStorage wo_hg) · คอมเห็นครบเหมือนเดิม */
+  var G=function(g,h){return '<div class="woi-g" data-g="'+g+'">'+h+'</div>';},sec=woOrdApply('sec',['steps','sleep','min','rhr','hrv']),SG={steps:'act',min:'act',sleep:'sleep',rhr:'sleep',hrv:'sleep'},sh=function(g){return sec.filter(function(k){return SG[k]===g;}).map(function(k){return woSection(o,k,days,prev);}).join('');};
+  var HG=[['ov','ภาพรวม'],['act','กิจกรรม'],['sleep','นอน·หัวใจ'],['body','ตัวชี้วัด·ผลตรวจ']];
+  var tabs='<div class="woi-hg" role="tablist">'+HG.map(function(x){return '<button type="button" role="tab" aria-selected="'+(_woHG===x[0])+'" class="'+(_woHG===x[0]?'on':'')+'" onclick="woHGSet(\''+x[0]+'\')">'+x[1]+'</button>';}).join('')+'</div>';
+  return '<div class="woi-L'+(wc?'':' nos')+' hg-'+_woHG+'">'+(wc?'<aside class="woi-side">'+wc+'</aside>':'')+'<div class="woe woi woi-main">'+tabs
+    +G('ov',woFreshHtml()+woOvTop(o,end,n)+woTlCard(o,end))+G('body',woBodyCard()+woEvCard()+woCkCard()+woEyeCard())
+    +G('act',sh('act'))+G('sleep',sh('sleep'))
+    +G('ov',woBestWorst(o,days))+G('act',woCalendar(o,end))+G('sleep',woCorr(o,end))
+    +G('act','<div class="woe-card woe-s4">'+woCh('clock','move','ประวัติการออกกำลัง',o.logs.length+' รายการ')+woLogList(o,all,'ยังไม่มีบันทึก',true)+'</div>')+'</div></div>';}
+var _woHG=(function(){try{return localStorage.getItem('wo_hg')||'ov';}catch(e){return 'ov';}})();
+function woHGSet(g){_woHG=g;try{localStorage.setItem('wo_hg',g);}catch(e){}var L=document.querySelector('.woi-L');if(L){L.className=L.className.replace(/\bhg-\w+/,'hg-'+g);L.querySelectorAll('.woi-hg button').forEach(function(b){var on=b.getAttribute('onclick').indexOf("'"+g+"'")>0;b.classList.toggle('on',on);b.setAttribute('aria-selected',on);});}var m=document.querySelector('.woi-L .woi-hg');if(m&&m.getBoundingClientRect().top<0)m.scrollIntoView({block:'start'});}
 
 // ---------- คลังท่า + โปรแกรม ----------
 function woExVal(x,it){it=it||{};var t=it.type||x.type;return t==='reps'?((it.reps||x.reps||10)+' ครั้ง'+((it.sets||x.sets||1)>1?' × '+(it.sets||x.sets):'')):(woFmtDur(it.sec||x.sec||30)+((it.sets||x.sets||1)>1?' × '+(it.sets||x.sets):''));}
@@ -6207,6 +6231,8 @@ var NX_SEC_KEY='rudy_nb_sec_v1',NX_CUR_KEY='rudy_nb_cur',NX_GEN='s_general';
 var NX_COLORS=['#7c2d2d','#2e5d3a','#c47a1e','#2457c5','#7c3aed','#0e7490','#be185d','#6b6b6b'];
 var NX_COVERS=['','#e9ddd0','#f3dede','#e3ece4','#f6e7cf','#dfe7f7','#ece3f7','#e6e9ef'];
 var NX_FONTS=[['IBM Plex Sans Thai','IBM Plex'],['Sarabun','Sarabun'],['Noto Serif Thai','Serif'],['Mitr','Mitr']];
+/* 2 ม.ค. 2027: ฟอนต์เสริมของ Note (Sarabun / Noto Serif Thai / Mitr) โหลดเมื่อเปิดแท็บ Note ครั้งแรก ไม่โหลดตอนเปิดแอป */
+function nxFontsLoad(){if(nxFontsLoad._d)return;nxFontsLoad._d=1;var l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&family=Noto+Serif+Thai:wght@400;600;700&family=Mitr:wght@400;500&display=swap';document.head.appendChild(l);}
 var NX_TXT=[['#1d1d1f','ดำ'],['#d70015','แดง'],['#c93400','ส้ม'],['#248a3d','เขียว'],['#0066cc','น้ำเงิน'],['#8944ab','ม่วง']];
 var NX_IC={
   table:'<rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M3 10h18M9 4v16"></path>',
@@ -6334,7 +6360,7 @@ function nxSanitize(html){
 }
 
 // ---------- render ----------
-function nxRender(focusId){
+function nxRender(focusId){nxFontsLoad();
   var root=document.getElementById('nx');if(!root)return;
   nxHoverHide();['nx-ttools','nx-todotool','nx-tagpop','nx-linkpop','nx-slash','nx-grip','nx-linkbar','nx-btools','nx-cardpop','nx-cardoffer','nx-wpop'].forEach(function(i){var x=document.getElementById(i);if(x)x.style.display='none';});
   var notes=notesLoad(),secs=nxSecs();

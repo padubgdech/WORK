@@ -45,3 +45,8 @@ Dashboard actions installed in the LINE/Rudy Apps Script project. Read before ch
   - `nhRepair()` (รันครั้งเดียว) รวมแถวจาก Sheet ที่สร้างผิดเข้า Sheet หลัก โดยเลือกค่าที่ ts ใหม่กว่า แล้วชี้ property กลับไปที่ Sheet หลัก · เก็บ id Sheet ผิดไว้ใน `NOTE_HTML_SHEET_STRAY` (ไม่ลบ ใช้เป็นสำรอง)
 - ผลจริง (30 ธ.ค. 14:23): `nhRepair` → อัปเดต 1 · เพิ่มใหม่ 0 · คงค่าเดิม 6 · Sheet หลักมี 37 แถว · ตรวจหน้าเว็บแล้ว อ่าน key ได้ครบ Fitbit ถึง 30 ธ.ค.
 - โค้ด `noteSheet_` ใหม่ **บันทึกใน HEAD แล้ว แต่ยังไม่ได้ deploy** เพราะ deployment ปัจจุบันเป็น v211 "ANNY menu + direct LINE event acknowledgement" (14 ธ.ค. 20:32) จาก session อื่น — HEAD อาจมีงานที่ยังไม่พร้อม · trigger (HEAD) ใช้โค้ดใหม่แล้ว ส่วนคำขอจากเว็บยังใช้โค้ด v211 (ชี้ Sheet ถูกแล้ว แต่ยังเสี่ยงแตก Sheet อีกถ้า openById สะดุด) → **Dech สั่ง deploy แล้ว (30 ธ.ค. 15:24) = v212** "Sync sheet: no auto-create on openById glitch + nhRepair" · ตรวจหลัง deploy: getNoteHtml / askRudy / getMainData ใช้ได้
+
+## ความเร็วโหลด (2 ม.ค. 2027)
+- index.html ~1.7 MB / gzip ~445 KB · วัดด้วย CPU ช้าลง 4 เท่า: first paint ~0.4 วิ, DOMContentLoaded ~0.6 วิ → ตัวถ่วงคือเน็ต ไม่ใช่การประมวลผล จึงยังไม่แยกไฟล์ (แยกต้องรื้อโครงสร้างทั้งแอป เสี่ยงกว่าที่ได้)
+- sw.js: มีตัวเก็บไว้ → รอเน็ตแค่ 1.5 วิ (เดิม 3.5) แล้วเปิดตัวเก็บไว้ · เน็ตตอบทีหลังและไฟล์เปลี่ยน (ETag/Last-Modified) → เก็บตัวใหม่ + ส่ง `sw-updated` → ปุ่ม "มีเวอร์ชันใหม่ · แตะเพื่อโหลด"
+- ฟอนต์: ตัด IBM Plex weight 300 (ไม่ได้ใช้) · Sarabun/Noto Serif Thai/Mitr (ฟอนต์เลือกได้ของ Note) โหลดตอนเปิด Note ครั้งแรก (`nxFontsLoad`) · preconnect script.google.com

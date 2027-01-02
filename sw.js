@@ -10,12 +10,21 @@ self.addEventListener('fetch',function(e){
   var r=e.request;if(r.method!=='GET')return;
   var u=new URL(r.url);
   if(r.mode==='navigate'&&u.origin===location.origin&&/\/(index\.html)?$/.test(u.pathname)){
-    // 8 ธ.ค.: เปลี่ยนเป็น network-first — โหลดตัวล่าสุดเสมอ (รอได้ 3.5 วิ) · เน็ตช้า/ไม่มีเน็ต → ใช้ตัวที่เก็บไว้
-    e.respondWith(caches.open(CACHE).then(function(c){
-      var net=fetch(r.url.split('#')[0],{cache:'no-cache'}).then(function(res){if(res&&res.ok)c.put('./index.html',res.clone());return res;});
-      var slow=new Promise(function(ok){setTimeout(ok,3500);}).then(function(){return c.match('./index.html');});
-      return Promise.race([net.catch(function(){return c.match('./index.html');}),slow.then(function(x){return x||net;})]).then(function(x){return x||net;});
-    }));return;
+    // 8 ธ.ค.: network-first · 2 ม.ค. 2027: ถ้ามีตัวเก็บไว้ รอเน็ตแค่ 1.5 วิ (เดิม 3.5) แล้วเปิดตัวเก็บไว้ก่อน
+    // ถ้าเน็ตตอบทีหลังและไฟล์เปลี่ยน (ETag/Last-Modified ต่าง) → เก็บตัวใหม่ + ส่ง 'sw-updated' ให้หน้าเว็บขึ้นปุ่ม "มีเวอร์ชันใหม่ · แตะเพื่อโหลด"
+    var served='';
+    var work=caches.open(CACHE).then(function(c){return c.match('./index.html').then(function(old){
+      var tag=function(x){return x?(x.headers.get('etag')||x.headers.get('last-modified')||''):'';};
+      var net=fetch(r.url.split('#')[0],{cache:'no-cache'}).then(function(res){
+        if(res&&res.ok){var ch=old&&tag(res)&&tag(res)!==tag(old);c.put('./index.html',res.clone());if(ch&&served==='cache')setTimeout(notify,2500);}
+        return res;});
+      if(!old)return {res:net,net:net};
+      var slow=new Promise(function(ok){setTimeout(ok,1500);}).then(function(){if(!served)served='cache';return old;});
+      return {res:Promise.race([net.then(function(x){if(!served)served='net';return x;},function(){served='cache';return old;}),slow]),net:net};
+    });});
+    e.respondWith(work.then(function(w){return w.res;}));
+    e.waitUntil(work.then(function(w){return w.net.catch(function(){}).then(function(){return new Promise(function(ok){setTimeout(ok,3000);});});}));
+    return;
   }
   var same=u.origin===location.origin&&/\.(png|jpg|jpeg|svg|webp|json)$/.test(u.pathname)&&!/manifest\.json$/.test(u.pathname);
   var font=/^fonts\.(googleapis|gstatic)\.com$/.test(u.hostname);
