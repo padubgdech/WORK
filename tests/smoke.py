@@ -273,7 +273,12 @@ with sync_playwright() as p:
                   var nid=psNewNote();var dt=new DataTransfer();dt.setData('text/khsub',t.id+'|b1');psDrop({dataTransfer:dt,preventDefault:function(){}},nid,document.body);
                   sp.click();await w(100);var pk=document.querySelectorAll('#overlay.open .ps-pk button');if(pk.length<2)return 'picker '+pk.length;pk[0].click();await w(100);
                   var n=notesLoad().find(x=>x.id===nid);if(!n||!n.subs||n.subs.length!==2)return 'subs '+JSON.stringify(n&&n.subs);
-                  renderPinned();await w(80);if(document.querySelectorAll('#main-pinned .pin-qn[data-qn="'+nid+'"] .ps-r').length!==2)return 'render';
+                  renderPinned();await w(80);if(document.querySelectorAll('#main-pinned .pin-qn[data-qn="'+nid+'"] .psc-r').length!==2)return 'render';
+                  var N=notesLoad();N.find(x=>x.id===nid).subs[0].nt='โน้ตย่อย';notesSave(N);if(psNoteOf(t.id,'b1')!=='โน้ตย่อย')return 'note';
+                  var P0=localStorage.getItem('khum_fplan_v1');psTime(nid,0);await w(80);var ch=document.querySelector('#overlay.open .ps-chips .tchip[data-m="900"]');if(!ch)return 'time chips';ch.click();[...document.querySelectorAll('#overlay.open .ws-cta button')].pop().click();await w(120);
+                  var blk=tlList(TODAY_STR).filter(b=>b.k===t.id+':b1')[0];if(!blk||blk.s!==900)return 'time block '+JSON.stringify(blk);if(!psInFocus(t.id,'b1'))return 'focus link';
+                  renderPinned();await w(60);var tb=document.querySelector('#main-pinned .pin-qn[data-qn="'+nid+'"] .psc-tm b');if(!tb||tb.textContent!=='15:00')return 'time shown '+(tb&&tb.textContent);
+                  psTime(nid,0);await w(60);[...document.querySelectorAll('#overlay.open .ws-cta button')][0].click();await w(80);if(tlList(TODAY_STR).some(b=>b.k===t.id+':b1'))return 'clear';if(P0)localStorage.setItem('khum_fplan_v1',P0);else localStorage.removeItem('khum_fplan_v1');
                   psHl(nid,0);if(notesLoad().find(x=>x.id===nid).subs[0].hl!=='y')return 'hl';
                   window.toggleSubtask=function(a,b,c){calls.push([a,b,c]);};psToggle(nid,1);if(!calls.length||calls[0][1]!=='b2'||calls[0][2]!=='false')return 'toggle '+JSON.stringify(calls);
                   psDel(nid,0);if(notesLoad().find(x=>x.id===nid).subs.length!==1)return 'del';
